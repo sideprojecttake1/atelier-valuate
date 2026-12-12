@@ -789,8 +789,8 @@ def sitemap():
 @app.get("/api/public-config")
 def public_config():
     return jsonify(
-        supabaseUrl=os.environ.get("SUPABASE_URL", "").strip(),
-        supabaseAnonKey=os.environ.get("SUPABASE_ANON_KEY", "").strip(),
+        supabaseUrl="".join(os.environ.get("SUPABASE_URL", "").split()),
+        supabaseAnonKey="".join(os.environ.get("SUPABASE_ANON_KEY", "").split()),
     )
 
 
