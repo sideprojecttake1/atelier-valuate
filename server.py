@@ -140,17 +140,27 @@ def scan():
                     ],
                 }
             ],
-            "max_tokens": 350,
+            "max_tokens": 700,
         },
-        timeout=30,
+        timeout=45,
     )
     if not resp.ok:
-        return jsonify(error=f"Vision API error: {resp.status_code}"), 502
+        detail = ""
+        try:
+            detail = resp.json().get("error", {}).get("message", "")
+        except Exception:
+            detail = resp.text[:200]
+        return jsonify(error=f"Vision API error ({resp.status_code}): {detail}"), 502
 
     content = resp.json()["choices"][0]["message"]["content"]
     data = json.loads(content)
     data["demo"] = False
     return jsonify(data)
+
+
+@app.errorhandler(Exception)
+def handle_error(err):
+    return jsonify(error=f"Server error: {type(err).__name__}: {err}"), 500
 
 
 if __name__ == "__main__":
