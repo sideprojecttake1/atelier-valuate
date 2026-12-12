@@ -52,12 +52,31 @@
     --border: #E5DDD2;
     --gold: #A67C52;
     --gold-soft: #F5EFE6;
+    --on-ink: #FFFFFF;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: 'Inter', -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  /* ── Atelier Noir (dark mode) ── */
+  body.noir {
+    --bg: #11100E;
+    --surface: #1A1815;
+    --ink: #F4EFE6;
+    --muted: #A99F92;
+    --border: #2C2721;
+    --gold: #C5A073;
+    --gold-soft: #282118;
+    --on-ink: #14120F;
+    color-scheme: dark;
+  }
+  body.noir .dropzone.dragover { background: #2E261C; }
+  body.noir .metric.loading .val {
+    background: linear-gradient(90deg, #2C2721 25%, #3A332A 50%, #2C2721 75%);
+    background-size: 200% 100%;
   }
   .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
   header {
@@ -69,6 +88,13 @@
     font-size: 30px; font-weight: 600; letter-spacing: 0.02em;
   }
   .head-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .theme-btn {
+    width: 34px; height: 34px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    font-size: 15px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+    transition: border-color 0.15s, transform 0.25s;
+  }
+  .theme-btn:hover { border-color: var(--gold); transform: rotate(-14deg); }
   .tag {
     font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 600;
   }
@@ -80,7 +106,7 @@
     border: none; background: transparent; color: var(--muted);
     font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 999px; cursor: pointer;
   }
-  .lang-btn.active { background: var(--ink); color: #fff; }
+  .lang-btn.active { background: var(--ink); color: var(--on-ink); }
   .hero { max-width: 680px; margin-bottom: 28px; }
   .hero h1 {
     font-family: 'Cormorant Garamond', Georgia, serif;
@@ -105,7 +131,7 @@
   .btn {
     width: 100%; margin-top: 14px; padding: 14px 18px;
     border: none; border-radius: 10px;
-    background: var(--ink); color: #fff;
+    background: var(--ink); color: var(--on-ink);
     font-size: 14px; font-weight: 600; letter-spacing: 0.04em;
     cursor: pointer;
   }
@@ -229,6 +255,27 @@
     border: 1px solid var(--gold); background: var(--gold-soft); color: var(--ink);
     font-size: 13px; font-weight: 600; cursor: pointer;
   }
+  /* Condition & Full-Set toggles */
+  .adj-box {
+    margin: 4px 0 18px; padding: 13px 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--bg);
+  }
+  .adj-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 9px; }
+  .adj-lbl {
+    font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; min-width: 78px;
+  }
+  .adj-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .adj-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .adj-pill:hover { border-color: var(--gold); }
+  .adj-pill em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--gold); }
+  .adj-pill.active { background: var(--gold-soft); border-color: var(--gold); font-weight: 700; }
+  .adj-hint { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
   .guides-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .guide-pill {
     font-size: 12px; padding: 6px 12px; border-radius: 999px;
@@ -268,7 +315,7 @@
     border: none; background: transparent; color: var(--muted);
     font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 999px; cursor: pointer;
   }
-  .cur-btn.active { background: var(--gold); color: #fff; }
+  .cur-btn.active { background: var(--gold); color: var(--on-ink); }
   .deal-box {
     margin-top: 14px; padding: 12px 14px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--bg);
@@ -282,6 +329,9 @@
   .deal-great { color: #166534; }
   .deal-fair { color: #92400E; }
   .deal-high { color: #991B1B; }
+  body.noir .deal-great { color: #7FE0A8; }
+  body.noir .deal-fair { color: #E3B872; }
+  body.noir .deal-high { color: #F19A9A; }
   .history-bar {
     margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
     display: none;
@@ -308,6 +358,9 @@
 </style>
 </head>
 <body>
+<script>
+  try { if (localStorage.getItem("av-theme") === "noir") document.body.classList.add("noir"); } catch (e) {}
+</script>
 <div class="wrap">
   <header>
     <div class="brand">Atelier Valuate</div>
@@ -327,6 +380,7 @@
         <button type="button" class="lang-btn" data-lang="ja">日本語</button>
         <button type="button" class="lang-btn" data-lang="ko">한국어</button>
       </div>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to Atelier Noir dark mode" title="Atelier Noir">🌙</button>
       <button type="button" class="auth-btn" id="authBtn" style="display:none;">Sign in with Google</button>
     </div>
   </header>
@@ -345,7 +399,7 @@
           <div style="font-size:12px;color:var(--muted);" data-i18n="dropSub">Handbags · Watches · Jewelry · Designer Ready-to-Wear</div>
         </div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
-          <label style="padding:10px 14px;border-radius:8px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;cursor:pointer;">
+          <label style="padding:10px 14px;border-radius:8px;background:var(--ink);color:var(--on-ink);font-size:13px;font-weight:600;cursor:pointer;">
             📷 <span data-i18n="takePhoto">Take Photo</span>
             <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
           </label>
@@ -383,6 +437,26 @@
         </div>
       </div>
 
+      <div class="adj-box" id="adjBox" style="display:none;">
+        <div class="alt-title" style="margin-bottom:2px;">Condition &amp; Inclusions</div>
+        <div class="adj-row">
+          <span class="adj-lbl">Condition</span>
+          <div class="adj-pills" id="condPills" role="group" aria-label="Condition">
+            <button type="button" class="adj-pill" data-cond="excellent">Excellent <em>+5%</em></button>
+            <button type="button" class="adj-pill" data-cond="verygood" title="Baseline">Very Good</button>
+            <button type="button" class="adj-pill" data-cond="good">Good <em>−12%</em></button>
+          </div>
+        </div>
+        <div class="adj-row">
+          <span class="adj-lbl">Inclusions</span>
+          <div class="adj-pills" id="setPills" role="group" aria-label="Inclusions">
+            <button type="button" class="adj-pill" data-set="full">Full Set · Box &amp; Papers <em>+8%</em></button>
+            <button type="button" class="adj-pill" data-set="piece" title="Baseline">Piece Only</button>
+          </div>
+        </div>
+        <div class="adj-hint">Resale, recommended price and every payout below adjust live — the base benchmark never changes.</div>
+      </div>
+
       <p class="note" id="resNote" data-i18n="defaultNote">
         Built for luxury buyers and resellers: pair clear natural-light photos (front, hardware, stamp/serial if visible) for the sharpest model and year match.
       </p>
@@ -407,6 +481,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
           <button type="button" class="share-btn" style="margin-top:0;" id="shareCardBtn">📸 Download Shareable Valuation Card</button>
           <button type="button" class="share-btn" style="margin-top:0;background:var(--surface);" id="copyListingBtn">📋 Copy Listing Description</button>
+          <button type="button" class="share-btn" style="margin-top:0;background:var(--surface);" id="copyOfferBtn">💬 Copy Offer Script</button>
         </div>
       </div>
 
@@ -686,6 +761,22 @@ function applyLang(lang) {
 document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
 applyLang(currentLang);
 
+/* ── Atelier Noir theme ── */
+const themeBtn = document.getElementById("themeBtn");
+let currentTheme = "day";
+try { currentTheme = localStorage.getItem("av-theme") === "noir" ? "noir" : "day"; } catch (e) {}
+function applyTheme(mode) {
+  currentTheme = mode === "noir" ? "noir" : "day";
+  const noir = currentTheme === "noir";
+  document.body.classList.toggle("noir", noir);
+  themeBtn.textContent = noir ? "☀️" : "🌙";
+  themeBtn.setAttribute("aria-label", noir ? "Switch to daylight mode" : "Switch to Atelier Noir dark mode");
+  themeBtn.title = noir ? "Daylight mode" : "Atelier Noir";
+  try { localStorage.setItem("av-theme", currentTheme); } catch (e) {}
+}
+applyTheme(currentTheme);
+themeBtn.addEventListener("click", () => applyTheme(currentTheme === "noir" ? "day" : "noir"));
+
 const cameraInput = document.getElementById("cameraInput");
 const fileInput = document.getElementById("fileInput");
 const preview = document.getElementById("preview");
@@ -804,7 +895,7 @@ function updateDealVerdict() {
     verdictEl.className = "deal-verdict";
     return;
   }
-  const avgResale = parseMoney(activeCardData.avg_resale_price || activeCardData.recommended_sell_price);
+  const avgResale = adjustedResaleUsd();
   if (!avgResale) return;
   const diff = avgResale - askUsd;
   const pct = Math.round((diff / avgResale) * 100);
@@ -819,6 +910,98 @@ function updateDealVerdict() {
     verdictEl.className = "deal-verdict deal-high";
   }
 }
+
+/* ── Condition & Full-Set adjustments ──
+   Base benchmark values live on activeCardData.baseResale / baseRec and are never
+   mutated; every display recalculates from them with the current multipliers.  */
+const COND_OPTS = {
+  excellent: { label: "Excellent", mult: 1.05 },
+  verygood: { label: "Very Good", mult: 1.00 },
+  good: { label: "Good", mult: 0.88 }
+};
+const SET_OPTS = {
+  full: { label: "Full Set · Box & Papers", mult: 1.08 },
+  piece: { label: "Piece Only", mult: 1.00 }
+};
+let adj = { cond: "verygood", set: "piece" };
+
+function resetAdjustments() {
+  adj = { cond: "verygood", set: "piece" };
+  syncAdjustButtons();
+}
+function syncAdjustButtons() {
+  document.querySelectorAll("#condPills .adj-pill").forEach(b => {
+    const on = b.dataset.cond === adj.cond;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  document.querySelectorAll("#setPills .adj-pill").forEach(b => {
+    const on = b.dataset.set === adj.set;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function adjMultiplier() {
+  const c = COND_OPTS[adj.cond] || COND_OPTS.verygood;
+  const s = SET_OPTS[adj.set] || SET_OPTS.piece;
+  return c.mult * s.mult;
+}
+function adjustedResaleUsd() {
+  if (!activeCardData) return 0;
+  return Math.round(activeCardData.baseResale * adjMultiplier());
+}
+function adjustedRecUsd() {
+  if (!activeCardData) return 0;
+  return Math.round(activeCardData.baseRec * adjMultiplier());
+}
+
+function renderPayouts(recUsd) {
+  document.getElementById("payVestiaire").textContent = fmtMoney(recUsd * 0.88);
+  document.getElementById("payEbay").textContent = fmtMoney(recUsd * 0.8675);
+  document.getElementById("payPosh").textContent = fmtMoney(recUsd * 0.80);
+  document.getElementById("payRealReal").textContent = fmtMoney(recUsd * 0.70);
+  document.getElementById("payDirect").textContent = fmtMoney(recUsd);
+}
+
+function renderArchetype(resaleUsd, retailUsd) {
+  const badge = document.getElementById("archetypeBadge");
+  if (!badge) return;
+  const arch = computeArchetype({ avg_retail_price: retailUsd, avg_resale_price: resaleUsd });
+  if (!arch) { badge.style.display = "none"; return; }
+  badge.innerHTML = "";
+  const labelEl = document.createElement("span");
+  labelEl.className = "arch-label";
+  labelEl.textContent = `${arch.icon} ${arch.label}`;
+  const retEl = document.createElement("span");
+  retEl.className = "arch-ret";
+  retEl.textContent = `${arch.retention}% of retail`;
+  badge.title = arch.blurb;
+  badge.append(labelEl, retEl);
+  badge.style.display = "inline-flex";
+}
+
+function applyAdjustments() {
+  if (!activeCardData) return;
+  const resale = adjustedResaleUsd();
+  const rec = adjustedRecUsd();
+  document.getElementById("resResale").textContent = fmtMoney(resale);
+  document.getElementById("resRec").textContent = fmtMoney(rec);
+  renderArchetype(resale, activeCardData.baseRetail);
+  renderPayouts(rec);
+  updateDealVerdict();
+}
+
+document.querySelectorAll("#condPills .adj-pill").forEach(b => b.addEventListener("click", () => {
+  adj.cond = b.dataset.cond;
+  syncAdjustButtons();
+  applyAdjustments();
+}));
+document.querySelectorAll("#setPills .adj-pill").forEach(b => b.addEventListener("click", () => {
+  adj.set = b.dataset.set;
+  syncAdjustButtons();
+  applyAdjustments();
+}));
+syncAdjustButtons();
 
 document.getElementById("askingInput")?.addEventListener("input", updateDealVerdict);
 document.querySelectorAll(".cur-btn").forEach(b => {
@@ -1001,44 +1184,25 @@ function computeArchetype(item) {
 
 function showValuation(brand, item, isPrimary) {
   hasLiveResult = true;
+  const sameCard = item === activeCardData;
   activeCardData = { brand: brand || "Identified Piece", ...item };
+  activeCardData.baseRetail = parseMoney(activeCardData.avg_retail_price);
+  activeCardData.baseResale = parseMoney(activeCardData.avg_resale_price);
+  activeCardData.baseRec = parseMoney(activeCardData.recommended_sell_price || activeCardData.avg_resale_price);
+  if (!sameCard) resetAdjustments();   // a new scan or alternative starts at Very Good + Piece Only
   document.getElementById("resBrand").textContent = activeCardData.brand;
   document.getElementById("resModel").textContent = item.model || "Unknown Model";
   const confPart = isPrimary ? ` · ${item.confidence || "Medium"}` : "";
   document.getElementById("resYear").textContent = `${item.likely_year || "—"}${confPart}`;
   document.getElementById("resRetail").textContent = fmtUsdRawOrConverted(item.avg_retail_price);
-  document.getElementById("resResale").textContent = fmtUsdRawOrConverted(item.avg_resale_price);
-  document.getElementById("resRec").textContent = fmtUsdRawOrConverted(item.recommended_sell_price);
   if (item.resale_notes) document.getElementById("resNote").textContent = item.resale_notes;
   else if (item.why_it_differs) document.getElementById("resNote").textContent = item.why_it_differs;
 
-  const arch = computeArchetype(activeCardData);
-  const badge = document.getElementById("archetypeBadge");
-  if (arch && badge) {
-    badge.innerHTML = "";
-    const labelEl = document.createElement("span");
-    labelEl.className = "arch-label";
-    labelEl.textContent = `${arch.icon} ${arch.label}`;
-    const retEl = document.createElement("span");
-    retEl.className = "arch-ret";
-    retEl.textContent = `${arch.retention}% of retail`;
-    badge.title = arch.blurb;
-    badge.append(labelEl, retEl);
-    badge.style.display = "inline-flex";
-  } else if (badge) {
-    badge.style.display = "none";
-  }
   document.getElementById("resetBtn").style.display = "block";
-
-  const recNum = parseMoney(item.recommended_sell_price || item.avg_resale_price);
-  document.getElementById("payVestiaire").textContent = fmtMoney(recNum * 0.88);
-  document.getElementById("payEbay").textContent = fmtMoney(recNum * 0.8675);
-  document.getElementById("payPosh").textContent = fmtMoney(recNum * 0.80);
-  document.getElementById("payRealReal").textContent = fmtMoney(recNum * 0.70);
-  document.getElementById("payDirect").textContent = fmtMoney(recNum);
+  document.getElementById("adjBox").style.display = "block";
   document.getElementById("dealBox").style.display = "block";
   document.getElementById("payoutBox").style.display = "block";
-  updateDealVerdict();
+  applyAdjustments();
 
   const cleanModel = (item.model || "").replace(/\s*\([^)]*\)/g, "").trim();
   const q = encodeURIComponent(`${brand || ""} ${cleanModel}`.trim());
@@ -1113,22 +1277,60 @@ document.getElementById("shareCardBtn").addEventListener("click", () => {
   a.click();
 });
 
+async function copyWithFeedback(text, btn, okLabel, promptLabel) {
+  const orig = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = okLabel;
+    setTimeout(() => { btn.textContent = orig; }, 2000);
+  } catch {
+    prompt(promptLabel, text);
+  }
+}
+
 const copyListingBtn = document.getElementById("copyListingBtn");
-copyListingBtn.addEventListener("click", async () => {
+copyListingBtn.addEventListener("click", () => {
   if (!activeCardData) return;
   const b = activeCardData.brand || "";
   const m = activeCardData.model || "";
   const y = activeCardData.likely_year || "N/A";
-  const p = activeCardData.recommended_sell_price || activeCardData.avg_resale_price || "";
-  const text = `${b} ${m} (${y})\n\n• Brand: ${b}\n• Model / Size: ${m}\n• Estimated Era: ${y}\n• Suggested Asking Price: ${p}\n• Condition & Inclusions: [Add condition notes, box/dust bag/receipt details]\n\nPriced with Atelier Valuate (ateliervaluate.com)`;
-  try {
-    await navigator.clipboard.writeText(text);
-    const orig = copyListingBtn.textContent;
-    copyListingBtn.textContent = "✓ Copied Listing!";
-    setTimeout(() => { copyListingBtn.textContent = orig; }, 2000);
-  } catch {
-    prompt("Copy your listing description:", text);
-  }
+  const p = fmtMoney(adjustedRecUsd());
+  const cond = (COND_OPTS[adj.cond] || COND_OPTS.verygood).label;
+  const inclusions = (SET_OPTS[adj.set] || SET_OPTS.piece).label;
+  const text = `${b} ${m} (${y})\n\n• Brand: ${b}\n• Model / Size: ${m}\n• Estimated Era: ${y}\n• Condition: ${cond}\n• Inclusions: ${inclusions}\n• Suggested Asking Price: ${p}\n\nPriced with Atelier Valuate (ateliervaluate.com)`;
+  copyWithFeedback(text, copyListingBtn, "✓ Copied Listing!", "Copy your listing description:");
+});
+
+function buildOfferScript() {
+  if (!activeCardData) return "";
+  const brand = activeCardData.brand || "";
+  const model = (activeCardData.model || "").replace(/\s*\([^)]*\)/g, "").trim();
+  const year = activeCardData.likely_year || "";
+  const cond = (COND_OPTS[adj.cond] || COND_OPTS.verygood).label;
+  const setPhrase = adj.set === "full"
+    ? "with the full set — box, papers and original accessories included"
+    : "as a piece-only sale, without box or papers";
+  const resale = fmtMoney(adjustedResaleUsd());
+  const rec = fmtMoney(adjustedRecUsd());
+  const piece = `${brand} ${model}`.trim();
+  return [
+    `Hi — I'm interested in your ${piece}${year ? ` (${year})` : ""}.`,
+    "",
+    `I've been following recent sales on this piece: comparable examples are trading around ${resale}, and with ${cond.toLowerCase()} condition, ${setPhrase}, my benchmark puts a fair private-sale price at ${rec}.`,
+    "",
+    `On that basis I'd like to offer ${rec}. I'm a private buyer rather than a dealer, I can pay in full straight away, and I'm happy to work around your schedule for collection or shipping.`,
+    "",
+    "If that number works for you, just say the word and we can sort out the details. If not, tell me what you have in mind — either way, thank you for considering it.",
+    "",
+    "Best regards,",
+    "[Your name]"
+  ].join("\n");
+}
+
+const copyOfferBtn = document.getElementById("copyOfferBtn");
+copyOfferBtn.addEventListener("click", () => {
+  if (!activeCardData) return;
+  copyWithFeedback(buildOfferScript(), copyOfferBtn, "✓ Copied!", "Copy your offer message:");
 });
 
 function renderScanResult(data, saveToHistory = true) {
@@ -1174,13 +1376,13 @@ document.getElementById("sampleBtn").addEventListener("click", () => {
     model: "Datejust 31mm (Fluted Bezel · Jubilee)",
     likely_year: "2019–2023",
     confidence: "Sample Demo",
-    avg_retail_price: "$9,150",
-    avg_resale_price: "$8,450",
-    recommended_sell_price: "$8,750",
-    resale_notes: "Sample benchmark: 31mm fluted/Jubilee Datejust models retain strong unisex demand, especially as a full set with box and warranty card.",
+    avg_retail_price: "$9,550",
+    avg_resale_price: "$12,200",
+    recommended_sell_price: "$12,500",
+    resale_notes: "Sample benchmark: a current 31mm fluted/Jubilee Datejust trades above its $9,550 boutique price because allocation is short, especially as a full set with box and warranty card.",
     alternatives: [
-      { model: "Rolex Datejust 26mm (Classic Vintage)", likely_year: "1998–2010", avg_retail_price: "$6,500", avg_resale_price: "$4,750", recommended_sell_price: "$4,950", why_it_differs: "Petite 26mm case; lower entry resale tier." },
-      { model: "Rolex Datejust 36mm (Steel / Fluted)", likely_year: "2018–2023", avg_retail_price: "$9,550", avg_resale_price: "$9,400", recommended_sell_price: "$9,750", why_it_differs: "Larger 36mm case; broader collector liquidity." }
+      { model: "Rolex Datejust 26mm (Classic Vintage)", likely_year: "1998–2010", avg_retail_price: "$8,200", avg_resale_price: "$7,100", recommended_sell_price: "$7,300", why_it_differs: "Petite 26mm case, now discontinued; trades below its last list price." },
+      { model: "Rolex Datejust 36mm (Steel / Fluted)", likely_year: "2018–2023", avg_retail_price: "$9,900", avg_resale_price: "$12,100", recommended_sell_price: "$12,400", why_it_differs: "Larger 36mm case; the deepest buyer pool of the three." }
     ]
   });
   statusEl.textContent = "Sample loaded — upload your own photo above anytime.";
@@ -1198,10 +1400,11 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 
   hasLiveResult = false;
   activeCardData = null;
+  resetAdjustments();
   applyLang(currentLang);   // restores the panel's original placeholder copy
   ["resRetail", "resResale", "resRec"].forEach(id => { document.getElementById(id).textContent = "—"; });
   document.getElementById("archetypeBadge").style.display = "none";
-  ["dealBox", "payoutBox", "partnerBar", "altBox"].forEach(id => { document.getElementById(id).style.display = "none"; });
+  ["adjBox", "dealBox", "payoutBox", "partnerBar", "altBox"].forEach(id => { document.getElementById(id).style.display = "none"; });
   document.getElementById("askingInput").value = "";
   document.getElementById("dealVerdict").textContent = "";
   document.getElementById("altList").innerHTML = "";
