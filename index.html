@@ -1308,15 +1308,15 @@ function buildOfferScript() {
   const year = activeCardData.likely_year || "";
   const cond = (COND_OPTS[adj.cond] || COND_OPTS.verygood).label;
   const setPhrase = adj.set === "full"
-    ? "with the full set — box, papers and original accessories included"
-    : "as a piece-only sale, without box or papers";
+    ? "full set with box and papers"
+    : "piece only, without box or papers";
   const resale = fmtMoney(adjustedResaleUsd());
   const rec = fmtMoney(adjustedRecUsd());
   const piece = `${brand} ${model}`.trim();
   return [
     `Hi — I'm interested in your ${piece}${year ? ` (${year})` : ""}.`,
     "",
-    `I've been following recent sales on this piece: comparable examples are trading around ${resale}, and with ${cond.toLowerCase()} condition, ${setPhrase}, my benchmark puts a fair private-sale price at ${rec}.`,
+    `I've been following recent sales on this piece: comparable examples are trading around ${resale}. For this one — ${cond.toLowerCase()} condition, ${setPhrase} — my benchmark puts a fair private-sale price at ${rec}.`,
     "",
     `On that basis I'd like to offer ${rec}. I'm a private buyer rather than a dealer, I can pay in full straight away, and I'm happy to work around your schedule for collection or shipping.`,
     "",
