@@ -5,6 +5,7 @@ from html import escape as _escape
 
 import requests
 from flask import Flask, Response, jsonify, request, send_from_directory
+from werkzeug.exceptions import HTTPException
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 
@@ -830,29 +831,32 @@ def scan():
     hint_line = f"\nUser-provided context (size/material/inclusions): {user_hint}" if user_hint else ""
     prompt_text = f"{PROMPT}{hint_line}\nWrite `resale_notes`, `why_it_differs`, and `confidence` in {lang_name}."
 
-    resp = requests.post(
-        "https://api.openai.com/v1/chat/completions",
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": "gpt-4o",
-            "temperature": 0.1,
-            "response_format": {"type": "json_object"},
-            "messages": [
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": prompt_text},
-                        {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "high"}},
-                    ],
-                }
-            ],
-            "max_tokens": 800,
-        },
-        timeout=55,
-    )
+    def call_vision(model_name, detail_level):
+        return requests.post(
+            "https://api.openai.com/v1/chat/completions",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": model_name,
+                "temperature": 0.1,
+                "response_format": {"type": "json_object"},
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": prompt_text},
+                            {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": detail_level}},
+                        ],
+                    }
+                ],
+                "max_tokens": 800,
+            },
+            timeout=55,
+        )
+
+    resp = call_vision("gpt-4o", "high")
     if not resp.ok:
         detail = ""
         try:
@@ -861,7 +865,18 @@ def scan():
             detail = resp.text[:200]
         return jsonify(error=f"Vision API error ({resp.status_code}): {detail}"), 502
 
-    content = resp.json()["choices"][0]["message"]["content"]
+    msg = resp.json()["choices"][0]["message"]
+    content = msg.get("content")
+    if not content:
+        resp = call_vision("gpt-4o-mini", "auto")
+        if not resp.ok:
+            return jsonify(error="Could not appraise this photo. Try a clearer close-up of the item."), 422
+        msg = resp.json()["choices"][0]["message"]
+        content = msg.get("content")
+    if not content:
+        refusal = msg.get("refusal") or "Could not identify the item in this photo. Try a clearer photo of the piece alone."
+        return jsonify(error=refusal), 422
+
     data = json.loads(content)
     data["demo"] = False
     return jsonify(data)
@@ -869,6 +884,8 @@ def scan():
 
 @app.errorhandler(Exception)
 def handle_error(err):
+    if isinstance(err, HTTPException):
+        return err
     return jsonify(error=f"Server error: {type(err).__name__}: {err}"), 500
 
 
