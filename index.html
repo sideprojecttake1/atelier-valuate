@@ -237,6 +237,8 @@
         <button type="button" class="lang-btn" data-lang="es">ES</button>
         <button type="button" class="lang-btn" data-lang="zh">中文</button>
         <button type="button" class="lang-btn" data-lang="fr">FR</button>
+        <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+        <button type="button" class="lang-btn" data-lang="ko">한국어</button>
       </div>
     </div>
   </header>
@@ -495,6 +497,64 @@ const I18N = {
     footAbout: "À propos", footPrivacy: "Confidentialité", footTerms: "Conditions",
     scanning: "Optimisation de la photo et analyse...",
     done: "Estimation terminée."
+  },
+  ja: {
+    tagline: "ラグジュアリーリセール相場診断",
+    heroTitle: "ラグジュアリーアイテムを瞬時に相場査定。",
+    heroSub: "バッグ・時計・ジュエリーの写真を撮影またはアップロードすると、AIがモデル名と推定年式を特定し、定価・中古相場・推奨販売価格を算出します。",
+    dropTitle: "アイテムを撮影またはアップロード",
+    dropSub: "バッグ · 時計 · ジュエリー · デザイナーズ",
+    takePhoto: "写真を撮る",
+    chooseGallery: "ギャラリーから選択",
+    analyzeBtn: "AIで相場を査定する",
+    awaiting: "写真待機中",
+    uploadBegin: "写真をアップロードして開始",
+    yearHint: "推定製造年・年代がここに表示されます。",
+    lblRetail: "参考定価",
+    lblResale: "中古平均相場",
+    lblRec: "推奨販売価格",
+    defaultNote: "バイヤー・出品者向け：自然光で正面や刻印・金具がはっきり写るとサイズや型番の精度が上がります。",
+    compsLabel: "各サイトで実勢相場を比較：",
+    altTitle: "近いサイズ・モデル・年式候補（タップで切替）",
+    adLabel: "広告",
+    edTitle: "ラグジュアリー中古相場の決まり方",
+    edP1: "リセール価格はブランド需要、サイズ（時計の26mm vs 31mm、バッグのMini vs Medium等）、製造年、付属品（箱・保証書・保存袋）で大きく変わります。Hermès・Chanel・Cartier・Rolexの定番モデルは定価の75%〜110%を維持する傾向があります。",
+    verTitle: "購入前チェックリスト（真贋鑑定ではありません）",
+    ver1: "時計：ラグや文字盤外周のシリアル番号と保証書の型番・サイズ表記を確認してください。",
+    ver2: "バッグ：取引前にブランド刻印・金具・シリアルシールまたはICチップの有無を確認してください。",
+    ver3: "免責事項：Atelier Valuateは市場相場の参考情報のみを提供し、真贋鑑定は行いません。鑑定が必要な場合はFashionphile、Vestiaire Collective、Chrono24等の公式鑑定をご利用ください。",
+    footAbout: "概要", footPrivacy: "プライバシー", footTerms: "利用規約・免責",
+    scanning: "画像を最適化して相場を分析中...",
+    done: "査定が完了しました。"
+  },
+  ko: {
+    tagline: "럭셔리 리셀 시세 인텔리전스",
+    heroTitle: "명품 아이템의 시세를 즉시 감정하세요.",
+    heroSub: "가방, 시계, 주얼리 사진을 촬영하거나 업로드하면 AI가 모델명과 추정 연식을 판별하고 평균 매장가, 리셀 시세, 추천 판매가를 비교해 드립니다.",
+    dropTitle: "아이템 사진 촬영 또는 업로드",
+    dropSub: "핸드백 · 시계 · 주얼리 · 디자이너 의류",
+    takePhoto: "사진 촬영",
+    chooseGallery: "갤러리에서 선택",
+    analyzeBtn: "AI 시세 분석하기",
+    awaiting: "사진 대기 중",
+    uploadBegin: "사진을 업로드해 시작하세요",
+    yearHint: "추정 생산 연도 및 시기가 여기에 표시됩니다.",
+    lblRetail: "평균 매장가",
+    lblResale: "평균 리셀가",
+    lblRec: "추천 판매가",
+    defaultNote: "구매자·리셀러용: 자연광에서 정면과 각인·하드웨어가 선명하게 찍히면 사이즈와 모델 정확도가 높아집니다.",
+    compsLabel: "실시간 시세 비교:",
+    altTitle: "비슷한 사이즈 / 모델 / 연식 후보 (탭하여 전환)",
+    adLabel: "광고",
+    edTitle: "명품 리셀 시세 산정 기준",
+    edP1: "중고 시세는 브랜드 수요, 사이즈(시계 26mm vs 31mm, 백 Mini vs Medium 등), 생산 연도 및 구성품(박스·보증서·더스트백)에 따라 크게 달라집니다. Hermès·Chanel·Cartier·Rolex 클래식 라인은 보통 매장가의 75%–110% 수준을 유지합니다.",
+    verTitle: "거래 전 확인 체크리스트 (정품 감정 서비스 아님)",
+    ver1: "시계: 케이스 러그 또는 리하울 각인 번호와 보증서의 모델·사이즈 표기를 대조하세요.",
+    ver2: "핸드백: 거래 전 로고 각인, 하드웨어 마감, 시리얼 스티커 또는 내장 칩 여부를 확인하세요.",
+    ver3: "면책 고지: Atelier Valuate는 시장 시세 참고 정보만 제공하며 정품 감정을 수행하지 않습니다. 실물 감정이 필요하면 Fashionphile, Vestiaire Collective, Chrono24 등의 공식 감정 서비스를 이용하세요.",
+    footAbout: "소개", footPrivacy: "개인정보처리방침", footTerms: "이용약관 및 면책",
+    scanning: "사진 최적화 및 시세 분석 중...",
+    done: "시세 분석이 완료되었습니다."
   }
 };
 

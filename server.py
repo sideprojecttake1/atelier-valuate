@@ -825,7 +825,7 @@ def scan():
 
     b64 = base64.b64encode(file.read()).decode("utf-8")
     mime = file.mimetype or "image/jpeg"
-    lang_map = {"en": "English", "es": "Spanish", "zh": "Simplified Chinese", "fr": "French"}
+    lang_map = {"en": "English", "es": "Spanish", "zh": "Simplified Chinese", "fr": "French", "ja": "Japanese", "ko": "Korean"}
     lang_name = lang_map.get((request.form.get("lang") or "en").lower(), "English")
     user_hint = (request.form.get("hint") or "").strip()[:160]
     hint_line = f"\nUser-provided context (size/material/inclusions): {user_hint}" if user_hint else ""
