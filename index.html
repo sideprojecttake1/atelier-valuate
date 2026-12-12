@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name='impact-site-verification' value='e70d3c56-c106-4461-a0e8-03d213e6be7b'>
 <title>Atelier Valuate — Luxury Resale &amp; Price Intelligence</title>
+<meta name="description" content="Instant AI luxury resale valuation for handbags, watches, and fine jewelry. Compare retail, resale averages, net platform payouts, and live marketplace comps.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Atelier Valuate — Instant Luxury Resale Valuation">
+<meta property="og:description" content="Snap or upload a luxury handbag, watch, or jewelry piece for instant model, year, resale market averages, and net seller payout.">
+<meta property="og:image" content="https://ateliervaluate.com/static/guides/rolex-datejust-26mm-vs-31mm.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF7F2' stroke='%23A67C52' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-size='28' font-weight='600' fill='%23161412'%3EAV%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4668136611895706" crossorigin="anonymous"></script>
@@ -259,7 +266,10 @@
           <div class="payout-cell"><div class="pf">The RealReal (~30%)</div><div class="pv" id="payRealReal">—</div></div>
           <div class="payout-cell"><div class="pf">Direct (0%)</div><div class="pv" id="payDirect">—</div></div>
         </div>
-        <button type="button" class="share-btn" id="shareCardBtn">📸 Download Shareable Valuation Card</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" class="share-btn" style="margin-top:0;" id="shareCardBtn">📸 Download Shareable Valuation Card</button>
+          <button type="button" class="share-btn" style="margin-top:0;background:var(--surface);" id="copyListingBtn">📋 Copy Listing Description</button>
+        </div>
       </div>
 
       <div class="partner-bar" id="partnerBar" style="display:none;">
@@ -613,6 +623,24 @@ document.getElementById("shareCardBtn").addEventListener("click", () => {
   a.download = "atelier-valuate-card.png";
   a.href = c.toDataURL("image/png");
   a.click();
+});
+
+const copyListingBtn = document.getElementById("copyListingBtn");
+copyListingBtn.addEventListener("click", async () => {
+  if (!activeCardData) return;
+  const b = activeCardData.brand || "";
+  const m = activeCardData.model || "";
+  const y = activeCardData.likely_year || "N/A";
+  const p = activeCardData.recommended_sell_price || activeCardData.avg_resale_price || "";
+  const text = `${b} ${m} (${y})\n\n• Brand: ${b}\n• Model / Size: ${m}\n• Estimated Era: ${y}\n• Suggested Asking Price: ${p}\n• Condition & Inclusions: [Add condition notes, box/dust bag/receipt details]\n\nPriced with Atelier Valuate (ateliervaluate.com)`;
+  try {
+    await navigator.clipboard.writeText(text);
+    const orig = copyListingBtn.textContent;
+    copyListingBtn.textContent = "✓ Copied Listing!";
+    setTimeout(() => { copyListingBtn.textContent = orig; }, 2000);
+  } catch {
+    prompt("Copy your listing description:", text);
+  }
 });
 
 scanBtn.addEventListener("click", async () => {
