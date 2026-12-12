@@ -39,7 +39,7 @@ def home():
 
 @app.get("/ads.txt")
 def ads_txt():
-    pub_id = os.environ.get("ADSENSE_PUBLISHER_ID", "pub-0000000000000000").strip()
+    pub_id = os.environ.get("ADSENSE_PUBLISHER_ID", "pub-4668136611895706").strip()
     return Response(f"google.com, {pub_id}, DIRECT, f08c47fec0942fa0\n", mimetype="text/plain")
 
 
