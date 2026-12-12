@@ -379,8 +379,8 @@ LAYOUT_CSS = """
   }
   .card:hover { border-color: var(--gold); box-shadow: 0 12px 28px rgba(22,20,18,0.07); transform: translateY(-2px); }
   .card img {
-    width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block;
-    background: var(--gold-soft); border-bottom: 1px solid var(--border);
+    width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: center 68%;
+    display: block; background: var(--gold-soft); border-bottom: 1px solid var(--border);
   }
   .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
   .card-brand { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
@@ -408,7 +408,7 @@ LAYOUT_CSS = """
 
   figure.hero { margin: 0 0 30px; }
   figure.hero img {
-    width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 55%;
+    width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: center 55%;
     border-radius: 18px; border: 1px solid var(--border); display: block; background: var(--gold-soft);
   }
   figure.hero figcaption { font-size: 11.5px; line-height: 1.5; color: var(--muted); margin-top: 10px; }
