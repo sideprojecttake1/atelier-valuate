@@ -154,7 +154,7 @@ GUIDES = {
         "title": "Cartier Panthère Small vs. Medium Resale Price Benchmark",
         "desc": "Compare Cartier Panthère Small vs. Medium resale prices, vintage vs. post-2017 solid-link models, and steel vs. two-tone value retention.",
         "kicker": "Watches · Bracelet watch",
-        "body": "<p>The <strong>Panthère de Cartier</strong> holds value best in recent post-2017 production (updated solid-link bracelet) compared to 1990s vintage examples that may show bracelet stretch. Two-tone steel/18k yellow gold and full 18k gold models command higher absolute resale prices, while stainless steel offers the fastest turnover.</p>",
+        "body": "<p>The <strong>Panthère de Cartier</strong> holds value best in recent post-2017 production (updated solid-link bracelet) compared to 1990s vintage examples that may show bracelet stretch. Two-tone steel/18k yellow gold and full 18k gold models command higher absolute resale prices, while stainless steel offers the fastest turnover.</p><p><a href=\"https://sovrn.co/zcidgw0\" target=\"_blank\" rel=\"sponsored noopener\">Browse authenticated Cartier Panthère comps on The RealReal →</a></p>",
         "drivers": [
             ("Bracelet generation.", "Post-2017 solid-link bracelets are the version the market wants; 1990s examples with stretch trade well below current references."),
             ("Metal mix.", "Steel sells fastest, two-tone is the volume leader, and full 18k gold carries the highest absolute resale value."),
