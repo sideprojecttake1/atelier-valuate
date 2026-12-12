@@ -93,9 +93,61 @@ GUIDES = {
     },
     "cartier-panthere-resale": {
         "title": "Cartier Panthère Small vs. Medium Resale Price Benchmark",
+        "desc": "Compare Cartier Panthère Small vs. Medium resale prices, vintage vs. post-2017 solid-link models, and steel vs. two-tone value retention.",
         "body": "<p>The <strong>Panthère de Cartier</strong> holds value best in recent post-2017 production (updated solid-link bracelet) compared to 1990s vintage examples that may show bracelet stretch. Two-tone steel/18k yellow gold and full 18k gold models command higher absolute resale prices, while stainless steel offers the fastest turnover.</p>",
     },
+    "hermes-birkin-vs-kelly-resale": {
+        "title": "Hermès Birkin vs. Kelly Resale Value & Size Guide (25 vs. 30 vs. 35)",
+        "desc": "See how Hermès Birkin and Kelly sizes (25, 28, 30, 35) and leathers (Togo, Epsom, Box) affect secondary-market premiums.",
+        "body": "<p>Smaller Hermès proportions—especially the <strong>Birkin 25</strong> and <strong>Kelly 25/28</strong>—consistently command the strongest premiums above boutique retail, often trading at 130%–180% of retail in neutral colors (Noir, Gold, Etoupe) with gold hardware. Larger <strong>Birkin 35</strong> and <strong>Kelly 32/35</strong> bags typically trade closer to or slightly below current retail depending on leather and stamp year.</p>",
+    },
+    "louis-vuitton-neverfull-resale-value": {
+        "title": "Louis Vuitton Neverfull PM vs. MM vs. GM Resale Price & Date Codes",
+        "desc": "Benchmark Louis Vuitton Neverfull PM, MM, and GM resale prices, pouch inclusion value, and pre-2021 date codes vs. microchips.",
+        "body": "<p>The <strong>Neverfull MM</strong> in Monogram or Damier Ebène is one of the fastest-moving bags on the secondary market, typically retaining 65%–85% of retail when the matching pochette is included. Missing the pochette or heavy vachetta patina reduces resale offers by $250–$450. Pieces made before March 2021 carry stamped date codes, while newer bags use embedded NFC microchips.</p>",
+    },
+    "cartier-love-bracelet-resale": {
+        "title": "Cartier Love Bracelet Classic vs. Small Resale Value & Sizing Guide",
+        "desc": "Compare Cartier Love Bracelet Classic vs. Small (SM) resale retention, screw system eras, and diamond-set pricing.",
+        "body": "<p>The <strong>Classic Cartier Love Bracelet</strong> (6.1mm width) retains roughly 70%–82% of current retail in yellow or rose gold, especially in popular sizes 16–18 with the original screwdriver, box, and certificate. The <strong>Small (SM)</strong> hinged version offers easier daily wear and strong liquidity, while diamond-paved models generally resell at a wider discount to retail.</p>",
+    },
+    "omega-speedmaster-resale-guide": {
+        "title": "Omega Speedmaster Moonwatch Hesalite vs. Sapphire Resale Guide",
+        "desc": "Compare Omega Speedmaster Professional Moonwatch Hesalite vs. Sapphire Sandwich resale prices across 1861 and 3861 calibers.",
+        "body": "<p>The <strong>Omega Speedmaster Professional Moonwatch</strong> with Caliber 3861 (Co-Axial Master Chronometer) commands higher resale prices than earlier 1861 references. The <strong>Sapphire Sandwich</strong> version trades higher in absolute dollars, while the classic <strong>Hesalite</strong> model often sees brisk collector demand as a percentage of retail—especially as a full set with box and pictograms.</p>",
+    },
+    "van-cleef-alhambra-resale-value": {
+        "title": "Van Cleef & Arpels Alhambra Resale Retention (Mother of Pearl vs. Onyx)",
+        "desc": "Learn how Van Cleef & Arpels Vintage Alhambra 5-motif bracelets and pendants hold value across stone types and gold finishes.",
+        "body": "<p><strong>Van Cleef &amp; Arpels Vintage Alhambra</strong> pieces—particularly the 5-motif bracelet and single-motif pendant in 18k yellow gold with White Mother of Pearl or Black Onyx—routinely retain 75%–90% of retail with box and certificate. Limited Holiday pendants and Guilloché gold editions often trade near or above boutique retail.</p>",
+    },
+    "dior-lady-dior-sizes-resale": {
+        "title": "Lady Dior Mini vs. Small vs. Medium Resale Value Guide",
+        "desc": "Compare Lady Dior Mini, Small (My ABCDior), and Medium cannage lambskin resale prices and strap value.",
+        "body": "<p>Among <strong>Lady Dior</strong> sizes, the <strong>Mini</strong> and <strong>Small (My ABCDior)</strong> retain the highest percentage of retail on the secondary market, while the classic <strong>Medium</strong> sees softer demand and steeper resale discounts unless in pristine condition with shoulder strap, dust bag, and authenticity card.</p>",
+    },
 }
+
+
+@app.get("/guides")
+def guides_index():
+    links = "".join(
+        f'<li style="margin-bottom:10px;"><a href="/guides/{s}" style="color:#161412;font-weight:600;">{g["title"]}</a><br><span style="font-size:13px;color:#6F685F;">{g.get("desc", "")}</span></li>'
+        for s, g in GUIDES.items()
+    )
+    return Response(
+        f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="description" content="Luxury resale price guides for Rolex, Hermès, Chanel, Cartier, Louis Vuitton, Omega, Van Cleef & Arpels, and Dior.">
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4668136611895706" crossorigin="anonymous"></script>
+        <title>Luxury Resale Price Guides — Atelier Valuate</title></head>
+        <body style="font-family:Georgia,serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.6;background:#FAF7F2;color:#161412;">
+        <p style="font-family:sans-serif;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#A67C52;">Atelier Valuate · Market Guides</p>
+        <h1>Luxury Resale Price Guides</h1>
+        <ul style="font-family:sans-serif;padding-left:18px;">{links}</ul>
+        <p style="font-family:sans-serif;margin-top:24px;"><a href="/" style="color:#161412;font-weight:600;">← Scan your piece on Atelier Valuate</a></p>
+        </body></html>""",
+        mimetype="text/html",
+    )
 
 
 @app.get("/guides/<slug>")
@@ -103,8 +155,17 @@ def guide(slug):
     g = GUIDES.get(slug)
     if not g:
         return Response("Guide not found", status=404)
+    desc = g.get("desc", g["title"])
+    related = "".join(
+        f'<li><a href="/guides/{s}" style="color:#161412;">{item["title"]}</a></li>'
+        for s, item in GUIDES.items() if s != slug
+    )
     return Response(
         f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="description" content="{desc}">
+        <meta property="og:title" content="{g['title']} — Atelier Valuate">
+        <meta property="og:description" content="{desc}">
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4668136611895706" crossorigin="anonymous"></script>
         <title>{g['title']} — Atelier Valuate</title></head>
         <body style="font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;background:#FAF7F2;color:#161412;">
         <p style="font-family:sans-serif;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#A67C52;">Atelier Valuate · Market Guide</p>
@@ -112,15 +173,22 @@ def guide(slug):
         <div style="font-family:sans-serif;font-size:15px;color:#444;">{g['body']}</div>
         <p style="font-family:sans-serif;margin-top:24px;"><a href="/" style="color:#161412;font-weight:600;">← Scan your piece on Atelier Valuate</a></p>
         <hr style="border:none;border-top:1px solid #E5DDD2;margin:28px 0;">
+        <h3 style="font-family:sans-serif;font-size:14px;">More Price Guides</h3>
+        <ul style="font-family:sans-serif;font-size:13px;line-height:1.8;">{related}</ul>
         <p style="font-family:sans-serif;font-size:12px;color:#6F685F;">Independent market guide; all trademarks belong to their respective owners.</p>
         </body></html>""",
         mimetype="text/html",
     )
 
 
+@app.get("/robots.txt")
+def robots_txt():
+    return Response("User-agent: *\nAllow: /\nSitemap: https://ateliervaluate.com/sitemap.xml\n", mimetype="text/plain")
+
+
 @app.get("/sitemap.xml")
 def sitemap():
-    urls = ["https://ateliervaluate.com/", *[f"https://ateliervaluate.com/guides/{s}" for s in GUIDES]]
+    urls = ["https://ateliervaluate.com/", "https://ateliervaluate.com/guides", *[f"https://ateliervaluate.com/guides/{s}" for s in GUIDES]]
     items = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
     return Response(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>',
