@@ -608,11 +608,12 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("payDirect").textContent = fmtMoney(recNum);
   document.getElementById("payoutBox").style.display = "block";
 
-  const q = encodeURIComponent(`${brand || ""} ${item.model || ""}`.trim());
+  const cleanModel = (item.model || "").replace(/\s*\([^)]*\)/g, "").trim();
+  const q = encodeURIComponent(`${brand || ""} ${cleanModel}`.trim());
   document.getElementById("linkVestiaire").href = `https://www.vestiairecollective.com/search/?q=${q}${AFFILIATE_PARAMS.vestiaire}`;
   document.getElementById("linkEbay").href = `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1${AFFILIATE_PARAMS.ebay}`;
   document.getElementById("linkFashionphile").href = `https://www.fashionphile.com/shop?search=${q}${AFFILIATE_PARAMS.fashionphile}`;
-  document.getElementById("linkRealReal").href = `https://www.therealreal.com/shop?keywords=${q}${AFFILIATE_PARAMS.therealreal}`;
+  document.getElementById("linkRealReal").href = `https://www.therealreal.com/products?keywords=${q}${AFFILIATE_PARAMS.therealreal}`;
   document.getElementById("linkChrono24").href = `https://www.chrono24.com/search/index.htm?query=${q}${AFFILIATE_PARAMS.chrono24}`;
   document.getElementById("partnerBar").style.display = "flex";
 }
