@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Valuate — Luxury Resale &amp; Price Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Google AdSense: replace ca-pub-XXXXXXXXXXXXXXXX with your AdSense Publisher ID once approved -->
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --ink: #161412;
+    --muted: #6F685F;
+    --border: #E5DDD2;
+    --gold: #A67C52;
+    --gold-soft: #F5EFE6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 48px; }
+  header {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px;
+    border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 32px;
+  }
+  .brand {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 30px; font-weight: 600; letter-spacing: 0.02em;
+  }
+  .tag {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 600;
+  }
+  .hero { max-width: 660px; margin-bottom: 28px; }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 40px; line-height: 1.1; font-weight: 500; margin: 0 0 12px;
+  }
+  .hero p { font-size: 15px; line-height: 1.55; color: var(--muted); margin: 0; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 780px) { .grid { grid-template-columns: 1fr 1.15fr; align-items: start; } }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px;
+  }
+  .dropzone {
+    display: block;
+    border: 1.5px dashed var(--gold); border-radius: 12px;
+    background: var(--gold-soft); padding: 28px 18px; text-align: center;
+    cursor: pointer; transition: opacity 0.2s;
+  }
+  .dropzone:hover { opacity: 0.9; }
+  .dropzone img {
+    max-width: 100%; max-height: 240px; border-radius: 8px;
+    display: none; margin: 0 auto 12px; object-fit: contain;
+  }
+  .btn {
+    width: 100%; margin-top: 14px; padding: 14px 18px;
+    border: none; border-radius: 10px;
+    background: var(--ink); color: #fff;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: 6px;
+  }
+  .model-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 28px; font-weight: 600; margin: 0 0 4px;
+  }
+  .year-line { font-size: 14px; color: var(--muted); margin: 0 0 20px; }
+  .metrics { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px; }
+  @media (min-width: 500px) { .metrics { grid-template-columns: repeat(3, 1fr); } }
+  .metric {
+    padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg);
+  }
+  .metric.highlight { border-color: var(--gold); background: var(--gold-soft); }
+  .metric .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .metric .val { font-size: 20px; font-weight: 600; margin-top: 6px; }
+  .note { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 0; }
+  .status { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 18px; }
+
+  /* Affiliate / Marketplace comparison bar */
+  .partner-bar {
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .partner-chip {
+    font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+    text-decoration: none;
+  }
+  .partner-chip:hover { border-color: var(--gold); }
+
+  /* AdSense-compliant ad slot (clearly labeled, separated from controls) */
+  .ad-slot {
+    margin-top: 28px; padding: 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    text-align: center;
+  }
+  .ad-label {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .ad-placeholder {
+    min-height: 90px; display: flex; align-items: center; justify-content: center;
+    background: var(--bg); border-radius: 8px; color: var(--muted); font-size: 12px;
+  }
+
+  /* Editorial guide section (helps AdSense approval with original content) */
+  .editorial {
+    margin-top: 32px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+  }
+  .editorial h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; margin: 0 0 10px;
+  }
+  .editorial p { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 0 0 10px; }
+
+  footer {
+    margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    font-size: 12px; color: var(--muted);
+  }
+  footer a { color: var(--muted); text-decoration: none; margin-right: 14px; }
+  footer a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Atelier Valuate</div>
+    <div class="tag">Luxury Resale Intelligence</div>
+  </header>
+
+  <section class="hero">
+    <h1>Instant valuation for luxury pieces.</h1>
+    <p>Upload or snap a photo of a handbag, watch, or fine accessory. AI identifies the model and likely production year, then compares average retail, resale market averages, and your recommended selling price.</p>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="image/*" capture="environment" hidden>
+        <img id="preview" alt="Uploaded luxury item">
+        <div id="dropText">
+          <div style="font-weight:600;margin-bottom:4px;">Take a photo or upload image</div>
+          <div style="font-size:12px;color:var(--muted);">Handbags · Watches · Jewelry · Designer Ready-to-Wear</div>
+        </div>
+      </label>
+      <button class="btn" id="scanBtn" disabled>Analyze &amp; Price Piece</button>
+      <div class="status" id="status"></div>
+    </section>
+
+    <section class="panel" id="resultPanel">
+      <div class="eyebrow" id="resBrand">Awaiting Photo</div>
+      <h2 class="model-title" id="resModel">Upload a piece to begin</h2>
+      <p class="year-line" id="resYear">Likely production year and era will appear here.</p>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="lbl">Avg. Retail / Selling</div>
+          <div class="val" id="resRetail">—</div>
+        </div>
+        <div class="metric">
+          <div class="lbl">Avg. Resale Price</div>
+          <div class="val" id="resResale">—</div>
+        </div>
+        <div class="metric highlight">
+          <div class="lbl">Recommended Sell</div>
+          <div class="val" id="resRec">—</div>
+        </div>
+      </div>
+
+      <p class="note" id="resNote">
+        Built for luxury buyers and resellers: pair clear natural-light photos (front, hardware, stamp/serial if visible) for the sharpest model and year match.
+      </p>
+
+      <div class="partner-bar" id="partnerBar" style="display:none;">
+        <span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Check live comps (Affiliate-ready):</span>
+        <a class="partner-chip" id="linkVestiaire" target="_blank" rel="sponsored noopener">Vestiaire Collective</a>
+        <a class="partner-chip" id="linkEbay" target="_blank" rel="sponsored noopener">eBay Sold</a>
+        <a class="partner-chip" id="linkFashionphile" target="_blank" rel="sponsored noopener">Fashionphile</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- AdSense Display Unit (Banner) -->
+  <aside class="ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <div class="ad-placeholder">
+      <!-- Replace with <ins class="adsbygoogle" ...></ins> after AdSense approval -->
+      Google AdSense Responsive Display Slot (728×90 / Mobile Banner)
+    </div>
+  </aside>
+
+  <section class="editorial">
+    <h2>How Luxury Resale Pricing Works</h2>
+    <p>Secondary-market value depends on brand retention, hardware/leather rarity, production year, and completeness (box, dust bag, receipt, or papers). Classic models from Hermès, Chanel, Cartier, and Rolex often trade within 75%–110% of retail, while seasonal pieces typically settle around 45%–65%.</p>
+    <p>Valuation estimates are informational market benchmarks and do not constitute formal authentication or a binding appraisal.</p>
+  </section>
+
+  <footer>
+    <div>© 2026 Atelier Valuate</div>
+    <div>
+      <a href="/about">About</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms &amp; Disclaimer</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const fileInput = document.getElementById("fileInput");
+const preview = document.getElementById("preview");
+const dropText = document.getElementById("dropText");
+const scanBtn = document.getElementById("scanBtn");
+const statusEl = document.getElementById("status");
+let selectedFile = null;
+
+fileInput.addEventListener("change", () => {
+  const f = fileInput.files[0];
+  if (!f) return;
+  selectedFile = f;
+  preview.src = URL.createObjectURL(f);
+  preview.style.display = "block";
+  dropText.style.display = "none";
+  scanBtn.disabled = false;
+  statusEl.textContent = "";
+});
+
+scanBtn.addEventListener("click", async () => {
+  if (!selectedFile) return;
+  scanBtn.disabled = true;
+  statusEl.textContent = "Scanning piece and estimating market comps...";
+  try {
+    const fd = new FormData();
+    fd.append("image", selectedFile);
+    const res = await fetch("/api/scan", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Scan failed");
+
+    document.getElementById("resBrand").textContent = data.brand || "Identified Piece";
+    document.getElementById("resModel").textContent = data.model || "Unknown Model";
+    document.getElementById("resYear").textContent = `Likely Year: ${data.likely_year || "Unknown"} · Confidence: ${data.confidence || "Medium"}`;
+    document.getElementById("resRetail").textContent = data.avg_retail_price || "—";
+    document.getElementById("resResale").textContent = data.avg_resale_price || "—";
+    document.getElementById("resRec").textContent = data.recommended_sell_price || "—";
+    document.getElementById("resNote").textContent = data.resale_notes || "";
+
+    const q = encodeURIComponent(`${data.brand || ""} ${data.model || ""}`.trim());
+    document.getElementById("linkVestiaire").href = `https://www.vestiairecollective.com/search/?q=${q}`;
+    document.getElementById("linkEbay").href = `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1`;
+    document.getElementById("linkFashionphile").href = `https://www.fashionphile.com/shop?search=${q}`;
+    document.getElementById("partnerBar").style.display = "flex";
+
+    statusEl.textContent = data.demo ? "Demo mode (add OPENAI_API_KEY on server for live AI vision)." : "Valuation complete.";
+  } catch (err) {
+    statusEl.textContent = err.message;
+  } finally {
+    scanBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
