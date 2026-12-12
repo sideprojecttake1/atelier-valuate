@@ -255,6 +255,7 @@
           <div class="payout-cell"><div class="pf">Vestiaire (~12%)</div><div class="pv" id="payVestiaire">—</div></div>
           <div class="payout-cell"><div class="pf">eBay (~13.25%)</div><div class="pv" id="payEbay">—</div></div>
           <div class="payout-cell"><div class="pf">Poshmark (20%)</div><div class="pv" id="payPosh">—</div></div>
+          <div class="payout-cell"><div class="pf">The RealReal (~30%)</div><div class="pv" id="payRealReal">—</div></div>
           <div class="payout-cell"><div class="pf">Direct (0%)</div><div class="pv" id="payDirect">—</div></div>
         </div>
         <button type="button" class="share-btn" id="shareCardBtn">📸 Download Shareable Valuation Card</button>
@@ -265,6 +266,7 @@
         <a class="partner-chip" id="linkVestiaire" target="_blank" rel="sponsored noopener">Vestiaire Collective</a>
         <a class="partner-chip" id="linkEbay" target="_blank" rel="sponsored noopener">eBay Sold</a>
         <a class="partner-chip" id="linkFashionphile" target="_blank" rel="sponsored noopener">Fashionphile</a>
+        <a class="partner-chip" id="linkRealReal" target="_blank" rel="sponsored noopener">The RealReal</a>
         <a class="partner-chip" id="linkChrono24" target="_blank" rel="sponsored noopener">Chrono24</a>
       </div>
 
@@ -315,6 +317,7 @@ const AFFILIATE_PARAMS = {
   vestiaire: "",
   ebay: "",
   fashionphile: "",
+  therealreal: "",
   chrono24: ""
 };
 
@@ -528,6 +531,7 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("payVestiaire").textContent = fmtMoney(recNum * 0.88);
   document.getElementById("payEbay").textContent = fmtMoney(recNum * 0.8675);
   document.getElementById("payPosh").textContent = fmtMoney(recNum * 0.80);
+  document.getElementById("payRealReal").textContent = fmtMoney(recNum * 0.70);
   document.getElementById("payDirect").textContent = fmtMoney(recNum);
   document.getElementById("payoutBox").style.display = "block";
 
@@ -535,6 +539,7 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("linkVestiaire").href = `https://www.vestiairecollective.com/search/?q=${q}${AFFILIATE_PARAMS.vestiaire}`;
   document.getElementById("linkEbay").href = `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1${AFFILIATE_PARAMS.ebay}`;
   document.getElementById("linkFashionphile").href = `https://www.fashionphile.com/shop?search=${q}${AFFILIATE_PARAMS.fashionphile}`;
+  document.getElementById("linkRealReal").href = `https://www.therealreal.com/shop?keywords=${q}${AFFILIATE_PARAMS.therealreal}`;
   document.getElementById("linkChrono24").href = `https://www.chrono24.com/search/index.htm?query=${q}${AFFILIATE_PARAMS.chrono24}`;
   document.getElementById("partnerBar").style.display = "flex";
 }
