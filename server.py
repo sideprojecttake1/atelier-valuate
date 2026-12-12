@@ -59,7 +59,7 @@ def privacy():
         <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
         <h1>Privacy Policy</h1>
         <p>Atelier Valuate processes uploaded product photos solely to identify luxury models and estimate market pricing. Photos are not sold to third parties.</p>
-        <p>This site may display advertisements served by Google AdSense and partner affiliate links. Google and its partners may use cookies to serve ads based on prior visits. You may opt out of personalized advertising in Google Ad Settings.</p>
+        <p><strong>Advertising &amp; Cookies (Google AdSense):</strong> Third-party vendors, including Google, use cookies to serve ads based on prior visits to this or other websites. You may opt out of personalized advertising at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> or <a href="https://optout.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>. Outbound affiliate links (including eBay Partner Network and Sovrn Commerce) may also set referral cookies when clicked.</p>
         <p><a href="/">Back to Atelier Valuate</a></p></body></html>""",
         mimetype="text/html",
     )
@@ -73,7 +73,7 @@ def terms():
         <h1>Terms &amp; Disclaimer</h1>
         <p>Valuations, model identifications, and production year estimates are automated market estimates for informational purposes only. They do not guarantee authenticity or constitute a formal appraisal.</p>
         <p><strong>Trademarks &amp; Independence:</strong> All luxury brand names, product names, and marketplace names (including Hermès, Chanel, Cartier, Rolex, Vestiaire Collective, Fashionphile, The RealReal, eBay, and Chrono24) are trademarks of their respective owners. Atelier Valuate is an independent price-benchmarking tool and is not affiliated with, endorsed by, or sponsored by any brand or resale platform.</p>
-        <p>Some outbound marketplace links may be affiliate links from which Atelier Valuate earns a commission at no extra cost to you.</p>
+        <p><strong>FTC Affiliate Disclosure:</strong> As an eBay Partner and affiliate publisher, Atelier Valuate may earn a commission from qualifying purchases made through outbound marketplace links at no extra cost to you. Including a marketplace link does not imply sponsorship, affiliation, or endorsement by that platform.</p>
         <p><a href="/">Back to Atelier Valuate</a></p></body></html>""",
         mimetype="text/html",
     )
