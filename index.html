@@ -147,14 +147,23 @@
 
   <div class="grid">
     <section class="panel">
-      <label class="dropzone" id="dropzone">
-        <input type="file" id="fileInput" accept="image/*" hidden>
+      <div class="dropzone" id="dropzone" style="cursor:default;">
         <img id="preview" alt="Uploaded luxury item">
         <div id="dropText">
-          <div style="font-weight:600;margin-bottom:4px;">Take a photo or upload image</div>
+          <div style="font-weight:600;margin-bottom:4px;">Snap or upload your luxury piece</div>
           <div style="font-size:12px;color:var(--muted);">Handbags · Watches · Jewelry · Designer Ready-to-Wear</div>
         </div>
-      </label>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+          <label style="padding:10px 14px;border-radius:8px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;cursor:pointer;">
+            📷 Take Photo
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+          </label>
+          <label style="padding:10px 14px;border-radius:8px;border:1px solid var(--gold);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;">
+            🖼️ Choose from Gallery
+            <input type="file" id="fileInput" accept="image/*" hidden>
+          </label>
+        </div>
+      </div>
       <button class="btn" id="scanBtn" disabled>Analyze &amp; Price Piece</button>
       <div class="status" id="status"></div>
     </section>
@@ -218,6 +227,7 @@
 </div>
 
 <script>
+const cameraInput = document.getElementById("cameraInput");
 const fileInput = document.getElementById("fileInput");
 const preview = document.getElementById("preview");
 const dropText = document.getElementById("dropText");
@@ -225,8 +235,8 @@ const scanBtn = document.getElementById("scanBtn");
 const statusEl = document.getElementById("status");
 let selectedFile = null;
 
-fileInput.addEventListener("change", () => {
-  const f = fileInput.files[0];
+function handleFilePick(input) {
+  const f = input.files[0];
   if (!f) return;
   selectedFile = f;
   preview.src = URL.createObjectURL(f);
@@ -234,7 +244,10 @@ fileInput.addEventListener("change", () => {
   dropText.style.display = "none";
   scanBtn.disabled = false;
   statusEl.textContent = "";
-});
+}
+
+cameraInput.addEventListener("change", () => handleFilePick(cameraInput));
+fileInput.addEventListener("change", () => handleFilePick(fileInput));
 
 scanBtn.addEventListener("click", async () => {
   if (!selectedFile) return;
