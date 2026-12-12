@@ -217,6 +217,38 @@
   .editorial p, .editorial li { font-size: 14px; line-height: 1.6; color: var(--muted); }
   .editorial ul { margin: 8px 0 0; padding-left: 18px; }
 
+  .cur-switch {
+    display: inline-flex; gap: 4px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 999px; padding: 3px;
+  }
+  .cur-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 999px; cursor: pointer;
+  }
+  .cur-btn.active { background: var(--gold); color: #fff; }
+  .deal-box {
+    margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg);
+  }
+  .deal-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .deal-input {
+    flex: 1; min-width: 150px; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 13px;
+  }
+  .deal-verdict { font-size: 12px; font-weight: 600; margin-top: 8px; }
+  .deal-great { color: #166534; }
+  .deal-fair { color: #92400E; }
+  .deal-high { color: #991B1B; }
+  .history-bar {
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
+    display: none;
+  }
+  .history-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .history-pill {
+    font-size: 11px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--ink); cursor: pointer;
+  }
+  .history-pill:hover { border-color: var(--gold); }
   footer {
     margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
@@ -232,6 +264,12 @@
     <div class="brand">Atelier Valuate</div>
     <div class="head-right">
       <div class="tag" data-i18n="tagline">Luxury Resale Intelligence</div>
+      <div class="cur-switch" role="group" aria-label="Currency">
+        <button type="button" class="cur-btn active" data-cur="USD">$</button>
+        <button type="button" class="cur-btn" data-cur="EUR">€</button>
+        <button type="button" class="cur-btn" data-cur="JPY">¥</button>
+        <button type="button" class="cur-btn" data-cur="KRW">₩</button>
+      </div>
       <div class="lang-switch" role="group" aria-label="Language">
         <button type="button" class="lang-btn active" data-lang="en">EN</button>
         <button type="button" class="lang-btn" data-lang="es">ES</button>
@@ -298,6 +336,14 @@
         Built for luxury buyers and resellers: pair clear natural-light photos (front, hardware, stamp/serial if visible) for the sharpest model and year match.
       </p>
 
+      <div class="deal-box" id="dealBox" style="display:none;">
+        <div class="alt-title" style="margin-bottom:6px;">Buy or Pass? Deal Checker</div>
+        <div class="deal-row">
+          <input type="number" inputmode="decimal" class="deal-input" id="askingInput" placeholder="Enter seller asking price (in USD $)...">
+        </div>
+        <div class="deal-verdict" id="dealVerdict"></div>
+      </div>
+
       <div class="payout-box" id="payoutBox" style="display:none;">
         <div class="alt-title" style="margin-bottom:4px;">Estimated Net Payout (After Platform Fees)</div>
         <div class="payout-grid">
@@ -325,6 +371,11 @@
       <div class="alt-box" id="altBox" style="display:none;">
         <div class="alt-title" data-i18n="altTitle">Close size / model / year alternatives (tap to switch)</div>
         <div class="alt-list" id="altList"></div>
+      </div>
+
+      <div class="history-bar" id="historyBar">
+        <div class="alt-title" style="margin-bottom:0;">Recent Valuations (Saved Locally)</div>
+        <div class="history-list" id="historyList"></div>
       </div>
     </section>
   </div>
@@ -638,14 +689,97 @@ function resizeImage(file, maxDim = 1024) {
 }
 
 let activeCardData = null;
+let currentCurrency = localStorage.getItem("av-cur") || "USD";
+const CURRENCIES = {
+  USD: { sym: "$", rate: 1 },
+  EUR: { sym: "€", rate: 0.92 },
+  JPY: { sym: "¥", rate: 152 },
+  KRW: { sym: "₩", rate: 1380 }
+};
 
 function parseMoney(str) {
   const m = String(str || "").replace(/,/g, "").match(/[\d.]+/);
   return m ? Number(m[0]) : 0;
 }
-function fmtMoney(num) {
-  return num > 0 ? "$" + Math.round(num).toLocaleString("en-US") : "—";
+function fmtMoney(usdNum) {
+  if (!usdNum || usdNum <= 0) return "—";
+  const c = CURRENCIES[currentCurrency] || CURRENCIES.USD;
+  return c.sym + Math.round(usdNum * c.rate).toLocaleString("en-US");
 }
+function fmtUsdRawOrConverted(str) {
+  const n = parseMoney(str);
+  return n > 0 ? fmtMoney(n) : (str || "—");
+}
+
+function updateDealVerdict() {
+  const verdictEl = document.getElementById("dealVerdict");
+  const askUsd = Number(document.getElementById("askingInput")?.value || 0);
+  if (!activeCardData || !askUsd || askUsd <= 0) {
+    verdictEl.textContent = "";
+    verdictEl.className = "deal-verdict";
+    return;
+  }
+  const avgResale = parseMoney(activeCardData.avg_resale_price || activeCardData.recommended_sell_price);
+  if (!avgResale) return;
+  const diff = avgResale - askUsd;
+  const pct = Math.round((diff / avgResale) * 100);
+  if (pct >= 10) {
+    verdictEl.textContent = `🔥 Great Deal — ${pct}% (${fmtMoney(diff)}) below avg resale`;
+    verdictEl.className = "deal-verdict deal-great";
+  } else if (pct >= -5) {
+    verdictEl.textContent = `👍 Fair Market — within ${Math.abs(pct)}% of avg resale (${fmtMoney(avgResale)})`;
+    verdictEl.className = "deal-verdict deal-fair";
+  } else {
+    verdictEl.textContent = `⚠️ Overpriced — ${Math.abs(pct)}% (${fmtMoney(Math.abs(diff))}) above avg resale`;
+    verdictEl.className = "deal-verdict deal-high";
+  }
+}
+
+document.getElementById("askingInput")?.addEventListener("input", updateDealVerdict);
+document.querySelectorAll(".cur-btn").forEach(b => {
+  b.classList.toggle("active", b.dataset.cur === currentCurrency);
+  b.addEventListener("click", () => {
+    currentCurrency = b.dataset.cur;
+    localStorage.setItem("av-cur", currentCurrency);
+    document.querySelectorAll(".cur-btn").forEach(x => x.classList.toggle("active", x.dataset.cur === currentCurrency));
+    if (activeCardData) showValuation(activeCardData.brand, activeCardData, true);
+  });
+});
+
+function saveScanHistory(data) {
+  try {
+    const prev = JSON.parse(localStorage.getItem("av-history") || "[]");
+    const entry = {
+      brand: data.brand, model: data.model, likely_year: data.likely_year,
+      confidence: data.confidence, avg_retail_price: data.avg_retail_price,
+      avg_resale_price: data.avg_resale_price, recommended_sell_price: data.recommended_sell_price,
+      resale_notes: data.resale_notes, alternatives: data.alternatives || []
+    };
+    const next = [entry, ...prev.filter(x => x.model !== entry.model)].slice(0, 5);
+    localStorage.setItem("av-history", JSON.stringify(next));
+    renderHistory();
+  } catch {}
+}
+
+function renderHistory() {
+  const bar = document.getElementById("historyBar");
+  const list = document.getElementById("historyList");
+  if (!bar || !list) return;
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem("av-history") || "[]"); } catch {}
+  if (!items.length) { bar.style.display = "none"; return; }
+  list.innerHTML = "";
+  items.forEach(item => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "history-pill";
+    btn.textContent = `${item.brand || ""} ${item.model || ""} · ${fmtUsdRawOrConverted(item.recommended_sell_price)}`.trim();
+    btn.addEventListener("click", () => renderScanResult(item, false));
+    list.appendChild(btn);
+  });
+  bar.style.display = "block";
+}
+renderHistory();
 
 function showValuation(brand, item, isPrimary) {
   hasLiveResult = true;
@@ -654,9 +788,9 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("resModel").textContent = item.model || "Unknown Model";
   const confPart = isPrimary ? ` · ${item.confidence || "Medium"}` : "";
   document.getElementById("resYear").textContent = `${item.likely_year || "—"}${confPart}`;
-  document.getElementById("resRetail").textContent = item.avg_retail_price || "—";
-  document.getElementById("resResale").textContent = item.avg_resale_price || "—";
-  document.getElementById("resRec").textContent = item.recommended_sell_price || "—";
+  document.getElementById("resRetail").textContent = fmtUsdRawOrConverted(item.avg_retail_price);
+  document.getElementById("resResale").textContent = fmtUsdRawOrConverted(item.avg_resale_price);
+  document.getElementById("resRec").textContent = fmtUsdRawOrConverted(item.recommended_sell_price);
   if (item.resale_notes) document.getElementById("resNote").textContent = item.resale_notes;
   else if (item.why_it_differs) document.getElementById("resNote").textContent = item.why_it_differs;
 
@@ -666,7 +800,9 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("payPosh").textContent = fmtMoney(recNum * 0.80);
   document.getElementById("payRealReal").textContent = fmtMoney(recNum * 0.70);
   document.getElementById("payDirect").textContent = fmtMoney(recNum);
+  document.getElementById("dealBox").style.display = "block";
   document.getElementById("payoutBox").style.display = "block";
+  updateDealVerdict();
 
   const cleanModel = (item.model || "").replace(/\s*\([^)]*\)/g, "").trim();
   const q = encodeURIComponent(`${brand || ""} ${cleanModel}`.trim());
@@ -758,8 +894,9 @@ copyListingBtn.addEventListener("click", async () => {
   }
 });
 
-function renderScanResult(data) {
+function renderScanResult(data, saveToHistory = true) {
   showValuation(data.brand, data, true);
+  if (saveToHistory) saveScanHistory(data);
 
   const altBox = document.getElementById("altBox");
   const altList = document.getElementById("altList");
