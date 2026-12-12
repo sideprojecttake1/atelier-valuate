@@ -85,6 +85,24 @@ def terms():
     )
 
 
+@app.get("/contact")
+def contact():
+    return Response(
+        """<!doctype html><html><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Contact — Atelier Valuate</title>
+        <meta name="description" content="Contact the Atelier Valuate team — general questions, feedback, press, and creator collaborations.">
+        <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
+        <h1>Contact Atelier Valuate</h1>
+        <p>Questions about a valuation, feedback on the tool, press requests, or a partnership idea? Write to us directly — a real person reads every message.</p>
+        <p><strong>General questions &amp; support:</strong> <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a></p>
+        <p><strong>Creator collaborations &amp; press:</strong> <a href="mailto:creators@ateliervaluate.com">creators@ateliervaluate.com</a></p>
+        <p style="color:#666;font-size:14px;">We usually reply within 1–2 business days. Atelier Valuate does not provide authentication or appraisal services.</p>
+        <p><a href="/">Back to Atelier Valuate</a></p></body></html>""",
+        mimetype="text/html",
+    )
+
+
 @app.get("/about")
 def about():
     return Response(
@@ -572,6 +590,7 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
     <div>© 2026 Atelier Valuate · Independent tool; all trademarks belong to their respective owners.</div>
     <div>
       <a href="/about">About</a>
+      <a href="/contact">Contact</a>
       <a href="/privacy">Privacy Policy</a>
       <a href="/terms">Terms &amp; Disclaimer</a>
     </div>
@@ -778,7 +797,7 @@ def robots_txt():
 
 @app.get("/sitemap.xml")
 def sitemap():
-    urls = [f"{SITE_URL}/", f"{SITE_URL}/guides", *[f"{SITE_URL}/guides/{s}" for s in GUIDES]]
+    urls = [f"{SITE_URL}/", f"{SITE_URL}/guides", *[f"{SITE_URL}/guides/{s}" for s in GUIDES], f"{SITE_URL}/contact"]
     items = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
     return Response(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>',

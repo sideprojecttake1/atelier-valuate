@@ -122,11 +122,26 @@
     0% { transform: translateX(-100%); }
     100% { transform: translateX(260%); }
   }
-  .hint-input {
-    width: 100%; margin-top: 12px; padding: 10px 12px;
-    border: 1px solid var(--border); border-radius: 9px;
-    background: var(--bg); color: var(--ink); font-size: 13px;
+  .archetype-badge {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--gold-soft); border: 1px solid var(--gold);
+    color: var(--ink); font-size: 12.5px; font-weight: 600;
+    animation: badgeIn 0.35s ease-out;
   }
+  .archetype-badge .arch-ret {
+    font-size: 11.5px; font-weight: 500; color: var(--muted);
+  }
+  @keyframes badgeIn {
+    from { opacity: 0; transform: translateY(4px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+  .reset-link {
+    width: 100%; margin-top: 8px; padding: 8px 14px;
+    background: none; border: none; color: var(--muted);
+    font-size: 12.5px; text-decoration: underline; cursor: pointer;
+  }
+  .reset-link:hover { color: var(--ink); }
   .dropzone.dragover { border-color: var(--ink); background: #EFE6D8; }
   .sample-btn {
     width: 100%; margin-top: 8px; padding: 10px 14px;
@@ -312,9 +327,9 @@
           </label>
         </div>
       </div>
-      <input type="text" class="hint-input" id="hintInput" placeholder="Optional: size, material, or box/papers (e.g. 31mm, Caviar, Full set)">
       <button class="btn" id="scanBtn" disabled data-i18n="analyzeBtn">Analyze &amp; Price Piece</button>
       <button type="button" class="sample-btn" id="sampleBtn">✨ Try Sample Piece (Rolex Datejust)</button>
+      <button type="button" class="reset-link" id="resetBtn" style="display:none;">↺ Scan another piece</button>
       <div class="status" id="status"></div>
     </section>
 
@@ -323,6 +338,7 @@
       <div class="eyebrow" id="resBrand" data-i18n="awaiting">Awaiting Photo</div>
       <h2 class="model-title" id="resModel" data-i18n="uploadBegin">Upload a piece to begin</h2>
       <p class="year-line" id="resYear" data-i18n="yearHint">Likely production year and era will appear here.</p>
+      <div class="archetype-badge" id="archetypeBadge" style="display:none;"></div>
 
       <div class="metrics">
         <div class="metric">
@@ -424,6 +440,7 @@
     <div>
       <a href="https://sovrn.co/zcidgw0" target="_blank" rel="sponsored noopener">Browse Comps on The RealReal (Affiliate)</a>
       <a href="/about" data-i18n="footAbout">About</a>
+      <a href="/contact">Contact</a>
       <a href="/privacy" data-i18n="footPrivacy">Privacy Policy</a>
       <a href="/terms" data-i18n="footTerms">Terms &amp; Disclaimer</a>
     </div>
@@ -925,6 +942,28 @@ function renderHistory() {
 renderHistory();
 initAuth();
 
+function computeArchetype(item) {
+  const retail = parseMoney(item.avg_retail_price);
+  const resale = parseMoney(item.avg_resale_price);
+  if (!retail || !resale || retail <= 0) return null;
+  const retention = Math.round((resale / retail) * 100);
+  let icon, label, blurb;
+  if (retention >= 90) {
+    icon = "🏛️"; label = "Vault Worthy";
+    blurb = "Trades at or above retail — the market treats it like an asset, not a purchase.";
+  } else if (retention >= 75) {
+    icon = "💎"; label = "Blue-Chip Classic";
+    blurb = "A proven classic that keeps most of its value, year after year.";
+  } else if (retention >= 55) {
+    icon = "⚡"; label = "Liquid Favorite";
+    blurb = "Steady demand and a deep buyer pool — this one moves quickly.";
+  } else {
+    icon = "✨"; label = "Smart Preloved Find";
+    blurb = "A big retail-to-resale gap — the value is in buying it preloved.";
+  }
+  return { retention, icon, label, blurb };
+}
+
 function showValuation(brand, item, isPrimary) {
   hasLiveResult = true;
   activeCardData = { brand: brand || "Identified Piece", ...item };
@@ -937,6 +976,24 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("resRec").textContent = fmtUsdRawOrConverted(item.recommended_sell_price);
   if (item.resale_notes) document.getElementById("resNote").textContent = item.resale_notes;
   else if (item.why_it_differs) document.getElementById("resNote").textContent = item.why_it_differs;
+
+  const arch = computeArchetype(activeCardData);
+  const badge = document.getElementById("archetypeBadge");
+  if (arch && badge) {
+    badge.innerHTML = "";
+    const labelEl = document.createElement("span");
+    labelEl.className = "arch-label";
+    labelEl.textContent = `${arch.icon} ${arch.label}`;
+    const retEl = document.createElement("span");
+    retEl.className = "arch-ret";
+    retEl.textContent = `${arch.retention}% of retail`;
+    badge.title = arch.blurb;
+    badge.append(labelEl, retEl);
+    badge.style.display = "inline-flex";
+  } else if (badge) {
+    badge.style.display = "none";
+  }
+  document.getElementById("resetBtn").style.display = "block";
 
   const recNum = parseMoney(item.recommended_sell_price || item.avg_resale_price);
   document.getElementById("payVestiaire").textContent = fmtMoney(recNum * 0.88);
@@ -1094,6 +1151,30 @@ document.getElementById("sampleBtn").addEventListener("click", () => {
   statusEl.textContent = "Sample loaded — upload your own photo above anytime.";
 });
 
+document.getElementById("resetBtn").addEventListener("click", () => {
+  selectedFile = null;
+  preview.removeAttribute("src");
+  preview.style.display = "none";
+  dropText.style.display = "";
+  cameraInput.value = "";
+  fileInput.value = "";
+  scanBtn.disabled = true;
+  statusEl.textContent = "";
+
+  hasLiveResult = false;
+  activeCardData = null;
+  applyLang(currentLang);   // restores the panel's original placeholder copy
+  ["resRetail", "resResale", "resRec"].forEach(id => { document.getElementById(id).textContent = "—"; });
+  document.getElementById("archetypeBadge").style.display = "none";
+  ["dealBox", "payoutBox", "partnerBar", "altBox"].forEach(id => { document.getElementById(id).style.display = "none"; });
+  document.getElementById("askingInput").value = "";
+  document.getElementById("dealVerdict").textContent = "";
+  document.getElementById("altList").innerHTML = "";
+  document.getElementById("scanProgress").classList.remove("active");
+  document.getElementById("resetBtn").style.display = "none";
+  document.getElementById("dropzone").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
 scanBtn.addEventListener("click", async () => {
   if (!selectedFile) return;
   scanBtn.disabled = true;
@@ -1112,8 +1193,6 @@ scanBtn.addEventListener("click", async () => {
     const fd = new FormData();
     fd.append("image", resized, "piece.jpg");
     fd.append("lang", currentLang);
-    const hint = (document.getElementById("hintInput")?.value || "").trim();
-    if (hint) fd.append("hint", hint);
     const res = await fetch("/api/scan", { method: "POST", body: fd });
     const raw = await res.text();
     let data;
