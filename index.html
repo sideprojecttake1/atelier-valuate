@@ -122,6 +122,33 @@
   .alt-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
   .alt-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
+  /* Net-Payout Calculator + Share Card */
+  .payout-box {
+    margin-top: 16px; padding: 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--bg);
+  }
+  .payout-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px;
+  }
+  @media (min-width: 520px) { .payout-grid { grid-template-columns: repeat(4, 1fr); } }
+  .payout-cell {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px;
+  }
+  .payout-cell .pf { font-size: 11px; color: var(--muted); }
+  .payout-cell .pv { font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .share-btn {
+    margin-top: 12px; padding: 10px 14px; border-radius: 9px;
+    border: 1px solid var(--gold); background: var(--gold-soft); color: var(--ink);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .guides-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .guide-pill {
+    font-size: 12px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--ink); text-decoration: none;
+  }
+  .guide-pill:hover { border-color: var(--gold); }
+
   .ad-slot {
     margin-top: 28px; padding: 14px; border-radius: 12px;
     border: 1px solid var(--border); background: var(--surface);
@@ -222,6 +249,17 @@
         Built for luxury buyers and resellers: pair clear natural-light photos (front, hardware, stamp/serial if visible) for the sharpest model and year match.
       </p>
 
+      <div class="payout-box" id="payoutBox" style="display:none;">
+        <div class="alt-title" style="margin-bottom:4px;">Estimated Net Payout (After Platform Fees)</div>
+        <div class="payout-grid">
+          <div class="payout-cell"><div class="pf">Vestiaire (~12%)</div><div class="pv" id="payVestiaire">—</div></div>
+          <div class="payout-cell"><div class="pf">eBay (~13.25%)</div><div class="pv" id="payEbay">—</div></div>
+          <div class="payout-cell"><div class="pf">Poshmark (20%)</div><div class="pv" id="payPosh">—</div></div>
+          <div class="payout-cell"><div class="pf">Direct (0%)</div><div class="pv" id="payDirect">—</div></div>
+        </div>
+        <button type="button" class="share-btn" id="shareCardBtn">📸 Download Shareable Valuation Card</button>
+      </div>
+
       <div class="partner-bar" id="partnerBar" style="display:none;">
         <span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;" data-i18n="compsLabel">Check live comps:</span>
         <a class="partner-chip" id="linkVestiaire" target="_blank" rel="sponsored noopener">Vestiaire Collective</a>
@@ -254,6 +292,11 @@
       <li data-i18n="ver2"><strong>Handbags:</strong> Check heat stamps, hardware engravings, and date codes or microchips (newer Chanel/LV) before finalizing resale offers.</li>
       <li data-i18n="ver3"><strong>Disclaimer:</strong> Atelier Valuate provides automated market price benchmarks only and does not authenticate items. For physical authentication, use specialist platforms such as Fashionphile, Vestiaire Collective, or Chrono24 Escrow.</li>
     </ul>
+    <div class="guides-links">
+      <a class="guide-pill" href="/guides/rolex-datejust-26mm-vs-31mm">Rolex 26mm vs. 31mm Guide</a>
+      <a class="guide-pill" href="/guides/chanel-classic-flap-sizes">Chanel Classic Flap Sizes</a>
+      <a class="guide-pill" href="/guides/cartier-panthere-resale">Cartier Panthère Resale</a>
+    </div>
   </section>
 
   <footer>
@@ -395,6 +438,7 @@ const I18N = {
 };
 
 let currentLang = localStorage.getItem("av-lang") || "en";
+let hasLiveResult = false;
 function applyLang(lang) {
   currentLang = I18N[lang] ? lang : "en";
   localStorage.setItem("av-lang", currentLang);
@@ -402,6 +446,7 @@ function applyLang(lang) {
   document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
   const dict = I18N[currentLang];
   document.querySelectorAll("[data-i18n]").forEach(el => {
+    if (hasLiveResult && ["resBrand", "resModel", "resYear", "resNote"].includes(el.id)) return;
     const k = el.dataset.i18n;
     if (dict[k]) el.textContent = dict[k];
   });
@@ -456,8 +501,20 @@ function resizeImage(file, maxDim = 1024) {
   });
 }
 
+let activeCardData = null;
+
+function parseMoney(str) {
+  const m = String(str || "").replace(/,/g, "").match(/[\d.]+/);
+  return m ? Number(m[0]) : 0;
+}
+function fmtMoney(num) {
+  return num > 0 ? "$" + Math.round(num).toLocaleString("en-US") : "—";
+}
+
 function showValuation(brand, item, isPrimary) {
-  document.getElementById("resBrand").textContent = brand || "Identified Piece";
+  hasLiveResult = true;
+  activeCardData = { brand: brand || "Identified Piece", ...item };
+  document.getElementById("resBrand").textContent = activeCardData.brand;
   document.getElementById("resModel").textContent = item.model || "Unknown Model";
   const confPart = isPrimary ? ` · ${item.confidence || "Medium"}` : "";
   document.getElementById("resYear").textContent = `${item.likely_year || "—"}${confPart}`;
@@ -467,6 +524,13 @@ function showValuation(brand, item, isPrimary) {
   if (item.resale_notes) document.getElementById("resNote").textContent = item.resale_notes;
   else if (item.why_it_differs) document.getElementById("resNote").textContent = item.why_it_differs;
 
+  const recNum = parseMoney(item.recommended_sell_price || item.avg_resale_price);
+  document.getElementById("payVestiaire").textContent = fmtMoney(recNum * 0.88);
+  document.getElementById("payEbay").textContent = fmtMoney(recNum * 0.8675);
+  document.getElementById("payPosh").textContent = fmtMoney(recNum * 0.80);
+  document.getElementById("payDirect").textContent = fmtMoney(recNum);
+  document.getElementById("payoutBox").style.display = "block";
+
   const q = encodeURIComponent(`${brand || ""} ${item.model || ""}`.trim());
   document.getElementById("linkVestiaire").href = `https://www.vestiairecollective.com/search/?q=${q}${AFFILIATE_PARAMS.vestiaire}`;
   document.getElementById("linkEbay").href = `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1${AFFILIATE_PARAMS.ebay}`;
@@ -474,6 +538,68 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("linkChrono24").href = `https://www.chrono24.com/search/index.htm?query=${q}${AFFILIATE_PARAMS.chrono24}`;
   document.getElementById("partnerBar").style.display = "flex";
 }
+
+document.getElementById("shareCardBtn").addEventListener("click", () => {
+  if (!activeCardData) return;
+  const c = document.createElement("canvas");
+  c.width = 1080; c.height = 1350;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#FAF7F2";
+  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.strokeStyle = "#A67C52";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(40, 40, 1000, 1270);
+
+  ctx.fillStyle = "#A67C52";
+  ctx.font = "600 24px Inter, sans-serif";
+  ctx.fillText("ATELIER VALUATE · LUXURY PRICE BENCHMARK", 84, 110);
+
+  if (preview.complete && preview.naturalWidth > 0) {
+    const maxW = 912, maxH = 540;
+    const scale = Math.min(maxW / preview.naturalWidth, maxH / preview.naturalHeight);
+    const dw = preview.naturalWidth * scale;
+    const dh = preview.naturalHeight * scale;
+    ctx.drawImage(preview, (1080 - dw) / 2, 150 + (maxH - dh) / 2, dw, dh);
+  }
+
+  ctx.fillStyle = "#161412";
+  ctx.font = "600 54px Georgia, serif";
+  ctx.fillText((activeCardData.brand || "").slice(0, 32), 84, 770);
+  ctx.font = "500 38px Georgia, serif";
+  ctx.fillText((activeCardData.model || "").slice(0, 42), 84, 830);
+  ctx.fillStyle = "#6F685F";
+  ctx.font = "400 28px Inter, sans-serif";
+  ctx.fillText(`Likely Year: ${activeCardData.likely_year || "—"}`, 84, 882);
+
+  const boxes = [
+    ["AVG RETAIL", activeCardData.avg_retail_price || "—"],
+    ["AVG RESALE", activeCardData.avg_resale_price || "—"],
+    ["RECOMMENDED", activeCardData.recommended_sell_price || "—"]
+  ];
+  boxes.forEach(([lbl, val], i) => {
+    const bx = 84 + i * 310;
+    ctx.fillStyle = i === 2 ? "#F5EFE6" : "#FFFFFF";
+    ctx.fillRect(bx, 935, 290, 160);
+    ctx.strokeStyle = i === 2 ? "#A67C52" : "#E5DDD2";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, 935, 290, 160);
+    ctx.fillStyle = "#6F685F";
+    ctx.font = "600 20px Inter, sans-serif";
+    ctx.fillText(lbl, bx + 24, 985);
+    ctx.fillStyle = "#161412";
+    ctx.font = "700 44px Inter, sans-serif";
+    ctx.fillText(val, bx + 24, 1052);
+  });
+
+  ctx.fillStyle = "#6F685F";
+  ctx.font = "500 24px Inter, sans-serif";
+  ctx.fillText("Scan your luxury pieces free at ateliervaluate.com", 84, 1255);
+
+  const a = document.createElement("a");
+  a.download = "atelier-valuate-card.png";
+  a.href = c.toDataURL("image/png");
+  a.click();
+});
 
 scanBtn.addEventListener("click", async () => {
   if (!selectedFile) return;

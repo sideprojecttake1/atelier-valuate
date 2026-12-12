@@ -82,6 +82,52 @@ def about():
     )
 
 
+GUIDES = {
+    "rolex-datejust-26mm-vs-31mm": {
+        "title": "Rolex Datejust 26mm vs. 31mm Resale Value Guide",
+        "body": "<p>Case diameter is one of the biggest drivers of Rolex Datejust secondary-market pricing. The classic <strong>26mm</strong> (discontinued in favor of 28mm) remains an accessible entry point, while the mid-size <strong>31mm</strong> commands stronger unisex demand and higher resale retention—especially with fluted bezels, Jubilee bracelets, and mother-of-pearl or motif dials.</p><p>Always verify the reference number, serial engraving, and original warranty card before pricing or purchasing.</p>",
+    },
+    "chanel-classic-flap-sizes": {
+        "title": "Chanel Classic Flap Size & Resale Retention (Mini, Small, Medium, Jumbo)",
+        "body": "<p>Chanel Classic Flap resale values vary sharply by size and leather. <strong>Small</strong> and <strong>Medium/Large</strong> caviar leather flaps consistently achieve the highest liquidity, while <strong>Mini Rectangular</strong> bags often trade near or above retail due to boutique scarcity. Larger <strong>Jumbo</strong> flaps tend to sell at a steeper discount relative to current retail.</p>",
+    },
+    "cartier-panthere-resale": {
+        "title": "Cartier Panthère Small vs. Medium Resale Price Benchmark",
+        "body": "<p>The <strong>Panthère de Cartier</strong> holds value best in recent post-2017 production (updated solid-link bracelet) compared to 1990s vintage examples that may show bracelet stretch. Two-tone steel/18k yellow gold and full 18k gold models command higher absolute resale prices, while stainless steel offers the fastest turnover.</p>",
+    },
+}
+
+
+@app.get("/guides/<slug>")
+def guide(slug):
+    g = GUIDES.get(slug)
+    if not g:
+        return Response("Guide not found", status=404)
+    return Response(
+        f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>{g['title']} — Atelier Valuate</title></head>
+        <body style="font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;background:#FAF7F2;color:#161412;">
+        <p style="font-family:sans-serif;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#A67C52;">Atelier Valuate · Market Guide</p>
+        <h1>{g['title']}</h1>
+        <div style="font-family:sans-serif;font-size:15px;color:#444;">{g['body']}</div>
+        <p style="font-family:sans-serif;margin-top:24px;"><a href="/" style="color:#161412;font-weight:600;">← Scan your piece on Atelier Valuate</a></p>
+        <hr style="border:none;border-top:1px solid #E5DDD2;margin:28px 0;">
+        <p style="font-family:sans-serif;font-size:12px;color:#6F685F;">Independent market guide; all trademarks belong to their respective owners.</p>
+        </body></html>""",
+        mimetype="text/html",
+    )
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    urls = ["https://ateliervaluate.com/", *[f"https://ateliervaluate.com/guides/{s}" for s in GUIDES]]
+    items = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    return Response(
+        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>',
+        mimetype="application/xml",
+    )
+
+
 @app.post("/api/scan")
 def scan():
     file = request.files.get("image")
