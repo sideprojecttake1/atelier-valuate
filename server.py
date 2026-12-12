@@ -1,7 +1,9 @@
 import base64
 import json
 import os
+import time
 from html import escape as _escape
+from urllib.parse import quote_plus
 
 import requests
 from flask import Flask, Response, jsonify, request, send_from_directory
@@ -1141,6 +1143,413 @@ def scan():
     data = json.loads(content)
     data["demo"] = False
     return jsonify(data)
+
+
+# ---------------------------------------------------------------------------
+# Great Deals — eBay Browse API (eBay Partner Network tracked) with a curated
+# benchmark fallback so the section always has something worth clicking.
+# ---------------------------------------------------------------------------
+
+EBAY_CAMPAIGN_ID_DEFAULT = "5339279923"
+EBAY_TOKEN_URL = "https://api.ebay.com/identity/v1/oauth2/token"
+EBAY_SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
+EBAY_SCOPE = "https://api.ebay.com/oauth/api_scope"
+GREAT_DEALS_TTL = 600          # 10-minute in-memory cache
+GREAT_DEALS_MAX = 6            # cards returned
+EBAY_PRICE_FLOOR = 500         # ignore parts / straps / empty boxes
+EBAY_PRICE_CAP_FACTOR = 0.92   # only listings at least 8% under the benchmark
+
+_ebay_token_cache = {"token": "", "expires_at": 0.0}
+_great_deals_cache = {}
+
+# Curated "Smart Deal" cards: each one is a model whose December 2026 resale
+# benchmark we already publish in the guides, with the price ceiling at which a
+# listing genuinely beats that benchmark. Used on first load and whenever the
+# eBay credentials are absent or the Browse API errors.
+CURATED_DEALS = [
+    {
+        "model": "Rolex Datejust 31mm",
+        "title": "Rolex Datejust 31mm · fluted bezel, Jubilee bracelet (2019–2023)",
+        "query": "Rolex Datejust 31 278274 fluted Jubilee",
+        "benchmark": 12200,
+        "cap": 10980,
+        "image": "rolex-datejust-26mm-vs-31mm",
+        "keywords": ["rolex", "datejust"],
+        "why": "The 31mm is the strongest unisex size in the line and still clears above its $9,550 boutique price, so a fluted/Jubilee example under $10,980 is a real discount on the benchmark.",
+    },
+    {
+        "model": "Chanel Classic Flap Medium",
+        "title": "Chanel Classic Flap Medium · black caviar, gold-tone hardware",
+        "query": "Chanel Classic Flap Medium caviar gold hardware",
+        "benchmark": 8200,
+        "cap": 7460,
+        "image": "chanel-classic-flap-sizes",
+        "keywords": ["chanel", "flap"],
+        "why": "Black caviar with gold hardware is the most liquid Flap configuration, and the Medium sits at an $8,200 benchmark against an $11,700 list — so under $7,460 is 9% below the market.",
+    },
+    {
+        "model": "Cartier Love Bracelet Classic",
+        "title": "Cartier Love Bracelet Classic · 6.1 mm, 18k yellow gold, size 16–18",
+        "query": "Cartier Love Bracelet classic 18k yellow gold size 17",
+        "benchmark": 6250,
+        "cap": 5560,
+        "image": "cartier-love-bracelet-resale",
+        "keywords": ["cartier", "love"],
+        "why": "A Classic-size Love with screwdriver and certificate keeps about 79% of its $7,950 list, and sizes 16–18 are the fastest to resell — under $5,560 leaves margin on the benchmark.",
+    },
+    {
+        "model": "Hermès Kelly 28 Sellier",
+        "title": "Hermès Kelly 28 Sellier · Epsom, gold hardware",
+        "query": "Hermes Kelly 28 Sellier Epsom gold hardware",
+        "benchmark": 19500,
+        "cap": 17550,
+        "image": "hermes-birkin-vs-kelly-resale",
+        "keywords": ["hermes", "hermès", "kelly", "birkin"],
+        "why": "Kelly 28 Sellier in Epsom trades near $19,500 against a $14,400 boutique price, so below $17,550 is the rare below-premium entry — buy only with eBay Authenticity Guarantee.",
+    },
+    {
+        "model": "Omega Speedmaster Moonwatch Hesalite",
+        "title": "Omega Speedmaster Moonwatch · cal. 3861 hesalite, full set",
+        "query": "Omega Speedmaster Professional 3861 hesalite full set",
+        "benchmark": 6300,
+        "cap": 5580,
+        "image": "omega-speedmaster-resale-guide",
+        "keywords": ["omega", "speedmaster", "moonwatch"],
+        "why": "The 3861 hesalite Moonwatch lists at $7,800 and clean pre-owned examples clear near $6,300, so a full set under $5,580 is about 28% off boutique for a watch still in production.",
+    },
+    {
+        "model": "Goyard Saint Louis PM",
+        "title": "Goyard Saint Louis PM · classic black/tan, pouch included",
+        "query": "Goyard Saint Louis PM tote pouch",
+        "benchmark": 2295,
+        "cap": 2095,
+        "image": "goyard-saint-louis",
+        "keywords": ["goyard", "saint louis"],
+        "why": "The PM's 12-month US median is $2,295 against $1,890 at the boutique, so demand holds above retail — under $2,095 with its pouch is below every recent median.",
+    },
+    {
+        "model": "Van Cleef & Arpels Vintage Alhambra 5-motif",
+        "title": "Van Cleef & Arpels Vintage Alhambra · 5-motif, mother-of-pearl",
+        "query": "Van Cleef Arpels Vintage Alhambra 5 motif bracelet mother of pearl",
+        "benchmark": 5600,
+        "cap": 5040,
+        "image": "van-cleef-alhambra-resale-value",
+        "keywords": ["van cleef", "alhambra"],
+        "why": "Mother-of-pearl 5-motif bracelets trade at or above their $5,350 retail with certificate, so under $5,040 is below boutique price for a piece that almost never discounts.",
+    },
+    {
+        "model": "Louis Vuitton Neverfull MM",
+        "title": "Louis Vuitton Neverfull MM · Monogram, pochette included",
+        "query": "Louis Vuitton Neverfull MM Monogram pouch",
+        "benchmark": 1700,
+        "cap": 1530,
+        "image": "louis-vuitton-neverfull-resale-value",
+        "keywords": ["louis vuitton", "neverfull", "lv"],
+        "why": "With the pochette the MM clears near $1,700 against $2,240 new, so light, even vachetta under $1,530 still leaves room to resell at the benchmark.",
+    },
+    {
+        "model": "Prada Re-Edition 2005",
+        "title": "Prada Re-Edition 2005 · Re-Nylon, chain, strap and pouch",
+        "query": "Prada Re-Edition 2005 Re-Nylon complete set",
+        "benchmark": 1200,
+        "cap": 1080,
+        "image": "prada-re-edition",
+        "keywords": ["prada", "re-edition", "re edition"],
+        "why": "A complete 2005 (chain, strap and pouch all present) asks around $1,200 used against $2,350 new, so under $1,080 for a complete set is below half of boutique retail.",
+    },
+    {
+        "model": "Dior Lady Dior Small",
+        "title": "Dior Lady Dior Small (My ABCDior) · cannage lambskin, strap",
+        "query": "Dior Lady Dior Small ABCDior cannage lambskin strap",
+        "benchmark": 4000,
+        "cap": 3600,
+        "image": "dior-lady-dior-sizes-resale",
+        "keywords": ["dior", "lady dior"],
+        "why": "The Small keeps about two-thirds of its $6,200 list, the best retention in the Lady Dior range, so under $3,600 with the strap and charm sits below the 12-month median.",
+    },
+]
+
+
+def _env_clean(name, default=""):
+    """Read an env var and strip every space/tab/newline from it."""
+    return "".join(os.environ.get(name, default).split())
+
+
+def ebay_config():
+    client_id = _env_clean("EBAY_CLIENT_ID")
+    client_secret = _env_clean("EBAY_CLIENT_SECRET")
+    campaign_id = _env_clean("EBAY_CAMPAIGN_ID", EBAY_CAMPAIGN_ID_DEFAULT) or EBAY_CAMPAIGN_ID_DEFAULT
+    return client_id, client_secret, campaign_id
+
+
+def _usd(amount):
+    try:
+        return f"${int(round(float(amount))):,}"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def _ebay_access_token(client_id, client_secret):
+    now = time.time()
+    if _ebay_token_cache["token"] and _ebay_token_cache["expires_at"] > now:
+        return _ebay_token_cache["token"]
+    resp = requests.post(
+        EBAY_TOKEN_URL,
+        auth=(client_id, client_secret),
+        data={"grant_type": "client_credentials", "scope": EBAY_SCOPE},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        timeout=15,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"eBay token request failed ({resp.status_code})")
+    payload = resp.json() or {}
+    token = payload.get("access_token") or ""
+    if not token:
+        raise RuntimeError("eBay token response carried no access_token")
+    try:
+        ttl = int(payload.get("expires_in") or 7200)
+    except (TypeError, ValueError):
+        ttl = 7200
+    _ebay_token_cache["token"] = token
+    _ebay_token_cache["expires_at"] = now + max(60, ttl - 120)
+    return token
+
+
+def _ebay_price_filter(benchmark):
+    filters = ["buyingOptions:{FIXED_PRICE}"]
+    if benchmark and benchmark > 0:
+        cap = int(round(benchmark * EBAY_PRICE_CAP_FACTOR))
+        if cap > EBAY_PRICE_FLOOR:
+            filters.append(f"price:[{EBAY_PRICE_FLOOR}..{cap}]")
+        elif cap > 0:
+            filters.append(f"price:[..{cap}]")
+    filters.append("priceCurrency:USD")
+    return ",".join(filters)
+
+
+def _ebay_item_to_deal(item, benchmark):
+    price_obj = item.get("price") or {}
+    price_value = price_obj.get("value")
+    currency = (price_obj.get("currency") or "USD").upper()
+    try:
+        price_num = float(price_value)
+    except (TypeError, ValueError):
+        return None
+
+    image = (item.get("image") or {}).get("imageUrl") or ""
+    if not image:
+        thumbs = item.get("thumbnailImages") or []
+        if thumbs:
+            image = (thumbs[0] or {}).get("imageUrl") or ""
+
+    url = item.get("itemAffiliateWebUrl") or item.get("itemWebUrl") or ""
+    if not url:
+        return None
+
+    discount_pct = None
+    if benchmark and benchmark > 0 and currency == "USD":
+        discount_pct = int(round((1 - (price_num / benchmark)) * 100))
+        if discount_pct <= 0:
+            return None  # not beneath market
+
+    reasons = []
+    if discount_pct:
+        reasons.append(f"{discount_pct}% below the {_usd(benchmark)} average resale benchmark")
+    condition = (item.get("condition") or "").strip()
+    if condition:
+        reasons.append(f"listed {condition[0].lower() + condition[1:]}")
+    if item.get("authenticityGuarantee"):
+        reasons.append("eBay Authenticity Guarantee eligible")
+    seller = item.get("seller") or {}
+    feedback_pct = seller.get("feedbackPercentage")
+    feedback_score = seller.get("feedbackScore")
+    if feedback_pct:
+        try:
+            reasons.append(f"seller at {float(feedback_pct):.1f}% positive feedback ({int(feedback_score):,} ratings)")
+        except (TypeError, ValueError):
+            reasons.append("established eBay seller")
+    if not reasons:
+        reasons.append("fixed-price listing from a verified eBay seller")
+
+    return {
+        "title": (item.get("title") or "eBay listing").strip()[:140],
+        "price": _usd(price_num),
+        "priceUsd": round(price_num, 2),
+        "currency": currency,
+        "image": image,
+        "url": url,
+        "discountPct": discount_pct,
+        "benchmark": benchmark,
+        "whyGoodDeal": " · ".join(reasons),
+        "condition": condition,
+        "source": "ebay_live",
+    }
+
+
+def _ebay_search(token, campaign_id, query, benchmark):
+    params = {"q": query, "limit": str(GREAT_DEALS_MAX), "filter": _ebay_price_filter(benchmark)}
+    resp = requests.get(
+        EBAY_SEARCH_URL,
+        params=params,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+            "X-EBAY-C-ENDUSERCTX": f"affiliateCampaignId={campaign_id}",
+            "Accept": "application/json",
+        },
+        timeout=20,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"eBay search failed ({resp.status_code})")
+    items = ((resp.json() or {}).get("itemSummaries")) or []
+    deals = []
+    for item in items:
+        deal = _ebay_item_to_deal(item, benchmark)
+        if deal:
+            deals.append(deal)
+    return deals
+
+
+def _curated_benchmark_for(query):
+    """Best keyword match from CURATED_DEALS for a scanned brand/model string."""
+    haystack = (query or "").lower()
+    if not haystack:
+        return None
+    for entry in CURATED_DEALS:
+        if any(k.lower() in haystack for k in entry.get("keywords", [])):
+            return entry["benchmark"]
+    return None
+
+
+def _curated_deal(entry, campaign_id):
+    benchmark = entry["benchmark"]
+    cap = int(entry["cap"])
+    discount_pct = int(round((1 - cap / float(benchmark)) * 100))
+    url = (
+        "https://www.ebay.com/sch/i.html?_nkw="
+        + quote_plus(entry["query"])
+        + f"&_udhi={cap}&LH_BIN=1&campid={campaign_id}"
+    )
+    return {
+        "title": entry["title"],
+        "model": entry["model"],
+        "price": _usd(cap),
+        "priceUsd": cap,
+        "currency": "USD",
+        "priceLabel": f"Under {_usd(cap)}",
+        "image": f"{SITE_URL}/static/guides/{entry['image']}.png",
+        "url": url,
+        "discountPct": discount_pct,
+        "benchmark": benchmark,
+        "whyGoodDeal": entry["why"],
+        "source": "curated_benchmark",
+    }
+
+
+def _curated_deals(query, campaign_id, limit=GREAT_DEALS_MAX):
+    haystack = (query or "").lower()
+    matched, rest = [], []
+    for entry in CURATED_DEALS:
+        keys = [k.lower() for k in entry.get("keywords", [])]
+        (matched if haystack and any(k in haystack for k in keys) else rest).append(entry)
+    ordered = matched + rest
+    return [_curated_deal(entry, campaign_id) for entry in ordered[:limit]]
+
+
+def _deals_response(source, deals, campaign_id, query, avg_resale, note):
+    return {
+        "source": source,
+        "campaignId": campaign_id,
+        "query": query,
+        "avgResale": avg_resale,
+        "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "note": note,
+        "deals": deals,
+    }
+
+
+def build_great_deals(query, avg_resale):
+    client_id, client_secret, campaign_id = ebay_config()
+    fallback_note = (
+        "Curated benchmark picks: each card is capped below the December 2026 average resale "
+        "value of that model. Live eBay pricing returns as soon as Browse API credentials are set."
+    )
+
+    if client_id and client_secret:
+        try:
+            token = _ebay_access_token(client_id, client_secret)
+            collected = {}
+            if query:
+                benchmark = avg_resale or _curated_benchmark_for(query)
+                for deal in _ebay_search(token, campaign_id, query, benchmark):
+                    collected[deal["url"]] = deal
+            if len(collected) < GREAT_DEALS_MAX:
+                # Top up with curated luxury queries so the section is never thin.
+                for entry in CURATED_DEALS[:4]:
+                    if len(collected) >= GREAT_DEALS_MAX:
+                        break
+                    for deal in _ebay_search(token, campaign_id, entry["query"], entry["benchmark"]):
+                        collected.setdefault(deal["url"], deal)
+            deals = sorted(
+                collected.values(),
+                key=lambda d: (d.get("discountPct") or 0),
+                reverse=True,
+            )[:GREAT_DEALS_MAX]
+            if deals:
+                return _deals_response(
+                    "ebay_live",
+                    deals,
+                    campaign_id,
+                    query,
+                    avg_resale,
+                    "Live eBay fixed-price listings, filtered to start at least 8% below the average resale benchmark for that model.",
+                )
+            fallback_note = (
+                "No eBay fixed-price listing currently sits far enough below the benchmark, so these "
+                "curated benchmark picks are shown instead."
+            )
+        except Exception as err:  # noqa: BLE001 - any eBay failure falls back to curated cards
+            app.logger.warning("Great Deals: eBay Browse API unavailable: %s", err)
+            fallback_note = (
+                "eBay Browse API is unreachable right now, so these curated benchmark picks are "
+                "shown instead; each links to a price-capped eBay search."
+            )
+
+    return _deals_response(
+        "curated_benchmark",
+        _curated_deals(query, campaign_id),
+        campaign_id,
+        query,
+        avg_resale,
+        fallback_note,
+    )
+
+
+@app.get("/api/great-deals")
+def great_deals():
+    query = (request.args.get("q") or "").strip()[:120]
+    raw_avg = (request.args.get("avg_resale") or "").replace(",", "").replace("$", "").strip()
+    avg_resale = None
+    if raw_avg:
+        try:
+            parsed = float(raw_avg)
+            if parsed > 0:
+                avg_resale = round(parsed, 2)
+        except ValueError:
+            avg_resale = None
+
+    cache_key = f"{query.lower()}|{int(avg_resale) if avg_resale else 0}"
+    now = time.time()
+    cached = _great_deals_cache.get(cache_key)
+    if cached and cached[0] > now:
+        return jsonify(cached[1])
+
+    payload = build_great_deals(query, avg_resale)
+    _great_deals_cache[cache_key] = (now + GREAT_DEALS_TTL, payload)
+    if len(_great_deals_cache) > 64:
+        for stale_key in sorted(_great_deals_cache, key=lambda k: _great_deals_cache[k][0])[:32]:
+            _great_deals_cache.pop(stale_key, None)
+    return jsonify(payload)
 
 
 @app.errorhandler(Exception)

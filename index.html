@@ -348,6 +348,61 @@
     cursor: pointer; white-space: nowrap;
   }
   .auth-btn:hover { border-color: var(--gold); }
+  /* ── Great Deals beneath market (eBay Browse API + curated benchmarks) ── */
+  .great-deals { margin-top: 30px; }
+  .gd-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .gd-head h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 26px; font-weight: 600; margin: 0 0 4px; line-height: 1.15;
+  }
+  .gd-head p.gd-sub { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0; max-width: 560px; }
+  .gd-source {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;
+    color: var(--gold); border: 1px solid var(--border); background: var(--surface);
+    border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+  }
+  .gd-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 560px) { .gd-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .gd-grid { grid-template-columns: repeat(3, 1fr); } }
+  .gd-card {
+    display: flex; flex-direction: column; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .gd-card:hover { border-color: var(--gold); box-shadow: 0 10px 24px rgba(22,20,18,0.06); transform: translateY(-2px); }
+  .gd-img { position: relative; aspect-ratio: 4 / 3; background: var(--gold-soft); overflow: hidden; }
+  .gd-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gd-img-fallback {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 17px; letter-spacing: 0.04em; color: var(--muted);
+  }
+  .gd-badge {
+    position: absolute; z-index: 2; top: 9px; left: 9px;
+    background: var(--ink); color: var(--on-ink);
+    font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+  }
+  .gd-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; flex: 1; }
+  .gd-price { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .gd-price span { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 5px; }
+  .gd-title {
+    font-size: 12.8px; line-height: 1.4; font-weight: 600; margin: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .gd-why { font-size: 11.8px; line-height: 1.5; color: var(--muted); margin: 0; flex: 1; }
+  .gd-cta {
+    margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 9px 12px; border: 1px solid var(--gold); border-radius: 9px;
+    background: var(--gold-soft); color: var(--ink);
+    font-size: 12.3px; font-weight: 600; text-decoration: none;
+  }
+  .gd-cta:hover { background: var(--gold); color: var(--on-ink); }
+  .gd-skeleton { min-height: 250px; border: 1px dashed var(--border); background: var(--bg); border-radius: 14px; }
+  .gd-foot { margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+  .gd-empty { grid-column: 1 / -1; }
+
   footer {
     margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
@@ -507,6 +562,20 @@
     </section>
   </div>
 
+  <!-- 🔥 Great Deals Beneath Market -->
+  <section class="great-deals" id="greatDealsSection" aria-labelledby="gdHeading">
+    <div class="gd-head">
+      <div>
+        <p class="eyebrow" style="margin-bottom:4px;" data-i18n="gdEyebrow">🔥 Great Deals Beneath Market</p>
+        <h2 id="gdHeading" data-i18n="gdTitle">Priced under the resale benchmark</h2>
+        <p class="gd-sub" data-i18n="gdSub">Listings capped below each model's average resale value — watches, handbags and jewelry worth buying preloved.</p>
+      </div>
+      <span class="gd-source" id="gdSource"></span>
+    </div>
+    <div class="gd-grid" id="gdGrid" aria-live="polite"></div>
+    <p class="gd-foot" data-i18n="gdFoot">Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you.</p>
+  </section>
+
   <!-- AdSense Display Unit -->
   <aside class="ad-slot" aria-label="Advertisement">
     <div class="ad-label" data-i18n="adLabel">Advertisement</div>
@@ -596,7 +665,16 @@ const I18N = {
     ver3: "Disclaimer: Atelier Valuate provides automated market price benchmarks only and does not authenticate items. For physical authentication, use specialist platforms such as Fashionphile, Vestiaire Collective, or Chrono24 Escrow.",
     footAbout: "About", footPrivacy: "Privacy Policy", footTerms: "Terms & Disclaimer",
     scanning: "Optimizing photo and scanning market comps...",
-    done: "Valuation complete."
+    done: "Valuation complete.",
+    gdEyebrow: "🔥 Great Deals Beneath Market",
+    gdTitle: "Priced under the resale benchmark",
+    gdSub: "Listings capped below each model's average resale value — watches, handbags and jewelry worth buying preloved.",
+    gdBelow: "below market",
+    gdView: "View Listing →",
+    gdLiveSource: "Live eBay listings",
+    gdCuratedSource: "Editor's picks · benchmark caps",
+    gdFoot: "Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you.",
+    gdEmpty: "Deal listings are unavailable right now — refresh in a moment."
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -625,7 +703,16 @@ const I18N = {
     ver3: "Aviso: Atelier Valuate ofrece estimaciones de mercado y no autentica piezas. Para autenticación física usa Fashionphile, Vestiaire Collective o Chrono24.",
     footAbout: "Acerca de", footPrivacy: "Privacidad", footTerms: "Términos y Aviso",
     scanning: "Optimizando foto y analizando mercado...",
-    done: "Valoración completada."
+    done: "Valoración completada.",
+    gdEyebrow: "🔥 Grandes Ofertas por Debajo del Mercado",
+    gdTitle: "Precios bajo el referente de reventa",
+    gdSub: "Anuncios con tope de precio por debajo del valor medio de reventa de cada modelo: relojes, bolsos y joyería que merecen comprarse de segunda mano.",
+    gdBelow: "bajo mercado",
+    gdView: "Ver Anuncio →",
+    gdLiveSource: "Anuncios en vivo de eBay",
+    gdCuratedSource: "Selección del editor · topes de referencia",
+    gdFoot: "Los precios se actualizan con anuncios de eBay. Atelier Valuate puede recibir una comisión por compras calificadas sin coste adicional para ti.",
+    gdEmpty: "No hay ofertas disponibles ahora — actualiza en un momento."
   },
   zh: {
     tagline: "奢侈品二手估价分析",
@@ -654,7 +741,16 @@ const I18N = {
     ver3: "免责声明：Atelier Valuate仅提供市场价格参考，不提供真伪鉴定。如需实物鉴定，请选择Fashionphile、Vestiaire Collective或Chrono24等平台。",
     footAbout: "关于", footPrivacy: "隐私政策", footTerms: "条款与免责声明",
     scanning: "正在优化图片并分析市场行情...",
-    done: "估价完成。"
+    done: "估价完成。",
+    gdEyebrow: "🔥 低于市场价的好价",
+    gdTitle: "低于二手市场参考价",
+    gdSub: "精选商品价格低于各型号二手均价：腕表、手袋与珠宝，值得入手二手。",
+    gdBelow: "低于市场",
+    gdView: "查看商品 →",
+    gdLiveSource: "eBay 实时商品",
+    gdCuratedSource: "编辑精选 · 参考价上限",
+    gdFoot: "价格来自 eBay 实时商品。通过合格购买链接，Atelier Valuate 可能获得佣金，不会增加您的费用。",
+    gdEmpty: "暂时无法获取优惠商品，请稍后刷新。"
   },
   fr: {
     tagline: "Intelligence Revente de Luxe",
@@ -683,7 +779,16 @@ const I18N = {
     ver3: "Avertissement : Atelier Valuate fournit des estimations de marché et n'authentifie pas les articles. Passez par Fashionphile, Vestiaire Collective ou Chrono24 pour l'authentification.",
     footAbout: "À propos", footPrivacy: "Confidentialité", footTerms: "Conditions",
     scanning: "Optimisation de la photo et analyse...",
-    done: "Estimation terminée."
+    done: "Estimation terminée.",
+    gdEyebrow: "🔥 Bonnes Affaires Sous le Marché",
+    gdTitle: "Sous la référence de revente",
+    gdSub: "Des annonces plafonnées sous la cote de revente moyenne de chaque modèle : montres, sacs et joaillerie qui valent l'achat d'occasion.",
+    gdBelow: "sous le marché",
+    gdView: "Voir l'annonce →",
+    gdLiveSource: "Annonces eBay en direct",
+    gdCuratedSource: "Sélection éditoriale · plafonds de cote",
+    gdFoot: "Les prix proviennent des annonces eBay. Atelier Valuate peut percevoir une commission sur les achats éligibles, sans surcoût pour vous.",
+    gdEmpty: "Aucune annonce disponible pour le moment — actualisez dans un instant."
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",
@@ -712,7 +817,16 @@ const I18N = {
     ver3: "免責事項：Atelier Valuateは市場相場の参考情報のみを提供し、真贋鑑定は行いません。鑑定が必要な場合はFashionphile、Vestiaire Collective、Chrono24等の公式鑑定をご利用ください。",
     footAbout: "概要", footPrivacy: "プライバシー", footTerms: "利用規約・免責",
     scanning: "画像を最適化して相場を分析中...",
-    done: "査定が完了しました。"
+    done: "査定が完了しました。",
+    gdEyebrow: "🔥 相場よりお得な商品",
+    gdTitle: "中古相場を下回る価格",
+    gdSub: "各モデルの中古平均相場を下回る価格帯の商品を厳選しました。時計・バッグ・ジュエリーを中古で買うならこちら。",
+    gdBelow: "相場より下",
+    gdView: "商品を見る →",
+    gdLiveSource: "eBayの出品（リアルタイム）",
+    gdCuratedSource: "編集部セレクト · 相場上限",
+    gdFoot: "価格はeBayの出品情報に基づきます。対象商品の購入によりAtelier Valuateが手数料を得る場合があります（追加負担はありません）。",
+    gdEmpty: "現在お得な商品を取得できません。少し後で再読み込みしてください。"
   },
   ko: {
     tagline: "럭셔리 리셀 시세 인텔리전스",
@@ -741,7 +855,16 @@ const I18N = {
     ver3: "면책 고지: Atelier Valuate는 시장 시세 참고 정보만 제공하며 정품 감정을 수행하지 않습니다. 실물 감정이 필요하면 Fashionphile, Vestiaire Collective, Chrono24 등의 공식 감정 서비스를 이용하세요.",
     footAbout: "소개", footPrivacy: "개인정보처리방침", footTerms: "이용약관 및 면책",
     scanning: "사진 최적화 및 시세 분석 중...",
-    done: "시세 분석이 완료되었습니다."
+    done: "시세 분석이 완료되었습니다.",
+    gdEyebrow: "🔥 시세보다 저렴한 특가",
+    gdTitle: "리셀 시세보다 낮은 가격",
+    gdSub: "각 모델의 평균 리셀 시세보다 낮은 가격의 상품을 골랐습니다. 중고로 사면 유리한 시계·가방·주얼리입니다.",
+    gdBelow: "시세 대비 저렴",
+    gdView: "상품 보기 →",
+    gdLiveSource: "eBay 실시간 매물",
+    gdCuratedSource: "에디터 추천 · 시세 상한",
+    gdFoot: "가격은 eBay 매물 기준입니다. 해당 구매 시 Atelier Valuate가 수수료를 받을 수 있으며 추가 비용은 없습니다.",
+    gdEmpty: "지금은 특가 매물을 불러올 수 없습니다. 잠시 후 새로고침해 주세요."
   }
 };
 
@@ -758,6 +881,7 @@ function applyLang(lang) {
     const k = el.dataset.i18n;
     if (dict[k]) el.textContent = dict[k];
   });
+  if (window.gdPayload) renderGreatDeals(window.gdPayload);
 }
 document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
 applyLang(currentLang);
@@ -1337,6 +1461,10 @@ copyOfferBtn.addEventListener("click", () => {
 function renderScanResult(data, saveToHistory = true) {
   showValuation(data.brand, data, true);
   if (saveToHistory) saveScanHistory(data);
+  loadGreatDeals({
+    q: `${data.brand || ""} ${(data.model || "").replace(/\s*\([^)]*\)/g, "")}`.trim(),
+    avgResale: parseMoney(data.avg_resale_price)
+  });
 
   const altBox = document.getElementById("altBox");
   const altList = document.getElementById("altList");
@@ -1411,6 +1539,7 @@ document.getElementById("resetBtn").addEventListener("click", () => {
   document.getElementById("altList").innerHTML = "";
   document.getElementById("scanProgress").classList.remove("active");
   document.getElementById("resetBtn").style.display = "none";
+  loadGreatDeals({});
   document.getElementById("dropzone").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
@@ -1451,6 +1580,118 @@ scanBtn.addEventListener("click", async () => {
     scanBtn.disabled = false;
   }
 });
+
+/* ── Great Deals beneath market ──
+   Fetches /api/great-deals (eBay Browse API when credentials are configured,
+   curated benchmark cards otherwise) and renders the #greatDealsSection grid. */
+var gdRequestId = 0;
+
+function gdDict() { return I18N[currentLang] || I18N.en; }
+
+function loadGreatDeals(opts) {
+  const grid = document.getElementById("gdGrid");
+  if (!grid) return;
+  if (!grid.children.length) {
+    grid.innerHTML = "";
+    for (let i = 0; i < 3; i++) {
+      const sk = document.createElement("div");
+      sk.className = "gd-card gd-skeleton";
+      grid.appendChild(sk);
+    }
+  }
+  const qs = new URLSearchParams();
+  if (opts && opts.q) qs.set("q", opts.q);
+  if (opts && opts.avgResale) qs.set("avg_resale", String(Math.round(opts.avgResale)));
+  const reqId = ++gdRequestId;
+  fetch("/api/great-deals" + (qs.toString() ? "?" + qs.toString() : ""))
+    .then(res => { if (!res.ok) throw new Error(String(res.status)); return res.json(); })
+    .then(data => { if (reqId === gdRequestId) renderGreatDeals(data); })
+    .catch(() => {
+      if (reqId !== gdRequestId) return;
+      renderGreatDeals({ source: "unavailable", deals: [] });
+    });
+}
+
+function renderGreatDeals(payload) {
+  const grid = document.getElementById("gdGrid");
+  if (!grid) return;
+  window.gdPayload = payload;
+  const d = gdDict();
+  const srcEl = document.getElementById("gdSource");
+  if (srcEl) {
+    if (!payload || !payload.source || payload.source === "unavailable") srcEl.textContent = "";
+    else srcEl.textContent = payload.source === "ebay_live" ? (d.gdLiveSource || "") : (d.gdCuratedSource || "");
+  }
+  const deals = (payload && payload.deals) || [];
+  grid.innerHTML = "";
+  if (!deals.length) {
+    const empty = document.createElement("p");
+    empty.className = "note gd-empty";
+    empty.textContent = d.gdEmpty || "";
+    grid.appendChild(empty);
+    return;
+  }
+  deals.forEach(deal => {
+    const card = document.createElement("article");
+    card.className = "gd-card";
+
+    const media = document.createElement("div");
+    media.className = "gd-img";
+    const fallback = document.createElement("div");
+    fallback.className = "gd-img-fallback";
+    fallback.textContent = "Atelier Valuate";
+    media.appendChild(fallback);
+    if (deal.image) {
+      const img = document.createElement("img");
+      img.src = deal.image;
+      img.alt = deal.title || "";
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.addEventListener("error", () => img.remove());
+      media.appendChild(img);
+    }
+    if (deal.discountPct) {
+      const badge = document.createElement("span");
+      badge.className = "gd-badge";
+      badge.textContent = `−${deal.discountPct}% ${d.gdBelow || ""}`.trim();
+      media.appendChild(badge);
+    }
+
+    const body = document.createElement("div");
+    body.className = "gd-body";
+
+    const price = document.createElement("div");
+    price.className = "gd-price";
+    const curated = deal.source === "curated_benchmark" && deal.priceLabel;
+    price.textContent = curated ? deal.priceLabel : (deal.price || "—");
+    if (!curated && deal.currency && deal.currency !== "USD") {
+      const cur = document.createElement("span");
+      cur.textContent = deal.currency;
+      price.appendChild(cur);
+    }
+
+    const title = document.createElement("h3");
+    title.className = "gd-title";
+    title.textContent = deal.title || "";
+
+    const why = document.createElement("p");
+    why.className = "gd-why";
+    why.textContent = deal.whyGoodDeal || "";
+
+    const cta = document.createElement("a");
+    cta.className = "gd-cta";
+    cta.href = deal.url || "#";
+    cta.target = "_blank";
+    cta.rel = "noopener sponsored";
+    cta.textContent = d.gdView || "View Listing →";
+
+    body.append(price, title, why, cta);
+    card.append(media, body);
+    grid.appendChild(card);
+  });
+}
+
+loadGreatDeals({});
 </script>
 </body>
 </html>

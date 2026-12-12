@@ -17,6 +17,8 @@ Open `http://localhost:8080`.
    - Start command: `gunicorn server:app`
 3. Set environment variables:
    - `OPENAI_API_KEY`: your OpenAI API key for live photo identification.
+   - `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET`: eBay developer app credentials (client credentials grant). With them set, `/api/great-deals` serves live eBay Browse API listings; without them the same endpoint serves curated benchmark cards.
+   - `EBAY_CAMPAIGN_ID`: eBay Partner Network campaign id (defaults to `5339279923`).
    - `ADSENSE_PUBLISHER_ID`: e.g. `pub-1234567890123456` (served automatically at `/ads.txt`).
 
 ## Legal Monetization Setup
