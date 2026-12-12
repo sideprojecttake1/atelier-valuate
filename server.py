@@ -314,6 +314,157 @@ GUIDES = {
             "note": "With box and certificate. Natural mother-of-pearl varies piece to piece; evenly matched stones and complete sets sit at the top of each range.",
         },
     },
+    "chanel-boy-bag-vs-classic-flap": {
+        "brand": "Chanel",
+        "image": "chanel-boy-vs-flap",
+        "title": "Chanel Boy Bag vs. Classic Flap: Size & Resale Value",
+        "desc": "Compare Chanel Boy Bag and Classic Flap prices by size, and see why the Boy keeps a smaller share of retail even as the price gap widens.",
+        "kicker": "Handbags · Two icons",
+        "body": "<p>After Chanel's April 2026 increase the two lines live in different price worlds. A <strong>Medium Classic Flap</strong> retails at $11,700 while a <strong>Medium Boy</strong> sits at $7,400 — the Boy now costs roughly 63% of the Flap, a $4,300 gap. The secondary market follows that logic rather than resisting it: the Flap in black caviar with gold hardware clears at about three-quarters of retail, while the Boy typically lands nearer 60%, because Chanel prices the Flap as a scarcity asset and the Boy as a fashion product.</p><p>Within each line, size decides liquidity. Small and Medium Flaps have the deepest buyer pool; on the Boy side the discontinued <strong>Old Medium</strong> (about 25 cm) is the size resellers ask for, and the Large trades softest. Hardware finish matters more on the Boy — ruthenium and aged-gold chains hide wear, bright gold shows it.</p>",
+        "drivers": [
+            ("Scarcity, not size.", "The Flap is repriced as an investment piece and buyers pay for it second-hand; the Boy follows seasonal fashion cycles, so its resale tracks demand for the look rather than the sticker."),
+            ("Caviar and gold hardware.", "Black caviar with gold-tone hardware is the configuration both lines price highest. Lambskin and seasonal colours on a Flap cost 5–12 points of retention."),
+            ("Chain and corner wear.", "The Boy's chunky chain scratches hardware and its soft calfskin scuffs at the base; a Flap is judged on quilting puffiness and structure. Either fault is the first discount a buyer argues for."),
+        ],
+        "table": {
+            "columns": ["Model", "Size / spec", "Est. Retail", "Est. Resale", "Value vs. Retail"],
+            "rows": [
+                ["Classic Flap Small", "23 cm · black caviar, gold hardware", "$11,300", "$8,700", "77%"],
+                ["Classic Flap Medium", "25.5 cm · black caviar, gold hardware", "$11,700", "$8,800", "75%"],
+                ["Classic Flap Jumbo", "30 cm · black caviar, gold hardware", "$12,600", "$7,900", "63%"],
+                ["Boy Bag Small", "20 cm · black calfskin, ruthenium hardware", "$6,900", "$4,200", "61%"],
+                ["Boy Bag Old Medium", "25 cm · black calfskin, ruthenium hardware", "$7,400", "$4,800", "65%"],
+                ["Boy Bag Large", "28–30 cm · black calfskin", "$7,800", "$4,300", "55%"],
+            ],
+            "note": "US retail after the April 2026 increase, full set with card and box. Seasonal colours, smooth lambskin and visible chain or corner wear all move below these figures.",
+        },
+    },
+    "omega-speedmaster-resale": {
+        "brand": "Omega",
+        "image": "omega-speedmaster",
+        "title": "Omega Speedmaster Moonwatch Resale Value: Vintage vs. Modern",
+        "desc": "Compare Omega Speedmaster resale across the vintage 145.022, the 3570.50 and the current 3861 Moonwatch — and what originality adds to a vintage example.",
+        "kicker": "Watches · Chronograph",
+        "body": "<p>The Speedmaster is one of the few icons you can still buy below retail. A current <strong>3861 Moonwatch</strong> with hesalite crystal lists at $7,800 on the bracelet, and clean pre-owned examples change hands around $4,400–$5,800 — roughly a 25–30% saving for a watch that looks and runs the same. The discontinued <strong>1861</strong> generation sits lower still, at $3,500–$4,500 for the hesalite reference.</p><p>Vintage is a different market. A calibre 861 <strong>145.022</strong> sells at auction for roughly $3,000–$5,900, while dealers ask $7,400–$9,000 for the same reference — a 40–60% spread that makes asking prices a poor guide to value. The money in a vintage Speedmaster is in originality: an original DON bezel, stepped dial and correct seahorse caseback lift a 145.022 well above a later example wearing service-replacement parts.</p>",
+        "drivers": [
+            ("Originality over age.", "On a 145.022 the dial, hands, bezel and pushers carry most of the value. A service-swapped bezel or relumed dial costs more than the age of the watch gains."),
+            ("Asking versus realized.", "Vintage dealer listings run far above auction results for the same reference. Price a vintage piece from sold comps, not from the highest Chrono24 ask."),
+            ("Generation on modern pieces.", "The 3861 is current, METAS-certified and the most liquid modern reference; the 1861 is the value buy. Full sets and documented service push either toward the top of its range."),
+        ],
+        "table": {
+            "columns": ["Reference", "Spec", "Est. Retail", "Est. Resale", "Value vs. Retail"],
+            "rows": [
+                ["145.022, original dial and bezel", "1968–88 · cal. 861 · steel", "—", "$5,400", "—"],
+                ["145.022, service parts", "1968–88 · cal. 861 · replaced bezel", "—", "$3,100", "—"],
+                ["3570.50", "1996–2014 · cal. 1861 · hesalite", "$4,500", "$4,200", "93%"],
+                ["311.30.42.30.01.005", "2014–21 · cal. 1861 · hesalite", "$5,300", "$4,000", "75%"],
+                ["310.30.42.50.01.001", "2021+ · cal. 3861 · hesalite", "$7,800", "$5,300", "68%"],
+                ["310.30.42.50.01.002", "2021+ · cal. 3861 · sapphire sandwich", "$9,000", "$6,200", "69%"],
+            ],
+            "note": "Ranges for good to excellent condition with box and papers. Vintage figures are realized auction results; dealer asking prices for the same 145.022 run 40–60% higher. Pre-moon calibre 321 references (105.012, 145.012) sit far above this table.",
+        },
+    },
+    "bottega-veneta-jodie-resale": {
+        "brand": "Bottega Veneta",
+        "image": "bottega-jodie",
+        "title": "Bottega Veneta Jodie & Cassette: Mini, Teen & Small Resale",
+        "desc": "See how Bottega Veneta Jodie sizes — Mini, Teen (now Small) and Small (now Jodie) — and the Cassette hold value on the resale market.",
+        "kicker": "Handbags · Woven leather",
+        "body": "<p>Bottega Veneta renamed the Jodie line in 2024, and resale listings still mix the old and new names: the <strong>Teen</strong> is now the <strong>Small</strong>, and the old <strong>Small</strong> is now simply the <strong>Jodie</strong>. Check the width on the receipt before comparing prices — a 28 cm Mini, a 36 cm Small and a 40 cm Jodie are three different markets.</p><p>The <strong>Mini Jodie</strong> is the most searched bag in the house at $3,200 retail, and it holds a strong share of that second-hand because it is the size buyers photograph and wear daily. The <strong>Cassette</strong> is the value trap: the padded version peaked in 2021 and has slid since, so a Lee-era Padded Cassette should be bought used, not new. Neutral colours — black, fondant, travertine — are the ones that resell.</p>",
+        "drivers": [
+            ("Size and carry.", "The Mini Jodie is the volume seller and the easiest to price. The 40 cm Jodie needs a taller buyer and a longer sale."),
+            ("Weave condition.", "Stretched or flattened Intrecciato at the handle, corner rub and darkened edges are what buyers inspect first, and each one is priced against."),
+            ("Colour, not hardware.", "Black, fondant and travertine clear quickly; bright seasonal finishes and metallics sit longer and need a concession."),
+        ],
+        "table": {
+            "columns": ["Model", "Size / spec", "Est. Retail", "Est. Resale", "Value vs. Retail"],
+            "rows": [
+                ["Mini Jodie", "28 cm · black Intrecciato leather", "$3,200", "$2,500", "78%"],
+                ["Mini Jodie, seasonal colour", "28 cm · seasonal finish", "$3,200", "$2,100", "66%"],
+                ["Small Jodie (formerly Teen)", "36 cm · black Intrecciato leather", "$4,200", "$2,650", "63%"],
+                ["Jodie (formerly Small)", "40 cm · black Intrecciato leather", "$5,100", "$3,100", "61%"],
+                ["Cassette", "23 cm · Intreccio calfskin, crossbody strap", "$3,100", "$2,000", "65%"],
+                ["Padded Cassette", "2020–22 production · padded weave", "$4,900", "$2,700", "55%"],
+            ],
+            "note": "Sizes are nominal widths; Bottega renamed the line in 2024, so confirm the size on the receipt. Neutral colours with a clean weave sit at the top of each range.",
+        },
+    },
+    "tiffany-hardwear-vs-cartier-juste-un-clou": {
+        "brand": "Tiffany & Co. vs. Cartier",
+        "image": "hardwear-vs-juc",
+        "title": "Tiffany HardWear vs. Cartier Juste un Clou Resale Guide",
+        "desc": "Compare Tiffany HardWear link bracelets and the Cartier Juste un Clou: retail prices, resale retention and which gold bracelet keeps more of what you paid.",
+        "kicker": "Jewelry · Gold bracelets",
+        "body": "<p>These two bracelets compete for the same wrist and behave very differently once they leave the boutique. A <strong>Tiffany HardWear Small Link</strong> bracelet in 18k yellow gold retails at $7,500, while the <strong>Cartier Juste un Clou Small</strong> in the same metal is $4,180. You are paying HardWear for design weight and volume; you are paying Cartier for a recognised icon whose price tracks gold weight and demand.</p><p>On resale the Juste un Clou keeps roughly 70–80% of retail, HardWear closer to 55%. Diamond-set versions of both widen the discount, because the premium sits in the stones rather than the gold. Buy the plainer models if retention matters, and always check the closure: Juste un Clou is sold with two closure systems, and a bracelet sized for one cannot be adjusted to the other.</p>",
+        "drivers": [
+            ("Gold weight versus design premium.", "Cartier's pricing stays close to the metal and its resale follows; HardWear's premium is aesthetic, so the secondary market discounts it faster."),
+            ("Size and liquidity.", "Juste un Clou sizes 16–18 move fastest; unusual sizes need a concession. HardWear links are sized by length, and the most common women's lengths sell first."),
+            ("Diamonds widen the discount.", "A pavé or diamond-tipped version costs far more new and keeps a smaller share — the stones, not the design, carry the premium."),
+        ],
+        "table": {
+            "columns": ["Piece", "Spec", "Est. Retail", "Est. Resale", "Value vs. Retail"],
+            "rows": [
+                ["HardWear Micro Link bracelet", "18k yellow gold", "$4,800", "$2,600", "54%"],
+                ["HardWear Small Link bracelet", "18k yellow gold", "$7,500", "$4,300", "57%"],
+                ["HardWear Medium Link bracelet", "18k yellow gold", "$9,900", "$5,600", "57%"],
+                ["HardWear Large Link bracelet", "18k yellow gold", "$16,200", "$8,900", "55%"],
+                ["Juste un Clou Small", "18k yellow gold · 2.5 mm", "$4,180", "$3,200", "77%"],
+                ["Juste un Clou Classic", "18k white gold · 3.5 mm", "$9,300", "$6,400", "69%"],
+                ["Juste un Clou Small, diamonds", "18k yellow gold · diamond tips", "$5,850", "$4,000", "68%"],
+            ],
+            "note": "US retail as listed in December 2026, box and certificate included. Prices vary by metal, size and closure system; diamonds and unusual sizes move below these figures.",
+        },
+    },
+    "prada-re-edition-nylon-resale": {
+        "brand": "Prada",
+        "image": "prada-re-edition",
+        "title": "Prada Re-Edition 2000 & 2005 Nylon: Resale Value & Demand",
+        "desc": "Compare Prada Re-Edition 2000 and 2005 Re-Nylon resale prices, what the removable chain, strap and pouch add, and what to check before buying.",
+        "kicker": "Handbags · Nylon mini",
+        "body": "<p>The <strong>Re-Edition 2005</strong> in Re-Nylon retails at $2,350 and the <strong>Re-Edition 2000</strong> at $1,320, and the difference is almost entirely in three removable parts: the chain handle, the 85 cm adjustable strap and the zip pouch. Those parts account for roughly $960 of the 2005's price, which is why a 2005 missing one of them should be priced well below a complete example rather than a little below.</p><p>Resale is where the series is honest about itself. Used Re-Edition 2005 bags ask around $1,200 — roughly half of retail — and the 2000 holds a slightly better share because it has less to lose. Nylon corners, the zip pull and the enamel triangle are the wear points, and because the bag is widely copied, buy from a reseller that authenticates.</p>",
+        "drivers": [
+            ("Completeness.", "Chain, strap, pouch and key ring are the design. A 2005 without them loses a third of its value or more, not a few percent."),
+            ("Material.", "Re-Nylon is the volume version and the easiest to resell. Saffiano leather costs $600 more new but does not recover that premium second-hand."),
+            ("Colour and wear.", "Black and desert beige clear fastest; bright seasonal colours sit longer. Nylon corner rub and enamel chips are the first discounts."),
+        ],
+        "table": {
+            "columns": ["Model", "Size / spec", "Est. Retail", "Est. Resale", "Value vs. Retail"],
+            "rows": [
+                ["Re-Edition 2000", "17 × 22 × 6 cm · Re-Nylon, woven tape handle", "$1,320", "$950", "72%"],
+                ["Re-Edition 2000, seasonal colour", "Re-Nylon · seasonal finish", "$1,320", "$800", "61%"],
+                ["Re-Edition 2005", "18 × 22 × 6 cm · Re-Nylon, chain, strap, pouch", "$2,350", "$1,200", "51%"],
+                ["Re-Edition 2005, complete set", "chain, strap, pouch and key ring present", "$2,350", "$1,390", "59%"],
+                ["Re-Edition 2005, missing pouch or strap", "incomplete accessories", "$2,350", "$850", "36%"],
+                ["Re-Edition 2005, Saffiano leather", "18 × 22 × 6 cm · Saffiano", "$2,950", "$1,500", "51%"],
+            ],
+            "note": "US retail from Prada in December 2026. Resale figures are typical asking prices for excellent condition; the series is heavily counterfeited, so buy from an authenticating reseller.",
+        },
+    },
+    "patek-philippe-aquanaut-nautilus-resale": {
+        "brand": "Patek Philippe",
+        "image": "patek-sport-watches",
+        "title": "Patek Philippe Aquanaut vs. Nautilus: Auction & Resale Benchmarks",
+        "desc": "Compare Patek Philippe Aquanaut 5167A with the Nautilus 5711/1A, 5712/1A and 5811/1G: retail, secondary-market price and how far each trades above list.",
+        "kicker": "Watches · Integrated bracelet",
+        "body": "<p>Almost nothing in Patek Philippe's sports families trades below retail. In December 2026 the steel <strong>Aquanaut 5167A</strong> listed at $27,257 and traded near $72,400 — about 2.7 times list. The discontinued steel <strong>Nautilus 5711/1A</strong>, last priced at $34,890, sat near $117,300, over three times its final retail, and its white-gold successor the <strong>5811/1G</strong> listed at $82,021 and traded around $168,900.</p><p>The premium is structural rather than sentimental: both lines are allocation-gated at authorised dealers, so very few pieces reach the open market. That makes the steel references the most volatile part of the catalogue, and it makes completeness matter. A watch sold with its certificate, setting pin and full box supports a materially higher figure than a naked example, and auction results are driven as much by set and provenance as by reference.</p>",
+        "drivers": [
+            ("Allocation, not demand alone.", "Neither line is freely orderable, so secondary price is set by how few pieces reach the market rather than by how many people want one."),
+            ("Steel carries the premium.", "The steel Aquanaut and Nautilus show the widest multiples over list; precious-metal versions trade above list by a smaller percentage because retail already includes the metal."),
+            ("Set, papers and provenance.", "Certificate of origin, setting pin and box are worth more here than on almost any other watch. Auction results reward complete, documented examples."),
+        ],
+        "table": {
+            "columns": ["Reference", "Spec", "Est. Retail", "Est. Resale", "Value vs. Retail"],
+            "rows": [
+                ["Aquanaut 5167A", "40.8 mm · steel, composite strap", "$27,257", "$72,400", "266%"],
+                ["Aquanaut 5167R", "40.8 mm · 18k rose gold", "—", "$99,300", "—"],
+                ["Nautilus 5711/1A", "40 mm · steel bracelet, discontinued 2021", "$34,890", "$117,300", "336%"],
+                ["Nautilus 5712/1A", "40 mm · steel, moon phase and date", "$51,850", "$116,500", "225%"],
+                ["Nautilus 5811/1G", "41 mm · 18k white gold", "$82,021", "$168,900", "206%"],
+                ["Nautilus 5990/1A", "40.5 mm · steel travel-time chronograph", "—", "$119,900", "—"],
+            ],
+            "note": "Market figures are December 2026 estimates built largely from dealer asking prices, not completed sales, and they move daily. Discontinued references show their last listed retail.",
+        },
+    },
     "dior-lady-dior-sizes-resale": {
         "brand": "Dior",
         "title": "Lady Dior Mini vs. Small vs. Medium Resale Value Guide",
@@ -337,11 +488,66 @@ GUIDES = {
             "note": "With strap, charm, dust bag and authenticity card. Patent and heavy-textured finishes typically trade two to three points below smooth cannage lambskin.",
         },
     },
+    "looking-ahead-haute-couture-runway-trends": {
+        "brand": "Trend report",
+        "image": "looking-ahead-couture",
+        "title": "Looking Ahead: Next-Season Runway & Haute Couture Trends",
+        "desc": "The colours, silhouettes and textures coming off the couture runway — burgundy, butter yellow, slate grey, metallic silver, bouclé and shearling — and which resale pieces they lift.",
+        "kicker": "Looking ahead · Color, texture, silhouette",
+        "body": "<p>Runway colour moves into resale faster than any other signal. This season's palette is unusually warm and unusually wearable: <strong>burgundy and oxblood</strong>, <strong>butter yellow</strong>, <strong>slate grey</strong> and <strong>metallic silver</strong>. The first three lift pieces already in a closet — a burgundy caviar flap, a butter-yellow Intrecciato Jodie, a grey cannage Lady Dior — because buyers can wear them with what they own. Metallic is the exception that pays: in a mini size it reads as an evening piece and clears above retail, while in a large bag it sits.</p><p>Silhouette and texture are where the risk sits. <strong>Sculptural, rounded shapes</strong> — the slouchy hobo, the soft knot handle — are the direction of travel and keep the Jodie family in demand. But <strong>bouclé and shearling</strong> are the retention trap: they photograph beautifully and show wear immediately at the handle, cuff and base, so a textured bag resells well below a smooth-leather one of the same model. <strong>Brushed suede</strong> is the middle case — strong demand, unforgiving condition.</p><p>The rule for the season: buy colour early and texture late. Colour premiums fade within two seasons; a textured bag bought at full price rarely returns what a smooth one does.</p>",
+        "drivers": [
+            ("Colour lifts, then plateaus.", "Burgundy and butter yellow raise asking prices for about two seasons, then settle back toward the neutral benchmark. Buy the colour, sell into the peak."),
+            ("Texture costs you at resale.", "Bouclé, shearling and brushed suede hide nothing. Handle rub and matted pile are the first discounts, and they are permanent."),
+            ("Silhouette is the durable trend.", "Rounded, sculptural bags have been building for several seasons; the Jodie, the soft hobo and the east-west clutch are the shapes with staying power."),
+        ],
+        "table": {
+            "columns": ["Trend", "Pieces to watch", "Est. Retail", "Est. Resale", "Value vs. Retail"],
+            "rows": [
+                ["Burgundy / oxblood", "Hermès Kelly 25 Sellier · oxblood Epsom", "$11,900", "$16,500", "139%"],
+                ["Butter yellow", "Chanel Classic Flap Small · butter-yellow caviar", "$11,300", "$8,600", "76%"],
+                ["Slate grey", "Dior Lady Dior Small · slate grey cannage", "$5,500", "$4,600", "84%"],
+                ["Metallic silver", "Chanel Mini Rectangular · metallic lambskin", "$5,600", "$5,300", "95%"],
+                ["Sculptural silhouette", "Bottega Veneta Jodie · fondant, 40 cm", "$5,100", "$3,200", "63%"],
+                ["Bouclé & shearling", "Chanel 19 flap · shearling or bouclé", "$6,900", "$4,000", "58%"],
+                ["Brushed suede", "Bottega Veneta Cassette · brushed suede", "$3,100", "$2,100", "68%"],
+            ],
+            "note": "Editorial estimates for the next two seasons, assuming excellent condition and full set. Colour premiums are the most volatile line in this table; textured pieces fall fastest once handle or edge wear appears.",
+        },
+    },
+    "looking-ahead-new-york-paris-street-style": {
+        "brand": "Street style",
+        "image": "looking-ahead-street-style",
+        "title": "Looking Ahead: New York & Paris Street Style Trends",
+        "desc": "How SoHo and Upper East Side styling in New York differs from Le Marais and Saint-Germain in Paris — and which bags and watches resellers should be stocking.",
+        "kicker": "Looking ahead · New York vs. Paris",
+        "body": "<p>New York street style is carrying two ideas at once. Downtown, around <strong>SoHo</strong>, the <strong>east-west clutch</strong> has replaced the mini shoulder bag: elongated, carried in the hand, usually in caramel or black leather. It is paired with a <strong>vintage Rolex</strong> on a slim bracelet — usually a 36 mm Datejust or a two-tone Oyster — and, for daytime, an <strong>oversized suede tote</strong> thrown over the shoulder. Uptown, on the <strong>Upper East Side</strong>, the same tote appears in taupe and chocolate with a structured coat, and the watch is almost always the vintage piece rather than a new one.</p><p>Paris is quieter and more formal. In <strong>Le Marais</strong> the <strong>structured top-handle</strong> — a small boxy bag carried by the handle, not worn crossbody — is the anchor, and in <strong>Saint-Germain</strong> it is paired with <strong>quiet-luxury loafers</strong> in dark brown or black and a <strong>vintage Cartier Tank</strong> on a leather strap. Nothing is logo-forward; the value is read through shape and finish rather than branding.</p><p>For resellers that means two different stocking rhythms. The New York pieces move fast on social and their asking prices peak within a season, so buy to sell quickly. The Paris pieces move slowly but hold: a small structured top-handle and a vintage Tank are the safest things on this page to carry into next year.</p>",
+        "drivers": [
+            ("Speed versus staying power.", "SoHo-led pieces spike and fade within a season; Le Marais and Saint-Germain styling supports slower, steadier resale."),
+            ("Vintage is the New York accessory.", "A 36 mm vintage Datejust or two-tone Oyster does more for the look than a new sports watch, and it resells on condition and originality rather than on retail."),
+            ("No logos in Paris.", "Quiet-luxury styling rewards the plain version of a piece. A logo-free top-handle and a small gold Tank keep their share of retail where a branded seasonal bag does not."),
+        ],
+        "table": {
+            "columns": ["City / district", "Signature pieces", "Est. Retail", "Est. Resale", "Value vs. Retail"],
+            "rows": [
+                ["New York · SoHo", "East-west clutch · caramel or black leather", "$2,700", "$1,750", "65%"],
+                ["New York · SoHo", "Vintage Rolex Datejust 36 · steel and gold", "—", "$6,400", "—"],
+                ["New York · Upper East Side", "Oversized suede tote · taupe or chocolate", "$3,400", "$2,000", "59%"],
+                ["Paris · Le Marais", "Structured top-handle box bag · black leather", "$4,300", "$2,900", "67%"],
+                ["Paris · Saint-Germain", "Leather penny loafers · dark brown", "$1,150", "$700", "61%"],
+                ["Paris · Saint-Germain", "Vintage Cartier Tank · gold-plated, leather strap", "—", "$3,200", "—"],
+            ],
+            "note": "Editorial estimates for the coming season, excellent condition with box where applicable. Vintage watch figures reflect original dial, hands and crown; service parts pull them down.",
+        },
+    },
 }
 
 
-def guide_image(slug):
-    return f"{SITE_URL}/static/guides/{slug}.png"
+def guide_image(name):
+    return f"{SITE_URL}/static/guides/{name}.png"
+
+
+def guide_image_name(slug, g):
+    return g.get("image", slug)
 
 
 LAYOUT_CSS = """
@@ -562,6 +768,7 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{esc(canonical)}">
 <meta property="og:site_name" content="Atelier Valuate">
 <meta property="og:type" content="{esc(og_type)}">
@@ -612,9 +819,10 @@ def guides_index():
     cards = []
     for i, (slug, g) in enumerate(GUIDES.items()):
         loading = "" if i == 0 else ' loading="lazy"'
+        img_name = guide_image_name(slug, g)
         cards.append(
             f"""<a class="card" href="/guides/{slug}">
-        <img src="/static/guides/{slug}.png" alt="{esc(g['title'])} — editorial studio still life illustration" width="1000" height="1250"{loading}>
+        <img src="/static/guides/{img_name}.png" alt="{esc(g['title'])} — editorial studio still life illustration" width="1000" height="1250"{loading}>
         <div class="card-body">
           <div class="card-brand">{esc(g['brand'])} · {esc(g['kicker'])}</div>
           <h2>{esc(g['title'])}</h2>
@@ -626,7 +834,7 @@ def guides_index():
     body = f"""  <section class="page-hero">
     <p class="eyebrow">Atelier Valuate · Market Guides</p>
     <h1>Luxury resale price guides</h1>
-    <p>Nine editorial benchmarks for the pieces that trade most: how size, leather, reference and completeness change what a watch, handbag or piece of fine jewelry is worth on the secondary market.</p>
+    <p>{len(GUIDES)} editorial benchmarks for the pieces that trade most: how size, leather, reference and completeness change what a watch, handbag or piece of fine jewelry is worth on the secondary market.</p>
     <div class="meta-line">{len(GUIDES)} guides · updated December 2026 · independent price benchmarks, not appraisals</div>
   </section>
 
@@ -644,7 +852,7 @@ def guides_index():
     return Response(
         render_page(
             "Luxury Resale Price Guides — Atelier Valuate",
-            "Luxury resale price guides for Rolex, Hermès, Chanel, Cartier, Louis Vuitton, Omega, Van Cleef & Arpels, and Dior — size, leather and reference benchmarks.",
+            "Luxury resale price guides and trend reports for Rolex, Hermès, Chanel, Cartier, Louis Vuitton, Omega, Van Cleef & Arpels, Dior, Bottega Veneta, Prada, Tiffany & Co. and Patek Philippe — size, leather, reference and runway-trend benchmarks.",
             body,
             canonical=f"{SITE_URL}/guides",
             og_image=guide_image("hermes-birkin-vs-kelly-resale"),
@@ -713,7 +921,7 @@ def guide(slug):
     )
     related = "".join(
         f"""<a class="rel" href="/guides/{s}">
-          <img src="/static/guides/{s}.png" alt="{esc(item['title'])}" width="44" height="56" loading="lazy">
+          <img src="/static/guides/{guide_image_name(s, item)}.png" alt="{esc(item['title'])}" width="44" height="56" loading="lazy">
           <span>{esc(item['title'])}</span>
         </a>"""
         for s, item in GUIDES.items()
@@ -727,7 +935,7 @@ def guide(slug):
     <p class="dek">{esc(g['desc'])}</p>
 
     <figure class="hero">
-      <img src="/static/guides/{slug}.png" alt="{esc(g['title'])} — editorial studio still life illustration" width="1000" height="1250" fetchpriority="high">
+      <img src="/static/guides/{guide_image_name(slug, g)}.png" alt="{esc(g['title'])} — editorial studio still life illustration" width="1000" height="1250" fetchpriority="high">
       <figcaption>Editorial studio still life. Illustrative of the model and size range discussed; not the actual piece and not a brand image.</figcaption>
     </figure>
 
@@ -766,7 +974,7 @@ def guide(slug):
             "@type": "Article",
             "headline": g["title"],
             "description": g["desc"],
-            "image": guide_image(slug),
+            "image": guide_image(guide_image_name(slug, g)),
             "dateModified": "2026-12-12",
             "author": {"@type": "Organization", "name": "Atelier Valuate"},
             "publisher": {"@type": "Organization", "name": "Atelier Valuate"},
@@ -782,7 +990,7 @@ def guide(slug):
             g["desc"],
             body,
             canonical=f"{SITE_URL}/guides/{slug}",
-            og_image=guide_image(slug),
+            og_image=guide_image(guide_image_name(slug, g)),
             og_type="article",
             extra_head=extra_head,
         ),
