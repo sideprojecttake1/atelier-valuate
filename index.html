@@ -99,6 +99,24 @@
   }
   .partner-chip:hover { border-color: var(--gold); }
 
+  /* Alternatives selector */
+  .alt-box {
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .alt-title {
+    font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.08em; margin-bottom: 10px; font-weight: 600;
+  }
+  .alt-list { display: flex; flex-direction: column; gap: 8px; }
+  .alt-item {
+    text-align: left; width: 100%; padding: 11px 13px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .alt-item:hover, .alt-item.active { border-color: var(--gold); background: var(--gold-soft); }
+  .alt-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+  .alt-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
   /* AdSense-compliant ad slot (clearly labeled, separated from controls) */
   .ad-slot {
     margin-top: 28px; padding: 14px; border-radius: 12px;
@@ -198,6 +216,11 @@
         <a class="partner-chip" id="linkEbay" target="_blank" rel="sponsored noopener">eBay Sold</a>
         <a class="partner-chip" id="linkFashionphile" target="_blank" rel="sponsored noopener">Fashionphile</a>
       </div>
+
+      <div class="alt-box" id="altBox" style="display:none;">
+        <div class="alt-title">Close size / model / year alternatives (tap to switch)</div>
+        <div class="alt-list" id="altList"></div>
+      </div>
     </section>
   </div>
 
@@ -249,6 +272,24 @@ function handleFilePick(input) {
 cameraInput.addEventListener("change", () => handleFilePick(cameraInput));
 fileInput.addEventListener("change", () => handleFilePick(fileInput));
 
+function showValuation(brand, item, isPrimary) {
+  document.getElementById("resBrand").textContent = brand || "Identified Piece";
+  document.getElementById("resModel").textContent = item.model || "Unknown Model";
+  const confPart = isPrimary ? ` · Confidence: ${item.confidence || "Medium"}` : " · Selected Alternative";
+  document.getElementById("resYear").textContent = `Likely Year: ${item.likely_year || "Unknown"}${confPart}`;
+  document.getElementById("resRetail").textContent = item.avg_retail_price || "—";
+  document.getElementById("resResale").textContent = item.avg_resale_price || "—";
+  document.getElementById("resRec").textContent = item.recommended_sell_price || "—";
+  if (item.resale_notes) document.getElementById("resNote").textContent = item.resale_notes;
+  else if (item.why_it_differs) document.getElementById("resNote").textContent = item.why_it_differs;
+
+  const q = encodeURIComponent(`${brand || ""} ${item.model || ""}`.trim());
+  document.getElementById("linkVestiaire").href = `https://www.vestiairecollective.com/search/?q=${q}`;
+  document.getElementById("linkEbay").href = `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1`;
+  document.getElementById("linkFashionphile").href = `https://www.fashionphile.com/shop?search=${q}`;
+  document.getElementById("partnerBar").style.display = "flex";
+}
+
 scanBtn.addEventListener("click", async () => {
   if (!selectedFile) return;
   scanBtn.disabled = true;
@@ -260,19 +301,32 @@ scanBtn.addEventListener("click", async () => {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Scan failed");
 
-    document.getElementById("resBrand").textContent = data.brand || "Identified Piece";
-    document.getElementById("resModel").textContent = data.model || "Unknown Model";
-    document.getElementById("resYear").textContent = `Likely Year: ${data.likely_year || "Unknown"} · Confidence: ${data.confidence || "Medium"}`;
-    document.getElementById("resRetail").textContent = data.avg_retail_price || "—";
-    document.getElementById("resResale").textContent = data.avg_resale_price || "—";
-    document.getElementById("resRec").textContent = data.recommended_sell_price || "—";
-    document.getElementById("resNote").textContent = data.resale_notes || "";
+    showValuation(data.brand, data, true);
 
-    const q = encodeURIComponent(`${data.brand || ""} ${data.model || ""}`.trim());
-    document.getElementById("linkVestiaire").href = `https://www.vestiairecollective.com/search/?q=${q}`;
-    document.getElementById("linkEbay").href = `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1`;
-    document.getElementById("linkFashionphile").href = `https://www.fashionphile.com/shop?search=${q}`;
-    document.getElementById("partnerBar").style.display = "flex";
+    const altBox = document.getElementById("altBox");
+    const altList = document.getElementById("altList");
+    altList.innerHTML = "";
+    const candidates = [{ ...data, why_it_differs: "Primary AI match", _primary: true }, ...(data.alternatives || [])];
+    if (candidates.length > 1) {
+      candidates.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "alt-item" + (idx === 0 ? " active" : "");
+        btn.innerHTML = `<div class="alt-head"><span class="m"></span><span class="p"></span></div><div class="alt-sub"></div>`;
+        btn.querySelector(".m").textContent = c.model || "Variant";
+        btn.querySelector(".p").textContent = `Rec: ${c.recommended_sell_price || "—"}`;
+        btn.querySelector(".alt-sub").textContent = `${c.likely_year || "—"} · Resale avg ${c.avg_resale_price || "—"} · ${c.why_it_differs || ""}`;
+        btn.addEventListener("click", () => {
+          altList.querySelectorAll(".alt-item").forEach(el => el.classList.remove("active"));
+          btn.classList.add("active");
+          showValuation(data.brand, c, !!c._primary);
+        });
+        altList.appendChild(btn);
+      });
+      altBox.style.display = "block";
+    } else {
+      altBox.style.display = "none";
+    }
 
     statusEl.textContent = data.demo ? "Demo mode (add OPENAI_API_KEY on server for live AI vision)." : "Valuation complete.";
   } catch (err) {

@@ -7,17 +7,29 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 app = Flask(__name__, static_folder=".")
 
 PROMPT = """You are a luxury resale appraiser. Identify the luxury product in this image.
+Size and variant matter hugely for luxury pricing (e.g. 26mm vs 28mm vs 31mm vs 36mm watches; Mini vs Small vs Medium vs Large bags; steel vs two-tone vs gold).
 Return ONLY valid JSON with these exact keys:
 {
   "brand": "Brand name",
-  "model": "Exact product name and model",
+  "model": "Most likely exact product name, model, and size/variant",
   "likely_year": "Likely production year or era (e.g. 2019–2021)",
   "confidence": "High / Medium / Low",
   "avg_retail_price": "$X,XXX",
   "avg_resale_price": "$X,XXX",
   "recommended_sell_price": "$X,XXX",
-  "resale_notes": "2 concise sentences on condition factors, buyer demand, and pricing strategy."
-}"""
+  "resale_notes": "2 concise sentences on condition factors, buyer demand, and pricing strategy.",
+  "alternatives": [
+    {
+      "model": "Alternative size, variant, or closely related model",
+      "likely_year": "Year or era",
+      "avg_retail_price": "$X,XXX",
+      "avg_resale_price": "$X,XXX",
+      "recommended_sell_price": "$X,XXX",
+      "why_it_differs": "Short 1-line note on size/material/era difference"
+    }
+  ]
+}
+Include 2 to 3 realistic alternatives in `alternatives` covering adjacent sizes, eras, or lookalike models."""
 
 
 @app.get("/")
@@ -87,6 +99,24 @@ def scan():
             avg_resale_price="$3,650",
             recommended_sell_price="$3,850",
             resale_notes="Demo valuation shown because OPENAI_API_KEY is not set on the server. Set OPENAI_API_KEY to enable live AI photo identification and pricing.",
+            alternatives=[
+                {
+                    "model": "Panthère de Cartier Medium (27mm × 37mm, Two-Tone)",
+                    "likely_year": "2018–2023",
+                    "avg_retail_price": "$5,650",
+                    "avg_resale_price": "$4,250",
+                    "recommended_sell_price": "$4,450",
+                    "why_it_differs": "Larger 27mm case; commands ~15% higher resale than the 22mm Small.",
+                },
+                {
+                    "model": "Panthère de Cartier Small (Vintage 1990s Two-Tone)",
+                    "likely_year": "1992–1999",
+                    "avg_retail_price": "$3,900",
+                    "avg_resale_price": "$2,850",
+                    "recommended_sell_price": "$3,050",
+                    "why_it_differs": "Older vintage clasp/bracelet stretch; lower entry resale tier.",
+                },
+            ],
         )
 
     b64 = base64.b64encode(file.read()).decode("utf-8")
