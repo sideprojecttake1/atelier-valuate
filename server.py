@@ -65,6 +65,7 @@ def privacy():
         <h1>Privacy Policy</h1>
         <p>Atelier Valuate processes uploaded product photos solely to identify luxury models and estimate market pricing. Photos are not sold to third parties.</p>
         <p><strong>Advertising &amp; Cookies (Google AdSense):</strong> Third-party vendors, including Google, use cookies to serve ads based on prior visits to this or other websites. You may opt out of personalized advertising at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> or <a href="https://optout.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>. Outbound affiliate links (including eBay Partner Network and Sovrn Commerce) may also set referral cookies when clicked.</p>
+        <p><strong>Google Sign-In &amp; Saved History:</strong> If you choose to sign in with Google (powered by Supabase Auth), we store your email/user ID and the valuations you save so you can access your history across devices. You can delete any saved valuation at any time.</p>
         <p><a href="/">Back to Atelier Valuate</a></p></body></html>""",
         mimetype="text/html",
     )
@@ -782,6 +783,14 @@ def sitemap():
     return Response(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>',
         mimetype="application/xml",
+    )
+
+
+@app.get("/api/public-config")
+def public_config():
+    return jsonify(
+        supabaseUrl=os.environ.get("SUPABASE_URL", "").strip(),
+        supabaseAnonKey=os.environ.get("SUPABASE_ANON_KEY", "").strip(),
     )
 
 

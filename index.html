@@ -249,6 +249,12 @@
     border: 1px solid var(--border); background: var(--bg); color: var(--ink); cursor: pointer;
   }
   .history-pill:hover { border-color: var(--gold); }
+  .auth-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    font-size: 11px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .auth-btn:hover { border-color: var(--gold); }
   footer {
     margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
@@ -278,6 +284,7 @@
         <button type="button" class="lang-btn" data-lang="ja">日本語</button>
         <button type="button" class="lang-btn" data-lang="ko">한국어</button>
       </div>
+      <button type="button" class="auth-btn" id="authBtn" style="display:none;">Sign in with Google</button>
     </div>
   </header>
 
@@ -374,7 +381,7 @@
       </div>
 
       <div class="history-bar" id="historyBar">
-        <div class="alt-title" style="margin-bottom:0;">Recent Valuations (Saved Locally)</div>
+        <div class="alt-title" id="historyTitle" style="margin-bottom:0;">Recent Valuations (Saved Locally)</div>
         <div class="history-list" id="historyList"></div>
       </div>
     </section>
@@ -746,15 +753,106 @@ document.querySelectorAll(".cur-btn").forEach(b => {
   });
 });
 
+let sbClient = null;
+let sbUser = null;
+
+async function initAuth() {
+  try {
+    const cfg = await fetch("/api/public-config").then(r => r.json());
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
+    await new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+      s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+    const authBtn = document.getElementById("authBtn");
+    authBtn.style.display = "inline-block";
+
+    const syncUser = async (session) => {
+      sbUser = session?.user || null;
+      if (sbUser) {
+        const label = (sbUser.email || "Account").split("@")[0];
+        authBtn.textContent = `${label} · Sign out`;
+        document.getElementById("historyTitle").textContent = "Saved Cloud History (Synced)";
+        await loadCloudHistory();
+      } else {
+        authBtn.textContent = "Sign in with Google";
+        document.getElementById("historyTitle").textContent = "Recent Valuations (Saved Locally)";
+        renderHistory();
+      }
+    };
+
+    authBtn.addEventListener("click", async () => {
+      if (sbUser) {
+        await sbClient.auth.signOut();
+      } else {
+        await sbClient.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.origin + "/" }
+        });
+      }
+    });
+
+    const { data } = await sbClient.auth.getSession();
+    await syncUser(data?.session);
+    sbClient.auth.onAuthStateChange((_ev, session) => { syncUser(session); });
+  } catch (e) { console.warn("Auth init skipped:", e); }
+}
+
+async function loadCloudHistory() {
+  if (!sbClient || !sbUser) return;
+  const { data, error } = await sbClient
+    .from("valuations")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(12);
+  if (error) { console.warn(error); return; }
+  const bar = document.getElementById("historyBar");
+  const list = document.getElementById("historyList");
+  if (!data || !data.length) { bar.style.display = "none"; return; }
+  list.innerHTML = "";
+  data.forEach(row => {
+    const item = row.payload || {};
+    const wrap = document.createElement("span");
+    wrap.style.display = "inline-flex"; wrap.style.alignItems = "center"; wrap.style.gap = "4px";
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "history-pill";
+    btn.textContent = `${item.brand || ""} ${item.model || ""} · ${fmtUsdRawOrConverted(item.recommended_sell_price)}`.trim();
+    btn.addEventListener("click", () => renderScanResult(item, false));
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "history-pill"; del.title = "Remove";
+    del.textContent = "×";
+    del.style.padding = "4px 7px";
+    del.addEventListener("click", async () => {
+      await sbClient.from("valuations").delete().eq("id", row.id);
+      loadCloudHistory();
+    });
+    wrap.appendChild(btn); wrap.appendChild(del);
+    list.appendChild(wrap);
+  });
+  bar.style.display = "block";
+}
+
 function saveScanHistory(data) {
+  const entry = {
+    brand: data.brand, model: data.model, likely_year: data.likely_year,
+    confidence: data.confidence, avg_retail_price: data.avg_retail_price,
+    avg_resale_price: data.avg_resale_price, recommended_sell_price: data.recommended_sell_price,
+    resale_notes: data.resale_notes, alternatives: data.alternatives || []
+  };
+  if (sbClient && sbUser) {
+    sbClient.from("valuations").insert({
+      user_id: sbUser.id,
+      brand: entry.brand || "",
+      model: entry.model || "",
+      payload: entry
+    }).then(() => loadCloudHistory());
+    return;
+  }
   try {
     const prev = JSON.parse(localStorage.getItem("av-history") || "[]");
-    const entry = {
-      brand: data.brand, model: data.model, likely_year: data.likely_year,
-      confidence: data.confidence, avg_retail_price: data.avg_retail_price,
-      avg_resale_price: data.avg_resale_price, recommended_sell_price: data.recommended_sell_price,
-      resale_notes: data.resale_notes, alternatives: data.alternatives || []
-    };
     const next = [entry, ...prev.filter(x => x.model !== entry.model)].slice(0, 5);
     localStorage.setItem("av-history", JSON.stringify(next));
     renderHistory();
@@ -762,6 +860,7 @@ function saveScanHistory(data) {
 }
 
 function renderHistory() {
+  if (sbUser) return;
   const bar = document.getElementById("historyBar");
   const list = document.getElementById("historyList");
   if (!bar || !list) return;
@@ -780,6 +879,7 @@ function renderHistory() {
   bar.style.display = "block";
 }
 renderHistory();
+initAuth();
 
 function showValuation(brand, item, isPrimary) {
   hasLiveResult = true;
