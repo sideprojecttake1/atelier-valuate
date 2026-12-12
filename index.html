@@ -104,9 +104,28 @@
     100% { background-position: 200% 0; }
   }
   .metric.loading .val {
-    color: transparent; border-radius: 6px;
-    background: linear-gradient(90deg, var(--border) 25%, var(--gold-soft) 50%, var(--border) 75%);
-    background-size: 200% 100%; animation: shimmer 1.3s infinite linear;
+    color: transparent; border-radius: 6px; min-height: 28px; display: block;
+    background: linear-gradient(90deg, #E5DDD2 25%, #F5EFE6 50%, #E5DDD2 75%);
+    background-size: 200% 100%; animation: shimmer 1.1s infinite linear;
+  }
+  .scan-progress {
+    height: 3px; width: 100%; border-radius: 999px; overflow: hidden;
+    background: var(--border); margin-bottom: 14px; display: none;
+  }
+  .scan-progress.active { display: block; }
+  .scan-progress::after {
+    content: ""; display: block; height: 100%; width: 45%;
+    background: var(--gold); border-radius: 999px;
+    animation: slideBar 1.1s infinite ease-in-out;
+  }
+  @keyframes slideBar {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(260%); }
+  }
+  .hint-input {
+    width: 100%; margin-top: 12px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 9px;
+    background: var(--bg); color: var(--ink); font-size: 13px;
   }
   .dropzone.dragover { border-color: var(--ink); background: #EFE6D8; }
   .sample-btn {
@@ -246,12 +265,14 @@
           </label>
         </div>
       </div>
+      <input type="text" class="hint-input" id="hintInput" placeholder="Optional: size, material, or box/papers (e.g. 31mm, Caviar, Full set)">
       <button class="btn" id="scanBtn" disabled data-i18n="analyzeBtn">Analyze &amp; Price Piece</button>
       <button type="button" class="sample-btn" id="sampleBtn">✨ Try Sample Piece (Rolex Datejust)</button>
       <div class="status" id="status"></div>
     </section>
 
     <section class="panel" id="resultPanel">
+      <div class="scan-progress" id="scanProgress"></div>
       <div class="eyebrow" id="resBrand" data-i18n="awaiting">Awaiting Photo</div>
       <h2 class="model-title" id="resModel" data-i18n="uploadBegin">Upload a piece to begin</h2>
       <p class="year-line" id="resYear" data-i18n="yearHint">Likely production year and era will appear here.</p>
@@ -733,14 +754,23 @@ document.getElementById("sampleBtn").addEventListener("click", () => {
 scanBtn.addEventListener("click", async () => {
   if (!selectedFile) return;
   scanBtn.disabled = true;
+  const origBtnText = scanBtn.textContent;
+  scanBtn.textContent = "⏳ Analyzing piece...";
   const metricCards = document.querySelectorAll(".metric");
   metricCards.forEach(m => m.classList.add("loading"));
+  const prog = document.getElementById("scanProgress");
+  prog.classList.add("active");
+  if (window.innerWidth < 780) {
+    document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   statusEl.textContent = I18N[currentLang].scanning;
   try {
     const resized = await resizeImage(selectedFile, 1024);
     const fd = new FormData();
     fd.append("image", resized, "piece.jpg");
     fd.append("lang", currentLang);
+    const hint = (document.getElementById("hintInput")?.value || "").trim();
+    if (hint) fd.append("hint", hint);
     const res = await fetch("/api/scan", { method: "POST", body: fd });
     const raw = await res.text();
     let data;
@@ -754,6 +784,8 @@ scanBtn.addEventListener("click", async () => {
     statusEl.textContent = err.message;
   } finally {
     metricCards.forEach(m => m.classList.remove("loading"));
+    prog.classList.remove("active");
+    scanBtn.textContent = origBtnText;
     scanBtn.disabled = false;
   }
 });

@@ -11,30 +11,34 @@ app = Flask(__name__, static_folder="static", static_url_path="/static")
 SITE_URL = os.environ.get("SITE_URL", "https://ateliervaluate.com").rstrip("/")
 ADSENSE_CLIENT = "ca-pub-4668136611895706"
 
-PROMPT = """You are a luxury resale appraiser. Identify the luxury product in this image.
-Size and variant matter hugely for luxury pricing (e.g. 26mm vs 28mm vs 31mm vs 36mm watches; Mini vs Small vs Medium vs Large bags; steel vs two-tone vs gold).
+PROMPT = """You are a senior luxury resale appraiser (watches, handbags, fine jewelry).
+Carefully inspect every visual cue in the photo BEFORE naming the model:
+- Watches: case shape, bezel (smooth vs fluted vs tachymeter), dial markers (Roman, baton, diamond, Arabic), hands, date cyclops, bracelet links (Jubilee, Oyster, President, Panthère), metal (steel, two-tone, 18k gold), and relative lug/wrist proportions (26mm vs 28mm vs 31mm vs 36mm).
+- Handbags: quilting pattern, stitch density, hardware/turnlock/clasp shape, strap drop & chain weave, leather grain (caviar, lambskin, Togo, Epsom, coated canvas), and proportions (Mini vs Small vs Medium vs Jumbo).
+- Jewelry: motif count, stone inlay, screw/clasp mechanism, metal tone, and width (Classic vs Small).
+
 Return ONLY valid JSON with these exact keys:
 {
   "brand": "Brand name",
-  "model": "Most likely exact product name, model, and size/variant",
-  "likely_year": "Likely production year or era (e.g. 2019–2021)",
+  "model": "Most likely exact product name, reference/style, and size/variant",
+  "likely_year": "Likely production year or era (e.g. 2019–2022)",
   "confidence": "High / Medium / Low",
   "avg_retail_price": "$X,XXX",
   "avg_resale_price": "$X,XXX",
   "recommended_sell_price": "$X,XXX",
-  "resale_notes": "2 concise sentences on condition factors, buyer demand, and pricing strategy.",
+  "resale_notes": "2 concise sentences citing the exact visual cues observed, condition/completeness impact, and pricing strategy.",
   "alternatives": [
     {
-      "model": "Alternative size, variant, or closely related model",
+      "model": "Alternative size, metal/leather variant, or closely related reference",
       "likely_year": "Year or era",
       "avg_retail_price": "$X,XXX",
       "avg_resale_price": "$X,XXX",
       "recommended_sell_price": "$X,XXX",
-      "why_it_differs": "Short 1-line note on size/material/era difference"
+      "why_it_differs": "Short 1-line note on visual/size/material/era difference"
     }
   ]
 }
-Include 2 to 3 realistic alternatives in `alternatives` covering adjacent sizes, eras, or lookalike models."""
+Include 2 to 3 realistic alternatives in `alternatives` covering adjacent sizes, eras, or lookalike models. Use realistic current secondary-market USD benchmarks."""
 
 
 def esc(value):
@@ -822,7 +826,9 @@ def scan():
     mime = file.mimetype or "image/jpeg"
     lang_map = {"en": "English", "es": "Spanish", "zh": "Simplified Chinese", "fr": "French"}
     lang_name = lang_map.get((request.form.get("lang") or "en").lower(), "English")
-    prompt_text = f"{PROMPT}\nWrite `resale_notes`, `why_it_differs`, and `confidence` in {lang_name}."
+    user_hint = (request.form.get("hint") or "").strip()[:160]
+    hint_line = f"\nUser-provided context (size/material/inclusions): {user_hint}" if user_hint else ""
+    prompt_text = f"{PROMPT}{hint_line}\nWrite `resale_notes`, `why_it_differs`, and `confidence` in {lang_name}."
 
     resp = requests.post(
         "https://api.openai.com/v1/chat/completions",
@@ -831,20 +837,21 @@ def scan():
             "Content-Type": "application/json",
         },
         json={
-            "model": "gpt-4o-mini",
+            "model": "gpt-4o",
+            "temperature": 0.1,
             "response_format": {"type": "json_object"},
             "messages": [
                 {
                     "role": "user",
                     "content": [
                         {"type": "text", "text": prompt_text},
-                        {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+                        {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "high"}},
                     ],
                 }
             ],
-            "max_tokens": 700,
+            "max_tokens": 800,
         },
-        timeout=45,
+        timeout=55,
     )
     if not resp.ok:
         detail = ""
