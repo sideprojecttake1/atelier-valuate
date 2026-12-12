@@ -23,19 +23,29 @@
     font-family: 'Inter', -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 48px; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
   header {
-    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px;
-    border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 32px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 28px;
   }
   .brand {
     font-family: 'Cormorant Garamond', Georgia, serif;
     font-size: 30px; font-weight: 600; letter-spacing: 0.02em;
   }
+  .head-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .tag {
     font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 600;
   }
-  .hero { max-width: 660px; margin-bottom: 28px; }
+  .lang-switch {
+    display: inline-flex; gap: 4px; background: var(--gold-soft);
+    padding: 3px; border-radius: 999px; border: 1px solid var(--border);
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 999px; cursor: pointer;
+  }
+  .lang-btn.active { background: var(--ink); color: #fff; }
+  .hero { max-width: 680px; margin-bottom: 28px; }
   .hero h1 {
     font-family: 'Cormorant Garamond', Georgia, serif;
     font-size: 40px; line-height: 1.1; font-weight: 500; margin: 0 0 12px;
@@ -51,9 +61,7 @@
     display: block;
     border: 1.5px dashed var(--gold); border-radius: 12px;
     background: var(--gold-soft); padding: 28px 18px; text-align: center;
-    cursor: pointer; transition: opacity 0.2s;
   }
-  .dropzone:hover { opacity: 0.9; }
   .dropzone img {
     max-width: 100%; max-height: 240px; border-radius: 8px;
     display: none; margin: 0 auto 12px; object-fit: contain;
@@ -86,7 +94,6 @@
   .note { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 0; }
   .status { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 18px; }
 
-  /* Affiliate / Marketplace comparison bar */
   .partner-bar {
     margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
@@ -98,7 +105,6 @@
   }
   .partner-chip:hover { border-color: var(--gold); }
 
-  /* Alternatives selector */
   .alt-box {
     margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
   }
@@ -116,7 +122,6 @@
   .alt-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
   .alt-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
-  /* AdSense-compliant ad slot (clearly labeled, separated from controls) */
   .ad-slot {
     margin-top: 28px; padding: 14px; border-radius: 12px;
     border: 1px solid var(--border); background: var(--surface);
@@ -131,15 +136,15 @@
     background: var(--bg); border-radius: 8px; color: var(--muted); font-size: 12px;
   }
 
-  /* Editorial guide section (helps AdSense approval with original content) */
   .editorial {
-    margin-top: 32px; background: var(--surface); border: 1px solid var(--border);
+    margin-top: 24px; background: var(--surface); border: 1px solid var(--border);
     border-radius: 16px; padding: 24px;
   }
   .editorial h2 {
     font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; margin: 0 0 10px;
   }
-  .editorial p { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 0 0 10px; }
+  .editorial p, .editorial li { font-size: 14px; line-height: 1.6; color: var(--muted); }
+  .editorial ul { margin: 8px 0 0; padding-left: 18px; }
 
   footer {
     margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
@@ -154,101 +159,256 @@
 <div class="wrap">
   <header>
     <div class="brand">Atelier Valuate</div>
-    <div class="tag">Luxury Resale Intelligence</div>
+    <div class="head-right">
+      <div class="tag" data-i18n="tagline">Luxury Resale Intelligence</div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="es">ES</button>
+        <button type="button" class="lang-btn" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+      </div>
+    </div>
   </header>
 
   <section class="hero">
-    <h1>Instant valuation for luxury pieces.</h1>
-    <p>Upload or snap a photo of a handbag, watch, or fine accessory. AI identifies the model and likely production year, then compares average retail, resale market averages, and your recommended selling price.</p>
+    <h1 data-i18n="heroTitle">Instant valuation for luxury pieces.</h1>
+    <p data-i18n="heroSub">Upload or snap a photo of a handbag, watch, or fine accessory. AI identifies the model and likely production year, then compares average retail, resale market averages, and your recommended selling price.</p>
   </section>
 
   <div class="grid">
     <section class="panel">
-      <div class="dropzone" id="dropzone" style="cursor:default;">
+      <div class="dropzone" id="dropzone">
         <img id="preview" alt="Uploaded luxury item">
         <div id="dropText">
-          <div style="font-weight:600;margin-bottom:4px;">Snap or upload your luxury piece</div>
-          <div style="font-size:12px;color:var(--muted);">Handbags · Watches · Jewelry · Designer Ready-to-Wear</div>
+          <div style="font-weight:600;margin-bottom:4px;" data-i18n="dropTitle">Snap or upload your luxury piece</div>
+          <div style="font-size:12px;color:var(--muted);" data-i18n="dropSub">Handbags · Watches · Jewelry · Designer Ready-to-Wear</div>
         </div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
           <label style="padding:10px 14px;border-radius:8px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;cursor:pointer;">
-            📷 Take Photo
+            📷 <span data-i18n="takePhoto">Take Photo</span>
             <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
           </label>
           <label style="padding:10px 14px;border-radius:8px;border:1px solid var(--gold);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;">
-            🖼️ Choose from Gallery
+            🖼️ <span data-i18n="chooseGallery">Choose from Gallery</span>
             <input type="file" id="fileInput" accept="image/*" hidden>
           </label>
         </div>
       </div>
-      <button class="btn" id="scanBtn" disabled>Analyze &amp; Price Piece</button>
+      <button class="btn" id="scanBtn" disabled data-i18n="analyzeBtn">Analyze &amp; Price Piece</button>
       <div class="status" id="status"></div>
     </section>
 
     <section class="panel" id="resultPanel">
-      <div class="eyebrow" id="resBrand">Awaiting Photo</div>
-      <h2 class="model-title" id="resModel">Upload a piece to begin</h2>
-      <p class="year-line" id="resYear">Likely production year and era will appear here.</p>
+      <div class="eyebrow" id="resBrand" data-i18n="awaiting">Awaiting Photo</div>
+      <h2 class="model-title" id="resModel" data-i18n="uploadBegin">Upload a piece to begin</h2>
+      <p class="year-line" id="resYear" data-i18n="yearHint">Likely production year and era will appear here.</p>
 
       <div class="metrics">
         <div class="metric">
-          <div class="lbl">Avg. Retail / Selling</div>
+          <div class="lbl" data-i18n="lblRetail">Avg. Retail / Selling</div>
           <div class="val" id="resRetail">—</div>
         </div>
         <div class="metric">
-          <div class="lbl">Avg. Resale Price</div>
+          <div class="lbl" data-i18n="lblResale">Avg. Resale Price</div>
           <div class="val" id="resResale">—</div>
         </div>
         <div class="metric highlight">
-          <div class="lbl">Recommended Sell</div>
+          <div class="lbl" data-i18n="lblRec">Recommended Sell</div>
           <div class="val" id="resRec">—</div>
         </div>
       </div>
 
-      <p class="note" id="resNote">
+      <p class="note" id="resNote" data-i18n="defaultNote">
         Built for luxury buyers and resellers: pair clear natural-light photos (front, hardware, stamp/serial if visible) for the sharpest model and year match.
       </p>
 
       <div class="partner-bar" id="partnerBar" style="display:none;">
-        <span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Check live comps (Affiliate-ready):</span>
+        <span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;" data-i18n="compsLabel">Check live comps:</span>
         <a class="partner-chip" id="linkVestiaire" target="_blank" rel="sponsored noopener">Vestiaire Collective</a>
         <a class="partner-chip" id="linkEbay" target="_blank" rel="sponsored noopener">eBay Sold</a>
         <a class="partner-chip" id="linkFashionphile" target="_blank" rel="sponsored noopener">Fashionphile</a>
+        <a class="partner-chip" id="linkChrono24" target="_blank" rel="sponsored noopener">Chrono24</a>
       </div>
 
       <div class="alt-box" id="altBox" style="display:none;">
-        <div class="alt-title">Close size / model / year alternatives (tap to switch)</div>
+        <div class="alt-title" data-i18n="altTitle">Close size / model / year alternatives (tap to switch)</div>
         <div class="alt-list" id="altList"></div>
       </div>
     </section>
   </div>
 
-  <!-- AdSense Display Unit (Banner) -->
+  <!-- AdSense Display Unit -->
   <aside class="ad-slot" aria-label="Advertisement">
-    <div class="ad-label">Advertisement</div>
+    <div class="ad-label" data-i18n="adLabel">Advertisement</div>
     <div class="ad-placeholder">
-      <!-- Replace with <ins class="adsbygoogle" ...></ins> after AdSense approval -->
       Google AdSense Responsive Display Slot (728×90 / Mobile Banner)
     </div>
   </aside>
 
   <section class="editorial">
-    <h2>How Luxury Resale Pricing Works</h2>
-    <p>Secondary-market value depends on brand retention, hardware/leather rarity, production year, and completeness (box, dust bag, receipt, or papers). Classic models from Hermès, Chanel, Cartier, and Rolex often trade within 75%–110% of retail, while seasonal pieces typically settle around 45%–65%.</p>
-    <p>Valuation estimates are informational market benchmarks and do not constitute formal authentication or a binding appraisal.</p>
+    <h2 data-i18n="edTitle">How Luxury Resale Pricing Works</h2>
+    <p data-i18n="edP1">Secondary-market value depends on brand retention, case or bag size (such as 26mm vs. 31mm watches or Mini vs. Medium bags), production year, and completeness (box, dust bag, receipt, or papers). Classic models from Hermès, Chanel, Cartier, and Rolex often trade within 75%–110% of retail, while seasonal pieces typically settle around 45%–65%.</p>
+    <h2 style="margin-top:18px;" data-i18n="verTitle">Pre-Purchase Verification Checklist (Not an Authentication Service)</h2>
+    <ul>
+      <li data-i18n="ver1"><strong>Watches:</strong> Confirm reference &amp; serial engraving between the lugs or on the rehaut, plus original warranty card matching the case size.</li>
+      <li data-i18n="ver2"><strong>Handbags:</strong> Check heat stamps, hardware engravings, and date codes or microchips (newer Chanel/LV) before finalizing resale offers.</li>
+      <li data-i18n="ver3"><strong>Disclaimer:</strong> Atelier Valuate provides automated market price benchmarks only and does not authenticate items. For physical authentication, use specialist platforms such as Fashionphile, Vestiaire Collective, or Chrono24 Escrow.</li>
+    </ul>
   </section>
 
   <footer>
     <div>© 2026 Atelier Valuate</div>
     <div>
-      <a href="/about">About</a>
-      <a href="/privacy">Privacy Policy</a>
-      <a href="/terms">Terms &amp; Disclaimer</a>
+      <a href="/about" data-i18n="footAbout">About</a>
+      <a href="/privacy" data-i18n="footPrivacy">Privacy Policy</a>
+      <a href="/terms" data-i18n="footTerms">Terms &amp; Disclaimer</a>
     </div>
   </footer>
 </div>
 
 <script>
+// Add your affiliate tracking query params here once approved (e.g. "&campid=..." for eBay Partner Network)
+const AFFILIATE_PARAMS = {
+  vestiaire: "",
+  ebay: "",
+  fashionphile: "",
+  chrono24: ""
+};
+
+const I18N = {
+  en: {
+    tagline: "Luxury Resale Intelligence",
+    heroTitle: "Instant valuation for luxury pieces.",
+    heroSub: "Upload or snap a photo of a handbag, watch, or fine accessory. AI identifies the model and likely production year, then compares average retail, resale market averages, and your recommended selling price.",
+    dropTitle: "Snap or upload your luxury piece",
+    dropSub: "Handbags · Watches · Jewelry · Designer Ready-to-Wear",
+    takePhoto: "Take Photo",
+    chooseGallery: "Choose from Gallery",
+    analyzeBtn: "Analyze & Price Piece",
+    awaiting: "Awaiting Photo",
+    uploadBegin: "Upload a piece to begin",
+    yearHint: "Likely production year and era will appear here.",
+    lblRetail: "Avg. Retail / Selling",
+    lblResale: "Avg. Resale Price",
+    lblRec: "Recommended Sell",
+    defaultNote: "Built for luxury buyers and resellers: pair clear natural-light photos (front, hardware, stamp/serial if visible) for the sharpest model and year match.",
+    compsLabel: "Check live comps:",
+    altTitle: "Close size / model / year alternatives (tap to switch)",
+    adLabel: "Advertisement",
+    edTitle: "How Luxury Resale Pricing Works",
+    edP1: "Secondary-market value depends on brand retention, case or bag size (such as 26mm vs. 31mm watches or Mini vs. Medium bags), production year, and completeness (box, dust bag, receipt, or papers). Classic models from Hermès, Chanel, Cartier, and Rolex often trade within 75%–110% of retail, while seasonal pieces typically settle around 45%–65%.",
+    verTitle: "Pre-Purchase Verification Checklist (Not an Authentication Service)",
+    ver1: "Watches: Confirm reference & serial engraving between the lugs or on the rehaut, plus original warranty card matching the case size.",
+    ver2: "Handbags: Check heat stamps, hardware engravings, and date codes or microchips (newer Chanel/LV) before finalizing resale offers.",
+    ver3: "Disclaimer: Atelier Valuate provides automated market price benchmarks only and does not authenticate items. For physical authentication, use specialist platforms such as Fashionphile, Vestiaire Collective, or Chrono24 Escrow.",
+    footAbout: "About", footPrivacy: "Privacy Policy", footTerms: "Terms & Disclaimer",
+    scanning: "Optimizing photo and scanning market comps...",
+    done: "Valuation complete."
+  },
+  es: {
+    tagline: "Inteligencia de Reventa de Lujo",
+    heroTitle: "Valoración instantánea para piezas de lujo.",
+    heroSub: "Sube o toma una foto de un bolso, reloj o accesorio. La IA identifica el modelo y año probable, y compara el precio promedio de venta, reventa y precio recomendado.",
+    dropTitle: "Toma o sube una foto de tu pieza",
+    dropSub: "Bolsos · Relojes · Joyería · Moda de Diseñador",
+    takePhoto: "Tomar Foto",
+    chooseGallery: "Elegir de Galería",
+    analyzeBtn: "Analizar y Valorar Pieza",
+    awaiting: "Esperando Foto",
+    uploadBegin: "Sube una pieza para comenzar",
+    yearHint: "El año y la época de producción aparecerán aquí.",
+    lblRetail: "Precio Retail Prom.",
+    lblResale: "Reventa Promedio",
+    lblRec: "Precio Recomendado",
+    defaultNote: "Diseñado para compradores y revendedores de lujo: usa fotos con luz natural clara para mayor precisión en modelo y tamaño.",
+    compsLabel: "Ver comparables en vivo:",
+    altTitle: "Alternativas de tamaño / modelo / año (toca para cambiar)",
+    adLabel: "Publicidad",
+    edTitle: "Cómo Funciona el Precio de Reventa de Lujo",
+    edP1: "El valor en el mercado secundario depende de la marca, el tamaño (relojes de 26mm vs. 31mm o bolsos Mini vs. Medium), el año y si incluye caja o papeles. Clásicos de Hermès, Chanel, Cartier y Rolex suelen retener 75%–110% del valor retail.",
+    verTitle: "Lista de Verificación (No es un Servicio de Autenticación)",
+    ver1: "Relojes: Verifica el número de referencia y serie en la caja y que coincida con la tarjeta de garantía.",
+    ver2: "Bolsos: Revisa grabados, herrajes y códigos de fecha o microchip antes de cerrar una compra.",
+    ver3: "Aviso: Atelier Valuate ofrece estimaciones de mercado y no autentica piezas. Para autenticación física usa Fashionphile, Vestiaire Collective o Chrono24.",
+    footAbout: "Acerca de", footPrivacy: "Privacidad", footTerms: "Términos y Aviso",
+    scanning: "Optimizando foto y analizando mercado...",
+    done: "Valoración completada."
+  },
+  zh: {
+    tagline: "奢侈品二手估价分析",
+    heroTitle: "奢侈品即时AI估价",
+    heroSub: "拍摄或上传手袋、腕表或配饰照片，AI自动识别品牌型号与可能年份，并对比平均零售价、二手均价及建议出手价。",
+    dropTitle: "拍摄或上传奢侈品照片",
+    dropSub: "手袋 · 腕表 · 珠宝 · 设计师成衣",
+    takePhoto: "拍照上传",
+    chooseGallery: "从相册选择",
+    analyzeBtn: "分析并估价",
+    awaiting: "等待上传",
+    uploadBegin: "上传照片开始估价",
+    yearHint: "此处将显示预计生产年份与系列年代。",
+    lblRetail: "平均专柜/零售价",
+    lblResale: "二手市场均价",
+    lblRec: "建议挂牌售价",
+    defaultNote: "专为奢侈品买家与卖家打造：请在自然光下拍摄正面、五金或刻字细节，以获得更精准的尺寸与型号匹配。",
+    compsLabel: "查看实时市场参考：",
+    altTitle: "相近尺寸 / 型号 / 年份备选（点击切换）",
+    adLabel: "广告",
+    edTitle: "奢侈品二手定价逻辑",
+    edP1: "二级市场价格取决于品牌保值率、尺寸规格（如腕表26mm与31mm、手袋Mini与Medium）、生产年份及配件完整度（盒证、防尘袋、发票）。Hermès、Chanel、Cartier、Rolex经典款通常可保留75%–110%专柜价值。",
+    verTitle: "交易前核验清单（非真伪鉴定服务）",
+    ver1: "腕表：核对表耳或内圈刻字编号与保卡尺寸型号是否一致。",
+    ver2: "手袋：交易前检查烫印、五金刻字以及年份码或芯片。",
+    ver3: "免责声明：Atelier Valuate仅提供市场价格参考，不提供真伪鉴定。如需实物鉴定，请选择Fashionphile、Vestiaire Collective或Chrono24等平台。",
+    footAbout: "关于", footPrivacy: "隐私政策", footTerms: "条款与免责声明",
+    scanning: "正在优化图片并分析市场行情...",
+    done: "估价完成。"
+  },
+  fr: {
+    tagline: "Intelligence Revente de Luxe",
+    heroTitle: "Estimation instantanée de pièces de luxe.",
+    heroSub: "Importez ou photographiez un sac, une montre ou un accessoire. L'IA identifie le modèle et l'année probable, puis compare prix boutique, cote d'occasion et prix de vente conseillé.",
+    dropTitle: "Photographier ou importer votre pièce",
+    dropSub: "Sacs · Montres · Joaillerie · Prêt-à-porter",
+    takePhoto: "Prendre Photo",
+    chooseGallery: "Choisir dans la Galerie",
+    analyzeBtn: "Analyser et Estimer",
+    awaiting: "En attente de photo",
+    uploadBegin: "Importez une pièce pour commencer",
+    yearHint: "L'année de production probable apparaîtra ici.",
+    lblRetail: "Prix Boutique Moy.",
+    lblResale: "Cote Revente Moy.",
+    lblRec: "Prix Conseillé",
+    defaultNote: "Conçu pour acheteurs et revendeurs : privilégiez une lumière naturelle nette pour affiner la taille et le modèle.",
+    compsLabel: "Comparer en direct :",
+    altTitle: "Tailles / modèles / années proches (touchez pour changer)",
+    adLabel: "Publicité",
+    edTitle: "Comment fonctionne la cote de revente",
+    edP1: "La valeur dépend de la marque, de la taille (montre 26mm vs 31mm, sac Mini vs Medium), de l'année et des accessoires (boîte, papiers). Les classiques Hermès, Chanel, Cartier et Rolex conservent souvent 75%–110% du prix neuf.",
+    verTitle: "Points de contrôle avant achat (Hors authentification)",
+    ver1: "Montres : vérifiez le numéro de référence/série et la carte de garantie d'origine.",
+    ver2: "Sacs : contrôlez marquage, bijouterie et code date ou puce avant toute transaction.",
+    ver3: "Avertissement : Atelier Valuate fournit des estimations de marché et n'authentifie pas les articles. Passez par Fashionphile, Vestiaire Collective ou Chrono24 pour l'authentification.",
+    footAbout: "À propos", footPrivacy: "Confidentialité", footTerms: "Conditions",
+    scanning: "Optimisation de la photo et analyse...",
+    done: "Estimation terminée."
+  }
+};
+
+let currentLang = localStorage.getItem("av-lang") || "en";
+function applyLang(lang) {
+  currentLang = I18N[lang] ? lang : "en";
+  localStorage.setItem("av-lang", currentLang);
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
+  const dict = I18N[currentLang];
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.dataset.i18n;
+    if (dict[k]) el.textContent = dict[k];
+  });
+}
+document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+applyLang(currentLang);
+
 const cameraInput = document.getElementById("cameraInput");
 const fileInput = document.getElementById("fileInput");
 const preview = document.getElementById("preview");
@@ -267,27 +427,8 @@ function handleFilePick(input) {
   scanBtn.disabled = false;
   statusEl.textContent = "";
 }
-
 cameraInput.addEventListener("change", () => handleFilePick(cameraInput));
 fileInput.addEventListener("change", () => handleFilePick(fileInput));
-
-function showValuation(brand, item, isPrimary) {
-  document.getElementById("resBrand").textContent = brand || "Identified Piece";
-  document.getElementById("resModel").textContent = item.model || "Unknown Model";
-  const confPart = isPrimary ? ` · Confidence: ${item.confidence || "Medium"}` : " · Selected Alternative";
-  document.getElementById("resYear").textContent = `Likely Year: ${item.likely_year || "Unknown"}${confPart}`;
-  document.getElementById("resRetail").textContent = item.avg_retail_price || "—";
-  document.getElementById("resResale").textContent = item.avg_resale_price || "—";
-  document.getElementById("resRec").textContent = item.recommended_sell_price || "—";
-  if (item.resale_notes) document.getElementById("resNote").textContent = item.resale_notes;
-  else if (item.why_it_differs) document.getElementById("resNote").textContent = item.why_it_differs;
-
-  const q = encodeURIComponent(`${brand || ""} ${item.model || ""}`.trim());
-  document.getElementById("linkVestiaire").href = `https://www.vestiairecollective.com/search/?q=${q}`;
-  document.getElementById("linkEbay").href = `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1`;
-  document.getElementById("linkFashionphile").href = `https://www.fashionphile.com/shop?search=${q}`;
-  document.getElementById("partnerBar").style.display = "flex";
-}
 
 function resizeImage(file, maxDim = 1024) {
   return new Promise((resolve) => {
@@ -315,22 +456,39 @@ function resizeImage(file, maxDim = 1024) {
   });
 }
 
+function showValuation(brand, item, isPrimary) {
+  document.getElementById("resBrand").textContent = brand || "Identified Piece";
+  document.getElementById("resModel").textContent = item.model || "Unknown Model";
+  const confPart = isPrimary ? ` · ${item.confidence || "Medium"}` : "";
+  document.getElementById("resYear").textContent = `${item.likely_year || "—"}${confPart}`;
+  document.getElementById("resRetail").textContent = item.avg_retail_price || "—";
+  document.getElementById("resResale").textContent = item.avg_resale_price || "—";
+  document.getElementById("resRec").textContent = item.recommended_sell_price || "—";
+  if (item.resale_notes) document.getElementById("resNote").textContent = item.resale_notes;
+  else if (item.why_it_differs) document.getElementById("resNote").textContent = item.why_it_differs;
+
+  const q = encodeURIComponent(`${brand || ""} ${item.model || ""}`.trim());
+  document.getElementById("linkVestiaire").href = `https://www.vestiairecollective.com/search/?q=${q}${AFFILIATE_PARAMS.vestiaire}`;
+  document.getElementById("linkEbay").href = `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1${AFFILIATE_PARAMS.ebay}`;
+  document.getElementById("linkFashionphile").href = `https://www.fashionphile.com/shop?search=${q}${AFFILIATE_PARAMS.fashionphile}`;
+  document.getElementById("linkChrono24").href = `https://www.chrono24.com/search/index.htm?query=${q}${AFFILIATE_PARAMS.chrono24}`;
+  document.getElementById("partnerBar").style.display = "flex";
+}
+
 scanBtn.addEventListener("click", async () => {
   if (!selectedFile) return;
   scanBtn.disabled = true;
-  statusEl.textContent = "Optimizing photo and scanning market comps...";
+  statusEl.textContent = I18N[currentLang].scanning;
   try {
     const resized = await resizeImage(selectedFile, 1024);
     const fd = new FormData();
     fd.append("image", resized, "piece.jpg");
+    fd.append("lang", currentLang);
     const res = await fetch("/api/scan", { method: "POST", body: fd });
     const raw = await res.text();
     let data;
-    try {
-      data = JSON.parse(raw);
-    } catch {
-      throw new Error(`Server returned ${res.status} (Render may be waking up or restarting — try once more in 10s).`);
-    }
+    try { data = JSON.parse(raw); }
+    catch { throw new Error(`Server returned ${res.status}. Try once more in 10s.`); }
     if (!res.ok) throw new Error(data.error || `Scan failed (${res.status})`);
 
     showValuation(data.brand, data, true);
@@ -346,8 +504,8 @@ scanBtn.addEventListener("click", async () => {
         btn.className = "alt-item" + (idx === 0 ? " active" : "");
         btn.innerHTML = `<div class="alt-head"><span class="m"></span><span class="p"></span></div><div class="alt-sub"></div>`;
         btn.querySelector(".m").textContent = c.model || "Variant";
-        btn.querySelector(".p").textContent = `Rec: ${c.recommended_sell_price || "—"}`;
-        btn.querySelector(".alt-sub").textContent = `${c.likely_year || "—"} · Resale avg ${c.avg_resale_price || "—"} · ${c.why_it_differs || ""}`;
+        btn.querySelector(".p").textContent = c.recommended_sell_price || "—";
+        btn.querySelector(".alt-sub").textContent = `${c.likely_year || "—"} · ${c.avg_resale_price || "—"} · ${c.why_it_differs || ""}`;
         btn.addEventListener("click", () => {
           altList.querySelectorAll(".alt-item").forEach(el => el.classList.remove("active"));
           btn.classList.add("active");
@@ -360,7 +518,7 @@ scanBtn.addEventListener("click", async () => {
       altBox.style.display = "none";
     }
 
-    statusEl.textContent = data.demo ? "Demo mode (add OPENAI_API_KEY on server for live AI vision)." : "Valuation complete.";
+    statusEl.textContent = data.demo ? "Demo mode (set OPENAI_API_KEY on server)." : I18N[currentLang].done;
   } catch (err) {
     statusEl.textContent = err.message;
   } finally {

@@ -121,6 +121,9 @@ def scan():
 
     b64 = base64.b64encode(file.read()).decode("utf-8")
     mime = file.mimetype or "image/jpeg"
+    lang_map = {"en": "English", "es": "Spanish", "zh": "Simplified Chinese", "fr": "French"}
+    lang_name = lang_map.get((request.form.get("lang") or "en").lower(), "English")
+    prompt_text = f"{PROMPT}\nWrite `resale_notes`, `why_it_differs`, and `confidence` in {lang_name}."
 
     resp = requests.post(
         "https://api.openai.com/v1/chat/completions",
@@ -135,7 +138,7 @@ def scan():
                 {
                     "role": "user",
                     "content": [
-                        {"type": "text", "text": PROMPT},
+                        {"type": "text", "text": prompt_text},
                         {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
                     ],
                 }
