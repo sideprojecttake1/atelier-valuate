@@ -402,6 +402,30 @@
   .gd-skeleton { min-height: 250px; border: 1px dashed var(--border); background: var(--bg); border-radius: 14px; }
   .gd-foot { margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
   .gd-empty { grid-column: 1 / -1; }
+  /* ── Great Deals pagination (warm travertine + gold) ── */
+  .gd-pagination {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .gd-pagination[hidden] { display: none; }
+  .gd-page-btn {
+    appearance: none; cursor: pointer; font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+    padding: 8px 16px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+  .gd-page-btn:hover:not(:disabled) { border-color: var(--gold); background: var(--gold-soft); }
+  .gd-page-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .gd-page-btn:disabled { opacity: 0.4; cursor: default; }
+  .gd-page-label {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 15px; font-weight: 600; letter-spacing: 0.03em;
+    color: var(--muted); text-align: center; min-width: 160px;
+    font-variant-numeric: tabular-nums;
+  }
+  body.noir .gd-page-btn:hover:not(:disabled) { background: rgba(166,124,82,0.16); color: var(--ink); }
+  body.noir .gd-page-label { color: var(--gold); }
 
   footer {
     margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
@@ -573,6 +597,7 @@
       <span class="gd-source" id="gdSource"></span>
     </div>
     <div class="gd-grid" id="gdGrid" aria-live="polite"></div>
+    <nav class="gd-pagination" id="gdPagination" aria-label="Great Deals pages" hidden></nav>
     <p class="gd-foot" data-i18n="gdFoot">Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you.</p>
   </section>
 
@@ -674,7 +699,10 @@ const I18N = {
     gdLiveSource: "Live eBay listings",
     gdCuratedSource: "Editor's picks · benchmark caps",
     gdFoot: "Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you.",
-    gdEmpty: "Deal listings are unavailable right now — refresh in a moment."
+    gdEmpty: "Deal listings are unavailable right now — refresh in a moment.",
+    gdPrev: "← Previous",
+    gdNext: "Next →",
+    gdPageOf: "Page {page} of {total} · {count} deals"
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -712,7 +740,10 @@ const I18N = {
     gdLiveSource: "Anuncios en vivo de eBay",
     gdCuratedSource: "Selección del editor · topes de referencia",
     gdFoot: "Los precios se actualizan con anuncios de eBay. Atelier Valuate puede recibir una comisión por compras calificadas sin coste adicional para ti.",
-    gdEmpty: "No hay ofertas disponibles ahora — actualiza en un momento."
+    gdEmpty: "No hay ofertas disponibles ahora — actualiza en un momento.",
+    gdPrev: "← Anterior",
+    gdNext: "Siguiente →",
+    gdPageOf: "Página {page} de {total} · {count} ofertas"
   },
   zh: {
     tagline: "奢侈品二手估价分析",
@@ -750,7 +781,10 @@ const I18N = {
     gdLiveSource: "eBay 实时商品",
     gdCuratedSource: "编辑精选 · 参考价上限",
     gdFoot: "价格来自 eBay 实时商品。通过合格购买链接，Atelier Valuate 可能获得佣金，不会增加您的费用。",
-    gdEmpty: "暂时无法获取优惠商品，请稍后刷新。"
+    gdEmpty: "暂时无法获取优惠商品，请稍后刷新。",
+    gdPrev: "← 上一页",
+    gdNext: "下一页 →",
+    gdPageOf: "第 {page} 页，共 {total} 页 · {count} 件商品"
   },
   fr: {
     tagline: "Intelligence Revente de Luxe",
@@ -788,7 +822,10 @@ const I18N = {
     gdLiveSource: "Annonces eBay en direct",
     gdCuratedSource: "Sélection éditoriale · plafonds de cote",
     gdFoot: "Les prix proviennent des annonces eBay. Atelier Valuate peut percevoir une commission sur les achats éligibles, sans surcoût pour vous.",
-    gdEmpty: "Aucune annonce disponible pour le moment — actualisez dans un instant."
+    gdEmpty: "Aucune annonce disponible pour le moment — actualisez dans un instant.",
+    gdPrev: "← Précédent",
+    gdNext: "Suivant →",
+    gdPageOf: "Page {page} sur {total} · {count} annonces"
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",
@@ -826,7 +863,10 @@ const I18N = {
     gdLiveSource: "eBayの出品（リアルタイム）",
     gdCuratedSource: "編集部セレクト · 相場上限",
     gdFoot: "価格はeBayの出品情報に基づきます。対象商品の購入によりAtelier Valuateが手数料を得る場合があります（追加負担はありません）。",
-    gdEmpty: "現在お得な商品を取得できません。少し後で再読み込みしてください。"
+    gdEmpty: "現在お得な商品を取得できません。少し後で再読み込みしてください。",
+    gdPrev: "← 前へ",
+    gdNext: "次へ →",
+    gdPageOf: "{total}ページ中{page}ページ · {count}件"
   },
   ko: {
     tagline: "럭셔리 리셀 시세 인텔리전스",
@@ -864,7 +904,10 @@ const I18N = {
     gdLiveSource: "eBay 실시간 매물",
     gdCuratedSource: "에디터 추천 · 시세 상한",
     gdFoot: "가격은 eBay 매물 기준입니다. 해당 구매 시 Atelier Valuate가 수수료를 받을 수 있으며 추가 비용은 없습니다.",
-    gdEmpty: "지금은 특가 매물을 불러올 수 없습니다. 잠시 후 새로고침해 주세요."
+    gdEmpty: "지금은 특가 매물을 불러올 수 없습니다. 잠시 후 새로고침해 주세요.",
+    gdPrev: "← 이전",
+    gdNext: "다음 →",
+    gdPageOf: "{page}/{total} 페이지 · {count}개 상품"
   }
 };
 
@@ -1585,23 +1628,29 @@ scanBtn.addEventListener("click", async () => {
    Fetches /api/great-deals (eBay Browse API when credentials are configured,
    curated benchmark cards otherwise) and renders the #greatDealsSection grid. */
 var gdRequestId = 0;
+var gdState = { q: "", avgResale: null, page: 1, totalPages: 1 };
 
 function gdDict() { return I18N[currentLang] || I18N.en; }
 
 function loadGreatDeals(opts) {
   const grid = document.getElementById("gdGrid");
   if (!grid) return;
-  if (!grid.children.length) {
-    grid.innerHTML = "";
-    for (let i = 0; i < 3; i++) {
-      const sk = document.createElement("div");
-      sk.className = "gd-card gd-skeleton";
-      grid.appendChild(sk);
-    }
+  // A new search context (scan, reset) starts on page 1; paging keeps q + avgResale.
+  gdState.q = (opts && opts.q) ? opts.q : "";
+  gdState.avgResale = (opts && opts.avgResale) ? opts.avgResale : null;
+  gdState.page = (opts && opts.page) ? Math.max(1, Math.floor(opts.page)) : 1;
+
+  grid.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const sk = document.createElement("div");
+    sk.className = "gd-card gd-skeleton";
+    grid.appendChild(sk);
   }
+
   const qs = new URLSearchParams();
-  if (opts && opts.q) qs.set("q", opts.q);
-  if (opts && opts.avgResale) qs.set("avg_resale", String(Math.round(opts.avgResale)));
+  if (gdState.q) qs.set("q", gdState.q);
+  if (gdState.avgResale) qs.set("avg_resale", String(Math.round(gdState.avgResale)));
+  qs.set("page", String(gdState.page));
   const reqId = ++gdRequestId;
   fetch("/api/great-deals" + (qs.toString() ? "?" + qs.toString() : ""))
     .then(res => { if (!res.ok) throw new Error(String(res.status)); return res.json(); })
@@ -1610,6 +1659,61 @@ function loadGreatDeals(opts) {
       if (reqId !== gdRequestId) return;
       renderGreatDeals({ source: "unavailable", deals: [] });
     });
+}
+
+function goGreatDealsPage(page) {
+  const target = Math.max(1, Math.min(page, gdState.totalPages || 1));
+  if (target === gdState.page) return;
+  const section = document.getElementById("greatDealsSection");
+  if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+  loadGreatDeals({ q: gdState.q, avgResale: gdState.avgResale, page: target });
+}
+
+function renderGdPagination(payload) {
+  const bar = document.getElementById("gdPagination");
+  if (!bar) return;
+  const d = gdDict();
+  const deals = (payload && payload.deals) || [];
+  const totalPages = (payload && payload.totalPages) || 1;
+  const page = (payload && payload.page) || 1;
+  const totalDeals = (payload && typeof payload.totalDeals === "number") ? payload.totalDeals : deals.length;
+  gdState.page = page;
+  gdState.totalPages = totalPages;
+
+  if (!deals.length || totalPages <= 1) {
+    bar.hidden = true;
+    bar.innerHTML = "";
+    return;
+  }
+
+  bar.hidden = false;
+  bar.innerHTML = "";
+
+  const prev = document.createElement("button");
+  prev.type = "button";
+  prev.className = "gd-page-btn";
+  prev.textContent = d.gdPrev || "← Previous";
+  prev.disabled = page <= 1;
+  prev.setAttribute("aria-label", d.gdPrev || "Previous page");
+  prev.addEventListener("click", () => goGreatDealsPage(page - 1));
+
+  const label = document.createElement("span");
+  label.className = "gd-page-label";
+  label.setAttribute("aria-live", "polite");
+  label.textContent = (d.gdPageOf || "Page {page} of {total} · {count} deals")
+    .replace("{page}", page)
+    .replace("{total}", totalPages)
+    .replace("{count}", totalDeals);
+
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "gd-page-btn";
+  next.textContent = d.gdNext || "Next →";
+  next.disabled = page >= totalPages;
+  next.setAttribute("aria-label", d.gdNext || "Next page");
+  next.addEventListener("click", () => goGreatDealsPage(page + 1));
+
+  bar.append(prev, label, next);
 }
 
 function renderGreatDeals(payload) {
@@ -1629,6 +1733,7 @@ function renderGreatDeals(payload) {
     empty.className = "note gd-empty";
     empty.textContent = d.gdEmpty || "";
     grid.appendChild(empty);
+    renderGdPagination(payload);
     return;
   }
   deals.forEach(deal => {
@@ -1689,6 +1794,7 @@ function renderGreatDeals(payload) {
     card.append(media, body);
     grid.appendChild(card);
   });
+  renderGdPagination(payload);
 }
 
 loadGreatDeals({});

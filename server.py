@@ -1155,8 +1155,12 @@ EBAY_CAMPAIGN_ID_DEFAULT = "5339279923"
 EBAY_TOKEN_URL = "https://api.ebay.com/identity/v1/oauth2/token"
 EBAY_SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
 EBAY_SCOPE = "https://api.ebay.com/oauth/api_scope"
-GREAT_DEALS_TTL = 600          # 10-minute in-memory cache
-GREAT_DEALS_MAX = 6            # cards returned
+GREAT_DEALS_TTL = 600             # 10-minute in-memory cache
+GREAT_DEALS_POOL_MAX = 36         # deals collected per search/browse session (several pages)
+GREAT_DEALS_PAGE_SIZE = 6         # cards per page by default
+GREAT_DEALS_PAGE_SIZE_MAX = 12    # hard cap for ?per_page=
+GREAT_DEALS_FETCH_LIMIT = 12      # eBay Browse API items requested per query
+GREAT_DEALS_MAX = GREAT_DEALS_PAGE_SIZE  # legacy default card count
 EBAY_PRICE_FLOOR = 500         # ignore parts / straps / empty boxes
 EBAY_PRICE_CAP_FACTOR = 0.92   # only listings at least 8% under the benchmark
 
@@ -1387,8 +1391,8 @@ def _ebay_item_to_deal(item, benchmark):
     }
 
 
-def _ebay_search(token, campaign_id, query, benchmark):
-    params = {"q": query, "limit": str(GREAT_DEALS_MAX), "filter": _ebay_price_filter(benchmark)}
+def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_LIMIT):
+    params = {"q": query, "limit": str(max(1, min(int(limit), 200))), "filter": _ebay_price_filter(benchmark)}
     resp = requests.get(
         EBAY_SEARCH_URL,
         params=params,
@@ -1447,7 +1451,7 @@ def _curated_deal(entry, campaign_id):
     }
 
 
-def _curated_deals(query, campaign_id, limit=GREAT_DEALS_MAX):
+def _curated_deals(query, campaign_id, limit=GREAT_DEALS_POOL_MAX):
     haystack = (query or "").lower()
     matched, rest = [], []
     for entry in CURATED_DEALS:
@@ -1469,6 +1473,35 @@ def _deals_response(source, deals, campaign_id, query, avg_resale, note):
     }
 
 
+def _paginate_deals(payload, page, per_page):
+    """Slice a cached full deal pool into one page of cards."""
+    pool = list(payload.get("deals") or [])
+    total_deals = len(pool)
+    total_pages = max(1, (total_deals + per_page - 1) // per_page)
+    page = max(1, min(page, total_pages))
+    start = (page - 1) * per_page
+    paged = dict(payload)
+    paged.update({
+        "deals": pool[start:start + per_page],
+        "page": page,
+        "perPage": per_page,
+        "totalPages": total_pages,
+        "totalDeals": total_deals,
+    })
+    return paged
+
+
+def _int_query_arg(name, default, low, high):
+    raw = (request.args.get(name) or "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return default
+    return max(low, min(value, high))
+
+
 def build_great_deals(query, avg_resale):
     client_id, client_secret, campaign_id = ebay_config()
     fallback_note = (
@@ -1484,18 +1517,22 @@ def build_great_deals(query, avg_resale):
                 benchmark = avg_resale or _curated_benchmark_for(query)
                 for deal in _ebay_search(token, campaign_id, query, benchmark):
                     collected[deal["url"]] = deal
-            if len(collected) < GREAT_DEALS_MAX:
-                # Top up with curated luxury queries so the section is never thin.
-                for entry in CURATED_DEALS[:4]:
-                    if len(collected) >= GREAT_DEALS_MAX:
+            # Top up from every curated luxury query so the pool spans several pages
+            # of live, diverse deals instead of only the scanned model. A soft time
+            # budget keeps the whole pool build inside the hosting request timeout.
+            pool_deadline = time.time() + 15
+            for entry in CURATED_DEALS:
+                if len(collected) >= GREAT_DEALS_POOL_MAX or time.time() > pool_deadline:
+                    break
+                for deal in _ebay_search(token, campaign_id, entry["query"], entry["benchmark"]):
+                    collected.setdefault(deal["url"], deal)
+                    if len(collected) >= GREAT_DEALS_POOL_MAX:
                         break
-                    for deal in _ebay_search(token, campaign_id, entry["query"], entry["benchmark"]):
-                        collected.setdefault(deal["url"], deal)
             deals = sorted(
                 collected.values(),
                 key=lambda d: (d.get("discountPct") or 0),
                 reverse=True,
-            )[:GREAT_DEALS_MAX]
+            )[:GREAT_DEALS_POOL_MAX]
             if deals:
                 return _deals_response(
                     "ebay_live",
@@ -1539,18 +1576,21 @@ def great_deals():
         except ValueError:
             avg_resale = None
 
+    page = _int_query_arg("page", 1, 1, 999)
+    per_page = _int_query_arg("per_page", GREAT_DEALS_PAGE_SIZE, 1, GREAT_DEALS_PAGE_SIZE_MAX)
+
     cache_key = f"{query.lower()}|{int(avg_resale) if avg_resale else 0}"
     now = time.time()
     cached = _great_deals_cache.get(cache_key)
     if cached and cached[0] > now:
-        return jsonify(cached[1])
+        return jsonify(_paginate_deals(cached[1], page, per_page))
 
     payload = build_great_deals(query, avg_resale)
     _great_deals_cache[cache_key] = (now + GREAT_DEALS_TTL, payload)
     if len(_great_deals_cache) > 64:
         for stale_key in sorted(_great_deals_cache, key=lambda k: _great_deals_cache[k][0])[:32]:
             _great_deals_cache.pop(stale_key, None)
-    return jsonify(payload)
+    return jsonify(_paginate_deals(payload, page, per_page))
 
 
 EBAY_DELETION_TOKEN_DEFAULT = "av_ebay_verify_2026_ateliervaluate_9f8e7d6c"
