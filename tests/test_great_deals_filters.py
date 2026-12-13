@@ -140,8 +140,18 @@ class ModelMatchTests(unittest.TestCase):
             "Rolex Datejust 31mm for parts",
             "Rolex Datejust 31mm spare parts lot",
             "Rolex Datejust 31mm no watch",
+            "Louis Vuitton Brown Monogram Coated Canvas Neverfull Pouch Mm (Authentic",
+            "Louis Vuitton Neverfull MM Pochette only",
         ):
             self.assertFalse(server._title_allowed(title, None), msg=title)
+
+    def test_accessory_noun_with_the_bag_it_came_with_is_fine(self):
+        for title in (
+            "Auth LOUIS VUITTON Neverfull MM Tote Bag w/ Pouch M41178 Monogram Pivoine",
+            "GOYARD Saint Louis PM Tote Bag Canvas Leather Red with Dust Bag Pouch",
+            "Louis Vuitton Neverfull MM Monogram Pouch Bag",
+        ):
+            self.assertTrue(server._title_allowed(title, None), msg=title)
 
     def test_unmatched_query_rules_are_loose_but_scoped(self):
         rules = server._generic_rules_for_query("Rolex Submariner 41mm black dial")

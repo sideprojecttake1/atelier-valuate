@@ -1206,6 +1206,11 @@ _DEAL_PARTS_MARKERS = (
     "loose",
 )
 
+# Accessory nouns that are only a warning when the title names no actual bag:
+# "Neverfull MM Tote with Pouch" is the bag, "Neverfull Pouch MM" is the pouch.
+_DEAL_ACCESSORY_NOUNS = frozenset({"pouch", "pochette"})
+_DEAL_BAG_NOUNS = ("bag", "tote", "handbag", "shopper", "hobo", "sac")
+
 GENERIC_TITLE_STOPWORDS = frozenset({
     "the", "and", "with", "for", "new", "used", "full", "set", "bag", "bags",
     "watch", "watches", "authentic", "auth", "genuine", "pre", "owned", "like",
@@ -1400,6 +1405,12 @@ def _has_parts_marker(haystack):
     return _title_has_any(haystack, _DEAL_PARTS_MARKERS)
 
 
+def _names_a_bag(haystack):
+    # "with dust bag" is packaging, not the bag itself.
+    trimmed = haystack.replace(" dust bag ", " ").replace(" dust bags ", " ")
+    return _title_has_any(trimmed, _DEAL_BAG_NOUNS)
+
+
 def _title_allowed(title, rules=None):
     """True when an eBay title may become a Great Deals card.
 
@@ -1413,6 +1424,8 @@ def _title_allowed(title, rules=None):
     for reject in DEAL_TITLE_REJECTS:
         if _title_has(haystack, reject):
             return False
+    if _title_has_any(haystack, _DEAL_ACCESSORY_NOUNS) and not _names_a_bag(haystack):
+        return False  # a pouch / pochette on its own, not the bag that comes with one
     if not rules:
         return True
     for reject in rules.get("exclude") or []:
