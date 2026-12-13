@@ -2,7 +2,9 @@ import base64
 import hashlib
 import json
 import os
+import re
 import time
+import unicodedata
 from html import escape as _escape
 from urllib.parse import quote_plus
 
@@ -1163,8 +1165,53 @@ GREAT_DEALS_FETCH_LIMIT = 12      # eBay Browse API items requested per query
 GREAT_DEALS_MAX = GREAT_DEALS_PAGE_SIZE  # legacy default card count
 EBAY_PRICE_FLOOR = 500         # ignore parts / straps / empty boxes
 EBAY_PRICE_CAP_FACTOR = 0.92   # only listings at least 8% under the benchmark
-EBAY_PRICE_LOWER_FACTOR = 0.40 # ignore anything more than 60% under the benchmark
+EBAY_PRICE_LOWER_FACTOR = 0.25 # wide enough for the 75% top-seller tier; the
+                               # per-item seller/discount check below trims the rest
 EBAY_MAX_DISCOUNT_PCT = 60     # deeper "discounts" are a different model, parts, or a scam
+EBAY_TOP_SELLER_MAX_DISCOUNT_PCT = 75  # ...unless the seller is proven (99%+/50+)
+
+# Seller-feedback floor for every live Great Deals card. A thin or weak feedback
+# history is the cheapest disguise for a counterfeit or bait listing.
+SELLER_MIN_FEEDBACK_PCT = 98.0   # reject sellers below this share of positive feedback
+SELLER_MIN_FEEDBACK_SCORE = 10   # reject sellers with fewer than this many ratings
+SELLER_TOP_FEEDBACK_PCT = 99.0   # high-rated tier: 99.0%+ positive ...
+SELLER_TOP_FEEDBACK_SCORE = 50   # ... on 50+ ratings unlocks the 75% tier
+
+# Global title rejects: parts, accessories, certificates and replicas never
+# belong in a "beneath market" card, whatever model they mention.
+DEAL_TITLE_REJECTS = (
+    "empty box",
+    "dust bag only",
+    "box only",
+    "receipt only",
+    "authentication",
+    "replica",
+    "for parts",
+    "parts only",
+    "spare parts",
+    "no watch",
+)
+
+# Part nouns that also appear in honest listings ("silver dial", "shoulder
+# strap"), so they only reject a card when the title also reads like a parts or
+# accessory listing ("dial only", "strap replacement").
+_DEAL_PART_NOUNS = frozenset({"dial", "bezel", "strap"})
+_DEAL_PARTS_MARKERS = (
+    "only",
+    "parts",
+    "for repair",
+    "repair",
+    "replacement",
+    "spare",
+    "loose",
+)
+
+GENERIC_TITLE_STOPWORDS = frozenset({
+    "the", "and", "with", "for", "new", "used", "full", "set", "bag", "bags",
+    "watch", "watches", "authentic", "auth", "genuine", "pre", "owned", "like",
+    "condition", "size", "leather", "metal", "steel", "gold", "silver", "hardware",
+    "box", "paper", "papers", "men", "mens", "women", "womens", "ladies", "preowned",
+})
 
 _ebay_token_cache = {"token": "", "expires_at": 0.0}
 _great_deals_cache = {}
@@ -1182,6 +1229,9 @@ CURATED_DEALS = [
         "cap": 10980,
         "image": "rolex-datejust-26mm-vs-31mm",
         "keywords": ["rolex", "datejust"],
+        "must_all": ["datejust", ["31", "278274", "278273", "278275", "278271", "278240"]],
+        "must_any": ["rolex"],
+        "exclude": ["26", "28", "36", "41", "dial", "bezel", "link"],
         "why": "The 31mm is the strongest unisex size in the line and still clears above its $9,550 boutique price, so a fluted/Jubilee example under $10,980 is a real discount on the benchmark.",
     },
     {
@@ -1192,6 +1242,9 @@ CURATED_DEALS = [
         "cap": 7460,
         "image": "chanel-classic-flap-sizes",
         "keywords": ["chanel", "flap"],
+        "must_all": ["chanel", "flap"],
+        "must_any": ["classic", "double flap", "timeless"],
+        "exclude": ["coco handle", "boy", "woc", "wallet", "19", "22", "mini", "jumbo", "maxi", "small"],
         "why": "Black caviar with gold hardware is the most liquid Flap configuration, and the Medium sits at an $8,200 benchmark against an $11,700 list — so under $7,460 is 9% below the market.",
     },
     {
@@ -1202,6 +1255,9 @@ CURATED_DEALS = [
         "cap": 5560,
         "image": "cartier-love-bracelet-resale",
         "keywords": ["cartier", "love"],
+        "must_all": ["cartier", "love"],
+        "must_any": ["bracelet", "bangle"],
+        "exclude": ["ring", "sm", "small", "baby", "interlocking", "cord", "pendant", "necklace", "earring", "earrings"],
         "why": "A Classic-size Love with screwdriver and certificate keeps about 79% of its $7,950 list, and sizes 16–18 are the fastest to resell — under $5,560 leaves margin on the benchmark.",
     },
     {
@@ -1212,6 +1268,9 @@ CURATED_DEALS = [
         "cap": 17550,
         "image": "hermes-birkin-vs-kelly-resale",
         "keywords": ["hermes", "hermès", "kelly", "birkin"],
+        "must_all": ["kelly", "28"],
+        "must_any": ["hermes", "hermès"],
+        "exclude": ["depeches", "dépêches", "wallet", "belt", "strap", "pochette", "to go", "25", "32", "35", "ado", "danse"],
         "why": "Kelly 28 Sellier in Epsom trades near $19,500 against a $14,400 boutique price, so below $17,550 is the rare below-premium entry — buy only with eBay Authenticity Guarantee.",
     },
     {
@@ -1222,6 +1281,9 @@ CURATED_DEALS = [
         "cap": 5580,
         "image": "omega-speedmaster-resale-guide",
         "keywords": ["omega", "speedmaster", "moonwatch"],
+        "must_all": ["speedmaster"],
+        "must_any": ["professional", "moonwatch", "3861", "1861"],
+        "exclude": ["reduced", "3539", "3510", "38", "racing", "moonswatch", "swatch", "date", "automatic"],
         "why": "The 3861 hesalite Moonwatch lists at $7,800 and clean pre-owned examples clear near $6,300, so a full set under $5,580 is about 28% off boutique for a watch still in production.",
     },
     {
@@ -1232,6 +1294,9 @@ CURATED_DEALS = [
         "cap": 2095,
         "image": "goyard-saint-louis",
         "keywords": ["goyard", "saint louis"],
+        "must_all": ["goyard", ["saint louis", "st louis"], "pm"],
+        "must_any": [],
+        "exclude": ["gm", "anjou", "artois", "insert", "cap vert", "rouette", "hobo"],
         "why": "The PM's 12-month US median is $2,295 against $1,890 at the boutique, so demand holds above retail — under $2,095 with its pouch is below every recent median.",
     },
     {
@@ -1242,6 +1307,9 @@ CURATED_DEALS = [
         "cap": 5040,
         "image": "van-cleef-alhambra-resale-value",
         "keywords": ["van cleef", "alhambra"],
+        "must_all": [["van cleef", "vca"], "alhambra", ["5 motif", "five motif"]],
+        "must_any": [],
+        "exclude": ["ring", "earring", "earrings", "necklace", "pendant", "10 motif", "20 motif", "sweet", "lucky", "butterfly"],
         "why": "Mother-of-pearl 5-motif bracelets trade at or above their $5,350 retail with certificate, so under $5,040 is below boutique price for a piece that almost never discounts.",
     },
     {
@@ -1252,6 +1320,9 @@ CURATED_DEALS = [
         "cap": 1530,
         "image": "louis-vuitton-neverfull-resale-value",
         "keywords": ["louis vuitton", "neverfull", "lv"],
+        "must_all": [["louis vuitton", "lv"], "neverfull", "mm"],
+        "must_any": [],
+        "exclude": ["pm", "gm", "bb", "insert", "organizer", "base shaper", "pochette only"],
         "why": "With the pochette the MM clears near $1,700 against $2,240 new, so light, even vachetta under $1,530 still leaves room to resell at the benchmark.",
     },
     {
@@ -1262,6 +1333,9 @@ CURATED_DEALS = [
         "cap": 1080,
         "image": "prada-re-edition",
         "keywords": ["prada", "re-edition", "re edition"],
+        "must_all": ["prada", ["re edition"], "2005"],
+        "must_any": [],
+        "exclude": ["2000", "2006", "1995", "mini", "micro", "phone case"],
         "why": "A complete 2005 (chain, strap and pouch all present) asks around $1,200 used against $2,350 new, so under $1,080 for a complete set is below half of boutique retail.",
     },
     {
@@ -1272,9 +1346,101 @@ CURATED_DEALS = [
         "cap": 3600,
         "image": "dior-lady-dior-sizes-resale",
         "keywords": ["dior", "lady dior"],
+        "must_all": ["dior", "lady dior"],
+        "must_any": ["small", "abcdior"],
+        "exclude": ["mini", "medium", "large", "diorama", "book tote", "pouch", "clutch", "wallet"],
         "why": "The Small keeps about two-thirds of its $6,200 list, the best retention in the Lady Dior range, so under $3,600 with the strap and charm sits below the 12-month median.",
     },
 ]
+
+
+def _normalize_title(value):
+    """Lowercase, strip accents and punctuation, and split letter/digit runs.
+
+    Returns the text padded with single spaces so token look-arounds can anchor
+    on the string ends. "Hermès Kelly28" becomes " hermes kelly 28 ".
+    """
+    text = unicodedata.normalize("NFKD", str(value or "").lower())
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    text = re.sub(r"[^a-z0-9]+", " ", text)
+    text = re.sub(r"(?<=[a-z])(?=[0-9])|(?<=[0-9])(?=[a-z])", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return " " + text + " "
+
+
+_term_patterns = {}
+
+
+def _term_pattern(term):
+    """Compiled whole-token regex for a term, cached per term."""
+    if term in _term_patterns:
+        return _term_patterns[term]
+    norm = _normalize_title(term).strip()
+    if not norm:
+        pattern = None
+    else:
+        body = r"\s+".join(re.escape(part) for part in norm.split())
+        # (?<![a-z0-9]) keeps "25" from matching inside "1250" or "278274",
+        # and "dial" from matching inside "updated".
+        pattern = re.compile(r"(?<![a-z0-9])" + body + r"(?![a-z0-9])")
+    _term_patterns[term] = pattern
+    return pattern
+
+
+def _title_has(haystack, term):
+    pattern = _term_pattern(term)
+    return bool(pattern and pattern.search(haystack))
+
+
+def _title_has_any(haystack, terms):
+    return any(_title_has(haystack, t) for t in terms)
+
+
+def _has_parts_marker(haystack):
+    return _title_has_any(haystack, _DEAL_PARTS_MARKERS)
+
+
+def _title_allowed(title, rules=None):
+    """True when an eBay title may become a Great Deals card.
+
+    `rules` is a CURATED_DEALS entry (or a generic rule dict) carrying
+    must_all / must_any / exclude. must_all entries are groups of accepted
+    alternatives: every group must match at least once; must_any needs one hit.
+    """
+    haystack = _normalize_title(title)
+    if not haystack.strip():
+        return False
+    for reject in DEAL_TITLE_REJECTS:
+        if _title_has(haystack, reject):
+            return False
+    if not rules:
+        return True
+    for reject in rules.get("exclude") or []:
+        norm = _normalize_title(reject).strip()
+        if norm in _DEAL_PART_NOUNS and not _has_parts_marker(haystack):
+            continue  # a descriptive "silver dial" is not a dial-only listing
+        if _title_has(haystack, reject):
+            return False
+    for group in rules.get("must_all") or []:
+        terms = group if isinstance(group, (list, tuple)) else [group]
+        if not any(_title_has(haystack, t) for t in terms):
+            return False
+    must_any = rules.get("must_any") or []
+    if must_any and not _title_has_any(haystack, must_any):
+        return False
+    return True
+
+
+def _as_float(value):
+    try:
+        return float(str(value).replace(",", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _as_int(value):
+    number = _as_float(value)
+    return None if number is None else int(number)
 
 
 def _env_clean(name, default=""):
@@ -1338,7 +1504,7 @@ def _ebay_price_filter(benchmark):
     return ",".join(filters)
 
 
-def _ebay_item_to_deal(item, benchmark):
+def _ebay_item_to_deal(item, benchmark, rules=None):
     price_obj = item.get("price") or {}
     price_value = price_obj.get("value")
     currency = (price_obj.get("currency") or "USD").upper()
@@ -1346,6 +1512,22 @@ def _ebay_item_to_deal(item, benchmark):
         price_num = float(price_value)
     except (TypeError, ValueError):
         return None
+
+    title = (item.get("title") or "").strip()
+    if not _title_allowed(title, rules):
+        return None  # near-neighbor model, parts listing, replica, or empty box
+
+    seller = item.get("seller") or {}
+    feedback_pct = _as_float(seller.get("feedbackPercentage"))
+    feedback_score = _as_int(seller.get("feedbackScore"))
+    if feedback_pct is None or feedback_score is None:
+        return None  # no verifiable seller history
+    if feedback_pct < SELLER_MIN_FEEDBACK_PCT or feedback_score < SELLER_MIN_FEEDBACK_SCORE:
+        return None  # thin or weak feedback history
+    top_seller = (
+        feedback_pct >= SELLER_TOP_FEEDBACK_PCT and feedback_score >= SELLER_TOP_FEEDBACK_SCORE
+    )
+    max_discount = EBAY_TOP_SELLER_MAX_DISCOUNT_PCT if top_seller else EBAY_MAX_DISCOUNT_PCT
 
     image = (item.get("image") or {}).get("imageUrl") or ""
     if not image:
@@ -1362,8 +1544,8 @@ def _ebay_item_to_deal(item, benchmark):
         discount_pct = int(round((1 - (price_num / benchmark)) * 100))
         if discount_pct <= 0:
             return None  # not beneath market
-        if discount_pct > EBAY_MAX_DISCOUNT_PCT:
-            return None  # implausibly steep: different model, parts, or bait listing
+        if discount_pct > max_discount:
+            return None  # implausibly steep for this seller: wrong model, parts, or bait
 
     reasons = []
     if discount_pct:
@@ -1373,19 +1555,19 @@ def _ebay_item_to_deal(item, benchmark):
         reasons.append(f"listed {condition[0].lower() + condition[1:]}")
     if item.get("authenticityGuarantee"):
         reasons.append("eBay Authenticity Guarantee eligible")
-    seller = item.get("seller") or {}
-    feedback_pct = seller.get("feedbackPercentage")
-    feedback_score = seller.get("feedbackScore")
-    if feedback_pct:
-        try:
-            reasons.append(f"seller at {float(feedback_pct):.1f}% positive feedback ({int(feedback_score):,} ratings)")
-        except (TypeError, ValueError):
-            reasons.append("established eBay seller")
+    reasons.append(f"seller at {feedback_pct:.1f}% positive feedback ({feedback_score:,} ratings)")
+    if top_seller:
+        if discount_pct and discount_pct > EBAY_MAX_DISCOUNT_PCT:
+            reasons.append(
+                f"top-rated seller tier: {discount_pct}% below benchmark allowed up to {EBAY_TOP_SELLER_MAX_DISCOUNT_PCT}%"
+            )
+        else:
+            reasons.append("top-rated seller tier")
     if not reasons:
         reasons.append("fixed-price listing from a verified eBay seller")
 
     return {
-        "title": (item.get("title") or "eBay listing").strip()[:140],
+        "title": (title or "eBay listing")[:140],
         "price": _usd(price_num),
         "priceUsd": round(price_num, 2),
         "currency": currency,
@@ -1395,11 +1577,15 @@ def _ebay_item_to_deal(item, benchmark):
         "benchmark": benchmark,
         "whyGoodDeal": " · ".join(reasons),
         "condition": condition,
+        "sellerFeedbackPct": round(feedback_pct, 1),
+        "sellerFeedbackScore": feedback_score,
+        "sellerTier": "top" if top_seller else "standard",
+        "maxDiscountPct": max_discount,
         "source": "ebay_live",
     }
 
 
-def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_LIMIT):
+def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_LIMIT, rules=None):
     params = {"q": query, "limit": str(max(1, min(int(limit), 200))), "filter": _ebay_price_filter(benchmark)}
     resp = requests.get(
         EBAY_SEARCH_URL,
@@ -1417,21 +1603,43 @@ def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_L
     items = ((resp.json() or {}).get("itemSummaries")) or []
     deals = []
     for item in items:
-        deal = _ebay_item_to_deal(item, benchmark)
+        deal = _ebay_item_to_deal(item, benchmark, rules)
         if deal:
             deals.append(deal)
     return deals
 
 
-def _curated_benchmark_for(query):
+def _curated_entry_for(query):
     """Best keyword match from CURATED_DEALS for a scanned brand/model string."""
     haystack = (query or "").lower()
     if not haystack:
         return None
     for entry in CURATED_DEALS:
         if any(k.lower() in haystack for k in entry.get("keywords", [])):
-            return entry["benchmark"]
+            return entry
     return None
+
+
+def _generic_rules_for_query(query):
+    """Loose title rules for a scanned model that has no curated entry yet.
+
+    At least one meaningful query word must appear in the title, so an unknown
+    search still cannot pull in unrelated brands or accessory listings.
+    """
+    tokens = [
+        token
+        for token in _normalize_title(query).split()
+        if len(token) >= 3 and not token.isdigit() and token not in GENERIC_TITLE_STOPWORDS
+    ]
+    if not tokens:
+        return None
+    return {"must_all": [], "must_any": tokens, "exclude": []}
+
+
+def _curated_benchmark_for(query):
+    """Best keyword match from CURATED_DEALS for a scanned brand/model string."""
+    entry = _curated_entry_for(query)
+    return entry["benchmark"] if entry else None
 
 
 def _curated_deal(entry, campaign_id):
@@ -1523,7 +1731,8 @@ def build_great_deals(query, avg_resale):
             collected = {}
             if query:
                 benchmark = avg_resale or _curated_benchmark_for(query)
-                for deal in _ebay_search(token, campaign_id, query, benchmark):
+                rules = _curated_entry_for(query) or _generic_rules_for_query(query)
+                for deal in _ebay_search(token, campaign_id, query, benchmark, rules=rules):
                     collected[deal["url"]] = deal
             # Top up from every curated luxury query so the pool spans several pages
             # of live, diverse deals instead of only the scanned model. A soft time
@@ -1532,7 +1741,7 @@ def build_great_deals(query, avg_resale):
             for entry in CURATED_DEALS:
                 if len(collected) >= GREAT_DEALS_POOL_MAX or time.time() > pool_deadline:
                     break
-                for deal in _ebay_search(token, campaign_id, entry["query"], entry["benchmark"]):
+                for deal in _ebay_search(token, campaign_id, entry["query"], entry["benchmark"], rules=entry):
                     collected.setdefault(deal["url"], deal)
                     if len(collected) >= GREAT_DEALS_POOL_MAX:
                         break
@@ -1548,7 +1757,9 @@ def build_great_deals(query, avg_resale):
                     campaign_id,
                     query,
                     avg_resale,
-                    "Live eBay fixed-price listings, filtered to sit 8%–60% below the average resale benchmark for that model.",
+                    "Live eBay fixed-price listings from sellers with 98%+ positive feedback and 10+ ratings: "
+                    "8%–60% below the model's average resale benchmark, or up to 75% below from a top-rated "
+                    "seller (99%+ on 50+ ratings). Near-neighbor sizes, other models, parts and empty boxes are filtered out.",
                 )
             fallback_note = (
                 "No eBay fixed-price listing currently sits far enough below the benchmark, so these "
