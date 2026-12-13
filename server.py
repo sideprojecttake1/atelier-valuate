@@ -1,4 +1,5 @@
 import base64
+import hashlib
 import json
 import os
 import time
@@ -1550,6 +1551,22 @@ def great_deals():
         for stale_key in sorted(_great_deals_cache, key=lambda k: _great_deals_cache[k][0])[:32]:
             _great_deals_cache.pop(stale_key, None)
     return jsonify(payload)
+
+
+EBAY_DELETION_TOKEN_DEFAULT = "av_ebay_verify_2026_ateliervaluate_9f8e7d6c"
+
+
+@app.route("/api/ebay-account-deletion", methods=["GET", "POST"])
+def ebay_account_deletion():
+    if request.method == "GET":
+        challenge_code = (request.args.get("challenge_code") or "").strip()
+        if not challenge_code:
+            return jsonify({"error": "missing challenge_code"}), 400
+        token = _env_clean("EBAY_DELETION_TOKEN", EBAY_DELETION_TOKEN_DEFAULT) or EBAY_DELETION_TOKEN_DEFAULT
+        endpoint = f"{SITE_URL}/api/ebay-account-deletion"
+        digest = hashlib.sha256(f"{challenge_code}{token}{endpoint}".encode("utf-8")).hexdigest()
+        return jsonify({"challengeResponse": digest}), 200
+    return jsonify({"status": "ok"}), 200
 
 
 @app.errorhandler(Exception)
