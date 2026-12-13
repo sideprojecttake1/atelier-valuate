@@ -1228,6 +1228,7 @@ _great_deals_cache = {}
 CURATED_DEALS = [
     {
         "model": "Rolex Datejust 31mm",
+        "category": "watch",
         "title": "Rolex Datejust 31mm · fluted bezel, Jubilee bracelet (2019–2023)",
         "query": "Rolex Datejust 31 278274 fluted Jubilee",
         "benchmark": 12200,
@@ -1241,6 +1242,7 @@ CURATED_DEALS = [
     },
     {
         "model": "Chanel Classic Flap Medium",
+        "category": "handbag",
         "title": "Chanel Classic Flap Medium · black caviar, gold-tone hardware",
         "query": "Chanel Classic Flap Medium caviar gold hardware",
         "benchmark": 8200,
@@ -1254,6 +1256,7 @@ CURATED_DEALS = [
     },
     {
         "model": "Cartier Love Bracelet Classic",
+        "category": "jewelry",
         "title": "Cartier Love Bracelet Classic · 6.1 mm, 18k yellow gold, size 16–18",
         "query": "Cartier Love Bracelet classic 18k yellow gold size 17",
         "benchmark": 6250,
@@ -1267,6 +1270,7 @@ CURATED_DEALS = [
     },
     {
         "model": "Hermès Kelly 28 Sellier",
+        "category": "handbag",
         "title": "Hermès Kelly 28 Sellier · Epsom, gold hardware",
         "query": "Hermes Kelly 28 Sellier Epsom gold hardware",
         "benchmark": 19500,
@@ -1280,6 +1284,7 @@ CURATED_DEALS = [
     },
     {
         "model": "Omega Speedmaster Moonwatch Hesalite",
+        "category": "watch",
         "title": "Omega Speedmaster Moonwatch · cal. 3861 hesalite, full set",
         "query": "Omega Speedmaster Professional 3861 hesalite full set",
         "benchmark": 6300,
@@ -1293,6 +1298,7 @@ CURATED_DEALS = [
     },
     {
         "model": "Goyard Saint Louis PM",
+        "category": "handbag",
         "title": "Goyard Saint Louis PM · classic black/tan, pouch included",
         "query": "Goyard Saint Louis PM tote pouch",
         "benchmark": 2295,
@@ -1306,6 +1312,7 @@ CURATED_DEALS = [
     },
     {
         "model": "Van Cleef & Arpels Vintage Alhambra 5-motif",
+        "category": "jewelry",
         "title": "Van Cleef & Arpels Vintage Alhambra · 5-motif, mother-of-pearl",
         "query": "Van Cleef Arpels Vintage Alhambra 5 motif bracelet mother of pearl",
         "benchmark": 5600,
@@ -1319,6 +1326,7 @@ CURATED_DEALS = [
     },
     {
         "model": "Louis Vuitton Neverfull MM",
+        "category": "handbag",
         "title": "Louis Vuitton Neverfull MM · Monogram, pochette included",
         "query": "Louis Vuitton Neverfull MM Monogram pouch",
         "benchmark": 1700,
@@ -1332,6 +1340,7 @@ CURATED_DEALS = [
     },
     {
         "model": "Prada Re-Edition 2005",
+        "category": "handbag",
         "title": "Prada Re-Edition 2005 · Re-Nylon, chain, strap and pouch",
         "query": "Prada Re-Edition 2005 Re-Nylon complete set",
         "benchmark": 1200,
@@ -1345,6 +1354,7 @@ CURATED_DEALS = [
     },
     {
         "model": "Dior Lady Dior Small",
+        "category": "handbag",
         "title": "Dior Lady Dior Small (My ABCDior) · cannage lambskin, strap",
         "query": "Dior Lady Dior Small ABCDior cannage lambskin strap",
         "benchmark": 4000,
@@ -1598,7 +1608,7 @@ def _ebay_item_to_deal(item, benchmark, rules=None):
     }
 
 
-def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_LIMIT, rules=None):
+def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_LIMIT, rules=None, group=None):
     params = {"q": query, "limit": str(max(1, min(int(limit), 200))), "filter": _ebay_price_filter(benchmark)}
     resp = requests.get(
         EBAY_SEARCH_URL,
@@ -1618,6 +1628,9 @@ def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_L
     for item in items:
         deal = _ebay_item_to_deal(item, benchmark, rules)
         if deal:
+            if group:
+                deal["dealModel"] = group
+                deal["category"] = _deal_category(group)
             deals.append(deal)
     return deals
 
@@ -1667,6 +1680,8 @@ def _curated_deal(entry, campaign_id):
     return {
         "title": entry["title"],
         "model": entry["model"],
+        "dealModel": entry["model"],
+        "category": entry.get("category") or _deal_category(entry["model"]),
         "price": _usd(cap),
         "priceUsd": cap,
         "currency": "USD",
@@ -1688,6 +1703,107 @@ def _curated_deals(query, campaign_id, limit=GREAT_DEALS_POOL_MAX):
         (matched if haystack and any(k in haystack for k in keys) else rest).append(entry)
     ordered = matched + rest
     return [_curated_deal(entry, campaign_id) for entry in ordered[:limit]]
+
+
+# Category keywords used to tell watches, handbags and jewelry apart when a
+# group label comes from a free-typed scan instead of a CURATED_DEALS entry.
+_DEAL_CATEGORY_KEYWORDS = (
+    ("jewelry", ("bracelet", "bangle", "necklace", "pendant", "earring", "ring", "jewelry", "jewellery", "alhambra", "love")),
+    ("watch", ("watch", "datejust", "daytona", "submariner", "gmt", "nautilus", "royal oak", "speedmaster", "moonwatch", "chronograph", "tank", "santos", "cartier pasha")),
+    ("handbag", ("bag", "tote", "handbag", "purse", "clutch", "pochette", "flap", "kelly", "birkin", "neverfull", "speedy", "lady dior", "re edition")),
+)
+
+
+def _deal_group_label(deal):
+    """The model / query group a collected deal was searched for."""
+    return (deal.get("dealModel") or deal.get("model") or "").strip()
+
+
+def _deal_category(label):
+    """watch / handbag / jewelry / other, from a model or query label."""
+    for entry in CURATED_DEALS:
+        if entry["model"] == label and entry.get("category"):
+            return entry["category"]
+    haystack = _normalize_title(label)
+    for category, words in _DEAL_CATEGORY_KEYWORDS:
+        if _title_has_any(haystack, words):
+            return category
+    return "other"
+
+
+def _deal_sort_key(deal):
+    """Biggest discount first; on a tie the cheaper listing leads."""
+    discount = deal.get("discountPct") or 0
+    price = deal.get("priceUsd")
+    return (-discount, price if isinstance(price, (int, float)) else 0)
+
+
+def _mix_deals_by_model(deals, primary_group=None):
+    """Interleave a deal pool across models so no page clusters on one model.
+
+    Each deal carries the model/query group it was collected for (`dealModel`).
+    Deals are grouped by that label and sorted by discountPct descending, then
+    dealt out round-robin so the first page holds the best deal from up to six
+    distinct models and later pages continue the rotation.
+
+    Model order is itself rotated across categories (watch, handbag, jewelry),
+    with the categories and each category's models ranked by their best
+    discount, so a page mixes watches, bags and jewelry rather than filling up
+    with six handbags. The user-scanned query's own group (when there is one)
+    keeps the first seat.
+    """
+    groups = {}
+    for deal in deals:
+        label = _deal_group_label(deal) or "Other"
+        groups.setdefault(label, []).append(deal)
+    if not groups:
+        return []
+    for group in groups.values():
+        group.sort(key=_deal_sort_key)
+
+    primary_category = _deal_category(primary_group) if primary_group else None
+
+    def group_key(label):
+        return _deal_sort_key(groups[label][0])
+
+    by_category = {}
+    for label in groups:
+        by_category.setdefault(_deal_category(label), []).append(label)
+    category_order = sorted(
+        by_category,
+        key=lambda category: (category != primary_category, min(group_key(label) for label in by_category[category])),
+    )
+    for category, labels in by_category.items():
+        labels.sort(key=lambda label: (label != primary_group, group_key(label)))
+
+    # Rank across the categories: the best model of each category, then the
+    # second-best of each, and so on.
+    model_order = []
+    rank = 0
+    while True:
+        added = False
+        for category in category_order:
+            labels = by_category[category]
+            if rank < len(labels):
+                model_order.append(labels[rank])
+                added = True
+        if not added:
+            break
+        rank += 1
+
+    mixed = []
+    cursors = {label: 0 for label in groups}
+    while True:
+        added = False
+        for label in model_order:
+            group = groups[label]
+            cursor = cursors[label]
+            if cursor < len(group):
+                mixed.append(group[cursor])
+                cursors[label] = cursor + 1
+                added = True
+        if not added:
+            return mixed
 
 
 def _deals_response(source, deals, campaign_id, query, avg_resale, note):
@@ -1742,10 +1858,15 @@ def build_great_deals(query, avg_resale):
         try:
             token = _ebay_access_token(client_id, client_secret)
             collected = {}
+            query_group = ""
             if query:
                 benchmark = avg_resale or _curated_benchmark_for(query)
-                rules = _curated_entry_for(query) or _generic_rules_for_query(query)
-                for deal in _ebay_search(token, campaign_id, query, benchmark, rules=rules):
+                entry = _curated_entry_for(query)
+                rules = entry or _generic_rules_for_query(query)
+                # The scanned model's own group leads the pool, labelled by its
+                # curated model name when one matches, else by the raw query.
+                query_group = entry["model"] if entry else query
+                for deal in _ebay_search(token, campaign_id, query, benchmark, rules=rules, group=query_group):
                     collected[deal["url"]] = deal
             # Top up from every curated luxury query so the pool spans several pages
             # of live, diverse deals instead of only the scanned model. A soft time
@@ -1754,15 +1875,13 @@ def build_great_deals(query, avg_resale):
             for entry in CURATED_DEALS:
                 if len(collected) >= GREAT_DEALS_POOL_MAX or time.time() > pool_deadline:
                     break
-                for deal in _ebay_search(token, campaign_id, entry["query"], entry["benchmark"], rules=entry):
+                for deal in _ebay_search(
+                    token, campaign_id, entry["query"], entry["benchmark"], rules=entry, group=entry["model"]
+                ):
                     collected.setdefault(deal["url"], deal)
                     if len(collected) >= GREAT_DEALS_POOL_MAX:
                         break
-            deals = sorted(
-                collected.values(),
-                key=lambda d: (d.get("discountPct") or 0),
-                reverse=True,
-            )[:GREAT_DEALS_POOL_MAX]
+            deals = _mix_deals_by_model(collected.values(), query_group)[:GREAT_DEALS_POOL_MAX]
             if deals:
                 return _deals_response(
                     "ebay_live",
@@ -1785,9 +1904,14 @@ def build_great_deals(query, avg_resale):
                 "shown instead; each links to a price-capped eBay search."
             )
 
+    curated = _curated_deals(query, campaign_id)
+    primary_group = ""
+    if query:
+        entry = _curated_entry_for(query)
+        primary_group = entry["model"] if entry else query
     return _deals_response(
         "curated_benchmark",
-        _curated_deals(query, campaign_id),
+        _mix_deals_by_model(curated, primary_group),
         campaign_id,
         query,
         avg_resale,

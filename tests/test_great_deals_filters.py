@@ -288,5 +288,146 @@ class BuildGreatDealsWiringTests(unittest.TestCase):
         self.assertNotIn("Hermes Kelly Depeches 25 Black Epsom Palladium Hardware NWT", [d["title"] for d in payload["deals"]])
 
 
+class DealMixingTests(unittest.TestCase):
+    """Page 1 must mix models and categories, never six of one model."""
+
+    def deal(self, model, discount, price=1000, n=0):
+        return {
+            "title": f"{model} listing {n}",
+            "dealModel": model,
+            "price": f"${price:,}",
+            "priceUsd": price,
+            "benchmark": 2000,
+            "discountPct": discount,
+            "url": f"https://www.ebay.com/itm/{abs(hash(model)) % 9999}-{n}",
+            "source": "ebay_live",
+        }
+
+    def models(self, deals):
+        return [server._deal_group_label(d) for d in deals]
+
+    def test_six_of_one_model_never_fills_page_one(self):
+        deals = [self.deal("Goyard Saint Louis PM", 60 - i, 700 + i, i) for i in range(8)]
+        deals.append(self.deal("Rolex Datejust 31mm", 55, 5000))
+        deals.append(self.deal("Cartier Love Bracelet Classic", 50, 3000))
+        page_one = server._mix_deals_by_model(deals)[:server.GREAT_DEALS_PAGE_SIZE]
+        models = self.models(page_one)
+        self.assertEqual(len(set(models)), 3, msg=models)
+        self.assertEqual(models[:3], ["Goyard Saint Louis PM", "Rolex Datejust 31mm", "Cartier Love Bracelet Classic"])
+        # The Goyard listings continue round-robin on the following pages.
+        self.assertEqual(models.count("Goyard Saint Louis PM"), 4)
+        self.assertEqual(page_one[0]["discountPct"], 60)  # its best discount still leads
+
+    def test_page_one_spans_both_categories_and_models(self):
+        bag_models = [
+            "Chanel Classic Flap Medium",
+            "Hermès Kelly 28 Sellier",
+            "Goyard Saint Louis PM",
+            "Louis Vuitton Neverfull MM",
+            "Prada Re-Edition 2005",
+            "Dior Lady Dior Small",
+        ]
+        deals = []
+        for i, model in enumerate(bag_models):
+            deals += [self.deal(model, 40 - i, 1000 + i * 10, n) for n in range(2)]
+        deals.append(self.deal("Omega Speedmaster Moonwatch Hesalite", 20, 5000))
+        deals.append(self.deal("Rolex Datejust 31mm", 19, 9000))
+        deals.append(self.deal("Cartier Love Bracelet Classic", 18, 5000))
+        page_one = server._mix_deals_by_model(deals)[:server.GREAT_DEALS_PAGE_SIZE]
+        models = self.models(page_one)
+        self.assertEqual(len(set(models)), 6, msg=models)
+        categories = {server._deal_category(m) for m in models}
+        self.assertEqual(categories, {"watch", "handbag", "jewelry"}, msg=models)
+
+    def test_scanned_query_keeps_the_first_seat(self):
+        deals = [self.deal("Chanel Classic Flap Medium", 45, 4000, n) for n in range(3)]
+        deals += [self.deal("Rolex Datejust 31mm", 30, 9000), self.deal("Cartier Love Bracelet Classic", 25, 4700)]
+        mixed = server._mix_deals_by_model(deals, primary_group="Rolex Datejust 31mm")
+        self.assertEqual(self.models(mixed)[0], "Rolex Datejust 31mm")
+        self.assertEqual(len(set(self.models(mixed)[:3])), 3)
+
+    def test_discount_order_inside_a_model_group(self):
+        deals = [self.deal("Rolex Datejust 31mm", pct, 9000 - pct, pct) for pct in (12, 58, 31)]
+        deals.append(self.deal("Chanel Classic Flap Medium", 20, 6000))
+        mixed = server._mix_deals_by_model(deals)
+        rolex = [d["discountPct"] for d in mixed if server._deal_group_label(d) == "Rolex Datejust 31mm"]
+        self.assertEqual(rolex, [58, 31, 12])
+
+    def test_empty_pool(self):
+        self.assertEqual(server._mix_deals_by_model([]), [])
+
+
+class BuildGreatDealsMixingTests(unittest.TestCase):
+    """build_great_deals pools many models, and pagination keeps them mixed."""
+
+    def setUp(self):
+        self._orig_search = server._ebay_search
+        self._orig_token = server._ebay_access_token
+        self._orig_env = {k: os.environ.get(k) for k in ("EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET")}
+        os.environ["EBAY_CLIENT_ID"] = "test"
+        os.environ["EBAY_CLIENT_SECRET"] = "test"
+        server._ebay_access_token = lambda client_id, client_secret: "fake-token"
+        server._great_deals_cache.clear()
+
+        per_model = {
+            "Rolex Datejust 31mm": 5,
+            "Chanel Classic Flap Medium": 5,
+            "Cartier Love Bracelet Classic": 4,
+            "Hermès Kelly 28 Sellier": 3,
+            "Omega Speedmaster Moonwatch Hesalite": 3,
+        }
+
+        def fake_search(token, campaign_id, query, benchmark, limit=12, rules=None, group=None):
+            decks = per_model.get(group, 0)
+            return [
+                {
+                    "title": f"{group} live listing {n}",
+                    "dealModel": group,
+                    "price": f"${benchmark - (n + 1) * 100:,}",
+                    "priceUsd": float(benchmark - (n + 1) * 100),
+                    "benchmark": benchmark,
+                    "discountPct": 60 - n * 3,
+                    "url": f"https://www.ebay.com/itm/{abs(hash(group)) % 9999}{n}",
+                    "source": "ebay_live",
+                }
+                for n in range(decks)
+            ]
+
+        server._ebay_search = fake_search
+
+    def tearDown(self):
+        server._ebay_search = self._orig_search
+        server._ebay_access_token = self._orig_token
+        for key, value in self._orig_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        server._great_deals_cache.clear()
+
+    def test_page_one_and_page_two_stay_mixed(self):
+        payload = server.build_great_deals("", None)
+        self.assertEqual(payload["source"], "ebay_live")
+        self.assertEqual(len(payload["deals"]), 20)
+
+        page_one = server._paginate_deals(payload, 1, server.GREAT_DEALS_PAGE_SIZE)
+        models = [server._deal_group_label(d) for d in page_one["deals"]]
+        self.assertEqual(len(models), 6)
+        self.assertEqual(len(set(models)), 5, msg=models)  # 5 models exist, none repeats
+        self.assertLessEqual(models.count("Rolex Datejust 31mm"), 1)
+        categories = {server._deal_category(m) for m in models}
+        self.assertEqual(categories, {"watch", "handbag", "jewelry"}, msg=models)
+
+        page_two = server._paginate_deals(payload, 2, server.GREAT_DEALS_PAGE_SIZE)
+        models_two = [server._deal_group_label(d) for d in page_two["deals"]]
+        self.assertEqual(len(set(models_two)), 5, msg=models_two)  # rotation continues
+
+    def test_scanned_query_group_leads_but_still_mixes(self):
+        payload = server.build_great_deals("Rolex Datejust 31", None)
+        models = [server._deal_group_label(d) for d in payload["deals"][:6]]
+        self.assertEqual(models[0], "Rolex Datejust 31mm")
+        self.assertGreater(len(set(models)), 3, msg=models)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
