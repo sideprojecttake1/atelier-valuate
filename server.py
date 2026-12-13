@@ -1163,6 +1163,8 @@ GREAT_DEALS_FETCH_LIMIT = 12      # eBay Browse API items requested per query
 GREAT_DEALS_MAX = GREAT_DEALS_PAGE_SIZE  # legacy default card count
 EBAY_PRICE_FLOOR = 500         # ignore parts / straps / empty boxes
 EBAY_PRICE_CAP_FACTOR = 0.92   # only listings at least 8% under the benchmark
+EBAY_PRICE_LOWER_FACTOR = 0.40 # ignore anything more than 60% under the benchmark
+EBAY_MAX_DISCOUNT_PCT = 60     # deeper "discounts" are a different model, parts, or a scam
 
 _ebay_token_cache = {"token": "", "expires_at": 0.0}
 _great_deals_cache = {}
@@ -1323,9 +1325,13 @@ def _ebay_access_token(client_id, client_secret):
 def _ebay_price_filter(benchmark):
     filters = ["buyingOptions:{FIXED_PRICE}"]
     if benchmark and benchmark > 0:
+        # Credible band: at least 8% under the benchmark, and no more than 60%
+        # under it (a deeper cut is almost never the same bag/watch in the same
+        # condition, so it reads as a wrong-model listing or a scam).
+        lower = max(EBAY_PRICE_FLOOR, int(round(benchmark * EBAY_PRICE_LOWER_FACTOR)))
         cap = int(round(benchmark * EBAY_PRICE_CAP_FACTOR))
-        if cap > EBAY_PRICE_FLOOR:
-            filters.append(f"price:[{EBAY_PRICE_FLOOR}..{cap}]")
+        if cap > lower:
+            filters.append(f"price:[{lower}..{cap}]")
         elif cap > 0:
             filters.append(f"price:[..{cap}]")
     filters.append("priceCurrency:USD")
@@ -1356,6 +1362,8 @@ def _ebay_item_to_deal(item, benchmark):
         discount_pct = int(round((1 - (price_num / benchmark)) * 100))
         if discount_pct <= 0:
             return None  # not beneath market
+        if discount_pct > EBAY_MAX_DISCOUNT_PCT:
+            return None  # implausibly steep: different model, parts, or bait listing
 
     reasons = []
     if discount_pct:
@@ -1540,7 +1548,7 @@ def build_great_deals(query, avg_resale):
                     campaign_id,
                     query,
                     avg_resale,
-                    "Live eBay fixed-price listings, filtered to start at least 8% below the average resale benchmark for that model.",
+                    "Live eBay fixed-price listings, filtered to sit 8%–60% below the average resale benchmark for that model.",
                 )
             fallback_note = (
                 "No eBay fixed-price listing currently sits far enough below the benchmark, so these "
