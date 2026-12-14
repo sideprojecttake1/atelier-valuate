@@ -481,6 +481,63 @@
   }
   footer a { color: var(--muted); text-decoration: none; margin-right: 14px; }
   footer a:hover { color: var(--ink); }
+  /* ── The 2027 Resale Field Guide ── */
+  .field-guide {
+    margin-top: 34px; border-radius: 20px; overflow: hidden;
+    background: #121110; color: #F1EBDF;
+    border: 1px solid #2A2621;
+    box-shadow: 0 26px 60px -34px rgba(18,17,16,0.6);
+  }
+  .fg-inner {
+    display: grid; grid-template-columns: 1fr; gap: 24px;
+    padding: 30px 24px 30px;
+  }
+  @media (min-width: 760px) {
+    .fg-inner { grid-template-columns: 1.1fr 0.9fr; gap: 40px; padding: 40px 40px 38px; align-items: center; }
+  }
+  .fg-eyebrow {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #C9A962; font-weight: 600; margin: 0 0 12px;
+  }
+  .fg-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(26px, 4.6vw, 36px); line-height: 1.08; font-weight: 500;
+    margin: 0 0 12px; color: #F7F4EF;
+  }
+  .fg-sub { font-size: 13.5px; line-height: 1.55; color: #B7AE9F; margin: 0 0 18px; }
+  .fg-points { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 9px; }
+  .fg-points li {
+    position: relative; padding-left: 16px;
+    font-size: 12.8px; line-height: 1.5; color: #CFC7B9;
+  }
+  .fg-points li::before {
+    content: ""; position: absolute; left: 0; top: 7px;
+    width: 5px; height: 5px; background: #C9A962; transform: rotate(45deg);
+  }
+  .fg-price-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; }
+  .fg-price {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 38px; line-height: 1;
+    color: #F7F4EF;
+  }
+  .fg-price-meta {
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #9C9488;
+  }
+  .fg-btn {
+    display: inline-block; background: #C9A962; color: #121110; text-decoration: none;
+    padding: 14px 24px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid #C9A962;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .fg-btn:hover { background: #EFE3C6; border-color: #EFE3C6; }
+  .fg-note { font-size: 11.5px; color: #9C9488; margin: 10px 0 0; }
+  .fg-fine { font-size: 10.5px; line-height: 1.5; color: #7E766A; margin: 14px 0 0; }
+  .fg-cover { border-radius: 6px; overflow: hidden; border: 1px solid rgba(201,169,98,0.28); }
+  .fg-cover img { display: block; width: 100%; height: auto; }
+  .fg-cover figcaption {
+    font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #9C9488; padding: 9px 2px 0;
+  }
+
 </style>
 </head>
 <body>
@@ -663,6 +720,37 @@
     <p class="gd-foot" data-i18n="gdFoot">Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you.</p>
   </section>
 
+
+  <!-- 📘 The 2027 Resale Field Guide -->
+  <section class="field-guide" id="fieldGuide" aria-labelledby="fgTitle">
+    <div class="fg-inner">
+      <div>
+        <p class="fg-eyebrow">Atelier Valuate · Digital edition</p>
+        <h2 class="fg-title" id="fgTitle">The 2027 Luxury Resale Pricing &amp; Inspection Field Guide</h2>
+        <p class="fg-sub">Instant PDF download · 2026–2027 benchmarks, net-payout math &amp; inspection checklists</p>
+        <ul class="fg-points">
+          <li>Nineteen pieces ranked by what the market pays against the boutique price</li>
+          <li>Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef benchmarks</li>
+          <li>What eBay, Vestiaire, Whatnot, The RealReal and a dealer really leave you</li>
+          <li>Bag, watch and jewelry checklists — what to look at and what it costs when it fails</li>
+          <li>The Buy or Pass formula and a printable live-auction worksheet</li>
+        </ul>
+        <div class="fg-price-row">
+          <span class="fg-price" id="fgPrice">$19</span>
+          <span class="fg-price-meta">One-time · PDF · 22 pages</span>
+        </div>
+        <a class="fg-btn" id="fgCta" href="mailto:hello@ateliervaluate.com?subject=2027%20Resale%20Field%20Guide">Notify me when it&#39;s live</a>
+        <p class="fg-note" id="fgNote">Coming soon — or email hello@ateliervaluate.com and we will send it the day it opens.</p>
+        <p class="fg-fine">Informational only: not an authentication service, appraisal, or affiliated with any brand named.</p>
+      </div>
+      <figure class="fg-cover" style="margin:0;">
+        <img src="/static/guides/field-guide-cover.jpg" width="910" height="1287" loading="lazy"
+             alt="The 2027 Luxury Resale Pricing and Inspection Field Guide cover">
+        <figcaption>2026–2027 edition · December 2026 benchmarks</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <!-- AdSense Display Unit -->
   <aside class="ad-slot" aria-label="Advertisement">
     <div class="ad-label" data-i18n="adLabel">Advertisement</div>
@@ -707,6 +795,7 @@
     <div>
       <a href="https://sovrn.co/zcidgw0" target="_blank" rel="sponsored noopener">Browse Comps on The RealReal (Affiliate)</a>
       <a href="/about" data-i18n="footAbout">About</a>
+      <a href="/field-guide">Field Guide</a>
       <a href="/contact">Contact</a>
       <a href="/privacy" data-i18n="footPrivacy">Privacy Policy</a>
       <a href="/terms" data-i18n="footTerms">Terms &amp; Disclaimer</a>
@@ -1297,6 +1386,25 @@ document.querySelectorAll(".cur-btn").forEach(b => {
 
 let sbClient = null;
 let sbUser = null;
+
+/* ── Field Guide storefront: swap in the configured checkout link ── */
+async function initFieldGuide() {
+  try {
+    const cfg = await fetch("/api/public-config").then(r => r.json());
+    const cta = document.getElementById("fgCta");
+    if (!cta) return;
+    if (cfg.guidePrice) document.getElementById("fgPrice").textContent = cfg.guidePrice;
+    if (cfg.guideCheckoutUrl) {
+      cta.href = cfg.guideCheckoutUrl;
+      cta.target = "_blank";
+      cta.rel = "noopener";
+      cta.textContent = "Get the guide — " + (cfg.guidePrice || "$19");
+      document.getElementById("fgNote").textContent =
+        "Instant download after checkout · secure payment";
+    }
+  } catch (e) {}
+}
+initFieldGuide();
 
 async function initAuth() {
   try {

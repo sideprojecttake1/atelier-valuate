@@ -17,6 +17,44 @@ app = Flask(__name__, static_folder="static", static_url_path="/static")
 SITE_URL = os.environ.get("SITE_URL", "https://ateliervaluate.com").rstrip("/")
 ADSENSE_CLIENT = "ca-pub-4668136611895706"
 
+# ---------------------------------------------------------------------------
+# The 2027 Resale Field Guide — digital product storefront
+#
+# GUIDE_CHECKOUT_URL is set in Render to the Gumroad / Stripe Payment Link.
+# Left empty, the storefront shows a "notify me" mailto instead of a dead buy
+# button, so the page ships safely before the checkout exists.
+# ---------------------------------------------------------------------------
+GUIDE_PRICE = "$19"
+GUIDE_TITLE = "The 2027 Luxury Resale Pricing & Inspection Field Guide"
+GUIDE_COVER = "/static/guides/field-guide-cover.jpg"
+GUIDE_NOTIFY_EMAIL = "hello@ateliervaluate.com"
+GUIDE_NOTIFY_SUBJECT = "2027%20Resale%20Field%20Guide"
+GUIDE_VALUE_PROP = ("Instant PDF download · 2026–2027 benchmarks, net-payout math "
+                    "& inspection checklists")
+
+
+def guide_checkout_url():
+    """The configured checkout link, or an empty string when not yet set."""
+    return "".join(os.environ.get("GUIDE_CHECKOUT_URL", "").split())
+
+
+def guide_cta():
+    """Buy button when a checkout exists, otherwise a notify-me mailto."""
+    url = guide_checkout_url()
+    if url:
+        return {
+            "ready": True,
+            "href": url,
+            "label": f"Get the guide — {GUIDE_PRICE}",
+            "note": "Instant download after checkout · Gumroad or Stripe secure payment",
+        }
+    return {
+        "ready": False,
+        "href": f"mailto:{GUIDE_NOTIFY_EMAIL}?subject={GUIDE_NOTIFY_SUBJECT}",
+        "label": "Notify me when it's live",
+        "note": f"Coming soon — or email {GUIDE_NOTIFY_EMAIL} and we will send it the day it opens",
+    }
+
 GOOGLE_TAG_SNIPPET = (
     '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-565BJ8TZ"></script>\n'
     "<script>\n"
@@ -942,6 +980,7 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
     <nav class="site-nav">
       <a href="/">Scan a Piece</a>
       <a href="/guides">All Guides</a>
+      <a href="/field-guide">Field Guide</a>
       <a href="/about">About</a>
     </nav>
   </header>
@@ -1151,6 +1190,129 @@ def guide(slug):
     )
 
 
+FIELD_GUIDE_CSS = """
+  .fg-hero { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center; }
+  @media (min-width: 820px) { .fg-hero { grid-template-columns: 1.15fr 0.85fr; gap: 44px; } }
+  .fg-hero h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.05; font-weight: 500; margin: 0 0 14px; letter-spacing: 0.005em; }
+  .fg-hero .fg-dek { font-size: 15.5px; line-height: 1.62; color: var(--muted); margin: 0 0 18px; }
+  .fg-cover { position: relative; border-radius: 6px; overflow: hidden;
+    box-shadow: 0 26px 60px -30px rgba(22,20,18,0.55); border: 1px solid #2A2621; }
+  .fg-cover img { display: block; width: 100%; height: auto; }
+  .fg-price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 22px 0 6px; }
+  .fg-price { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 40px; line-height: 1; }
+  .fg-price-meta { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .fg-cta { display: inline-block; margin-top: 14px; background: #161412; color: #F7F4EF;
+    text-decoration: none; padding: 15px 26px; border-radius: 999px; font-size: 12.5px;
+    font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid #161412; }
+  .fg-cta:hover { background: #A67C52; border-color: #A67C52; }
+  .fg-cta-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+  .fg-inside { margin: 54px 0 0; padding: 34px 0 0; border-top: 1px solid var(--border); }
+  .fg-inside h2, .fg-faq h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500;
+    font-size: clamp(24px, 3.2vw, 32px); margin: 0 0 20px; }
+  .fg-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 720px) { .fg-list { grid-template-columns: 1fr 1fr; gap: 18px 34px; } }
+  .fg-list li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; font-size: 14px; line-height: 1.55; color: #3A352E; }
+  .fg-list .n { font-size: 11px; letter-spacing: 0.1em; color: #A67C52; font-weight: 600; padding-top: 3px; }
+  .fg-list strong { display: block; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .fg-faq { margin: 46px 0 0; padding: 30px 0 0; border-top: 1px solid var(--border); }
+  .fg-faq details { border-bottom: 1px solid var(--border); padding: 14px 0; }
+  .fg-faq summary { cursor: pointer; font-size: 14.5px; font-weight: 600; }
+  .fg-faq p { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 10px 0 0; max-width: 640px; }
+  .fg-fine { margin-top: 34px; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+"""
+
+
+def _field_guide_body():
+    cta = guide_cta()
+    return f"""
+  <section class="fg-hero">
+    <div>
+      <p class="eyebrow">Atelier Valuate · Digital edition</p>
+      <h1>The 2027 Luxury Resale Pricing &amp; Inspection Field Guide</h1>
+      <p class="fg-dek">{esc(GUIDE_VALUE_PROP)}. Twenty-two pages of December 2026
+      benchmarks, platform net-payout arithmetic and the physical checks that decide
+      whether a lot is a buy — written for Whatnot, eBay, Vestiaire Collective and
+      The RealReal.</p>
+      <div class="fg-price-row">
+        <span class="fg-price">{esc(GUIDE_PRICE)}</span>
+        <span class="fg-price-meta">One-time · PDF · 22 pages · 2026–2027 edition</span>
+      </div>
+      <a class="fg-cta" id="fgBuyTop" href="{esc(cta["href"])}"{" target=\"_blank\" rel=\"noopener\"" if cta["ready"] else ""}>{esc(cta["label"])}</a>
+      <p class="fg-cta-note" id="fgBuyTopNote">{esc(cta["note"])}</p>
+    </div>
+    <div class="fg-cover">
+      <img src="{esc(GUIDE_COVER)}" width="910" height="1287"
+           alt="Cover of The 2027 Luxury Resale Pricing and Inspection Field Guide">
+    </div>
+  </section>
+
+  <section class="fg-inside">
+    <h2>What is inside</h2>
+    <ul class="fg-list">
+      <li><span class="n">01</span><span><strong>The retention ladder</strong>
+        Nineteen pieces ranked by what the December 2026 market pays against the
+        December 2026 boutique price.</span></li>
+      <li><span class="n">02</span><span><strong>2026–2027 benchmarks</strong>
+        Hermès Birkin and Kelly, Chanel Classic Flap, Goyard Saint Louis, Louis Vuitton
+        Neverfull, Dior Lady Dior, Rolex Datejust 26/28/31/36, Cartier Love and Tank,
+        Van Cleef Alhambra — with the qualifier that moves each figure.</span></li>
+      <li><span class="n">03</span><span><strong>Platform net payout</strong>
+        What eBay, Vestiaire, Whatnot, The RealReal, Watchfinder and a private sale
+        actually leave you on the same sale — using the December 2026 published fees.</span></li>
+      <li><span class="n">04</span><span><strong>The fee cliffs</strong>
+        The thresholds where one dollar of price moves a hundred of net, and how to
+        price around them.</span></li>
+      <li><span class="n">05</span><span><strong>Inspection checklists</strong>
+        Handbags, watches and jewelry: what to examine, what good looks like, and what it
+        costs when it fails.</span></li>
+      <li><span class="n">06</span><span><strong>Buy or Pass</strong>
+        The four-term formula, three worked bids, and a printable live-auction worksheet.</span></li>
+    </ul>
+  </section>
+
+  <section class="fg-faq">
+    <h2>Questions</h2>
+    <details open>
+      <summary>What do I get, exactly?</summary>
+      <p>A single PDF, 22 pages, A4, designed to be read on a phone at an auction or printed
+      and marked up. It is the 2026–2027 edition with December 2026 benchmarks.</p>
+    </details>
+    <details>
+      <summary>Is this an authentication service?</summary>
+      <p>No. The checklists are informational and educational only. The guide is not an
+      authentication, an authentication opinion, an appraisal, a certificate or a warranty,
+      and it is not affiliated with any brand named. Independent authentication is performed
+      solely by third-party providers.</p>
+    </details>
+    <details>
+      <summary>How current are the numbers?</summary>
+      <p>Retail is the brands' US boutique price in December 2026. Resale is the December 2026
+      US market level — completed-sale medians where they exist, asking prices where they do
+      not, and the guide says which for every table.</p>
+    </details>
+    <p class="fg-fine">Atelier Valuate is an independent editorial tool. All trademarks belong
+    to their respective owners. Prices in the guide are estimates for education and planning,
+    not offers, and they move daily.</p>
+  </section>
+  """
+
+
+@app.get("/field-guide")
+def field_guide():
+    return render_page(
+        title=f"{GUIDE_TITLE} — {GUIDE_PRICE} PDF",
+        description=("A 22-page digital field guide: 2026–2027 luxury resale benchmarks for "
+                     "Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef, "
+                     "platform net-payout math, inspection checklists and the Buy or Pass formula."),
+        body=_field_guide_body(),
+        canonical=f"{SITE_URL}/field-guide",
+        og_image=f"{SITE_URL}{GUIDE_COVER}",
+        og_type="product",
+        extra_head=f"<style>{FIELD_GUIDE_CSS}</style>",
+    )
+
+
 @app.get("/robots.txt")
 def robots_txt():
     return Response(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", mimetype="text/plain")
@@ -1158,7 +1320,8 @@ def robots_txt():
 
 @app.get("/sitemap.xml")
 def sitemap():
-    urls = [f"{SITE_URL}/", f"{SITE_URL}/guides", *[f"{SITE_URL}/guides/{s}" for s in GUIDES], f"{SITE_URL}/contact"]
+    urls = [f"{SITE_URL}/", f"{SITE_URL}/field-guide", f"{SITE_URL}/guides",
+            *[f"{SITE_URL}/guides/{s}" for s in GUIDES], f"{SITE_URL}/contact"]
     items = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
     return Response(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>',
@@ -1171,6 +1334,9 @@ def public_config():
     return jsonify(
         supabaseUrl="".join(os.environ.get("SUPABASE_URL", "").split()),
         supabaseAnonKey="".join(os.environ.get("SUPABASE_ANON_KEY", "").split()),
+        guideCheckoutUrl=guide_checkout_url(),
+        guidePrice=GUIDE_PRICE,
+        guideCover=GUIDE_COVER,
     )
 
 
