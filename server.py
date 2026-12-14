@@ -1230,10 +1230,9 @@ def _field_guide_body():
     <div>
       <p class="eyebrow">Atelier Valuate · Digital edition</p>
       <h1>The 2027 Luxury Resale Pricing &amp; Inspection Field Guide</h1>
-      <p class="fg-dek">{esc(GUIDE_VALUE_PROP)}. Twenty-two pages of December 2026
-      benchmarks, platform net-payout arithmetic and the physical checks that decide
-      whether a lot is a buy — written for Whatnot, eBay, Vestiaire Collective and
-      The RealReal.</p>
+      <p class="fg-dek">{esc(GUIDE_VALUE_PROP)}. Written for Whatnot, eBay, Vestiaire
+      Collective and The RealReal: the benchmarks, the fee arithmetic and the physical
+      checks that decide whether a lot is a buy.</p>
       <div class="fg-price-row">
         <span class="fg-price">{esc(GUIDE_PRICE)}</span>
         <span class="fg-price-meta">One-time · PDF · 22 pages · 2026–2027 edition</span>
