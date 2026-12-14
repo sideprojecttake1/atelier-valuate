@@ -17,6 +17,15 @@ app = Flask(__name__, static_folder="static", static_url_path="/static")
 SITE_URL = os.environ.get("SITE_URL", "https://ateliervaluate.com").rstrip("/")
 ADSENSE_CLIENT = "ca-pub-4668136611895706"
 
+GOOGLE_TAG_SNIPPET = (
+    '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-565BJ8TZ"></script>\n'
+    "<script>\n"
+    "  window.dataLayer = window.dataLayer || [];\n"
+    "  function gtag(){dataLayer.push(arguments);}\n"
+    "  gtag('js', new Date());\n"
+    "</script>\n"
+)
+
 PROMPT = """You are a senior luxury resale appraiser (watches, handbags, fine jewelry).
 Carefully inspect every visual cue in the photo BEFORE naming the model:
 - Watches: case shape, bezel (smooth vs fluted vs tachymeter), dial markers (Roman, baton, diamond, Arabic), hands, date cyclops, bracelet links (Jubilee, Oyster, President, Panthère), metal (steel, two-tone, 18k gold), and relative lug/wrist proportions (26mm vs 28mm vs 31mm vs 36mm).
@@ -177,7 +186,7 @@ def ads_txt():
 @app.get("/privacy")
 def privacy():
     return Response(
-        """<!doctype html><html><head><meta charset="utf-8"><title>Privacy Policy — Atelier Valuate</title></head>
+        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8"><title>Privacy Policy — Atelier Valuate</title></head>
         <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
         <h1>Privacy Policy</h1>
         <p>Atelier Valuate processes uploaded product photos solely to identify luxury models and estimate market pricing. Photos are not sold to third parties.</p>
@@ -191,7 +200,7 @@ def privacy():
 @app.get("/terms")
 def terms():
     return Response(
-        """<!doctype html><html><head><meta charset="utf-8"><title>Terms & Disclaimer — Atelier Valuate</title></head>
+        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8"><title>Terms & Disclaimer — Atelier Valuate</title></head>
         <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
         <h1>Terms &amp; Disclaimer</h1>
         <p>Valuations, model identifications, and production year estimates are automated market estimates for informational purposes only. They do not guarantee authenticity or constitute a formal appraisal.</p>
@@ -206,7 +215,7 @@ def terms():
 @app.get("/contact")
 def contact():
     return Response(
-        """<!doctype html><html><head><meta charset="utf-8">
+        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Contact — Atelier Valuate</title>
         <meta name="description" content="Contact the Atelier Valuate team — general questions, feedback, press, and creator collaborations.">
@@ -224,7 +233,7 @@ def contact():
 @app.get("/about")
 def about():
     return Response(
-        """<!doctype html><html><head><meta charset="utf-8"><title>About — Atelier Valuate</title></head>
+        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8"><title>About — Atelier Valuate</title></head>
         <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
         <h1>About Atelier Valuate</h1>
         <p>Atelier Valuate helps luxury buyers and resellers quickly identify designer pieces, estimate production years, and benchmark retail vs. secondary-market pricing.</p>
@@ -907,7 +916,7 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
     return f"""<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+{GOOGLE_TAG_SNIPPET}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
