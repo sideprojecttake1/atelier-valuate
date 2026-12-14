@@ -33,6 +33,9 @@ Return ONLY valid JSON with these exact keys:
   "avg_resale_price": "$X,XXX",
   "recommended_sell_price": "$X,XXX",
   "resale_notes": "2 concise sentences citing the exact visual cues observed, condition/completeness impact, and pricing strategy.",
+  "inspectPoints": [
+    "3 to 4 short physical checkpoints for this exact model (e.g. stitch count, heat-stamp font, hardware or rehaut engraving, date code or microchip, hallmark)"
+  ],
   "alternatives": [
     {
       "model": "Alternative size, metal/leather variant, or closely related reference",
@@ -44,11 +47,120 @@ Return ONLY valid JSON with these exact keys:
     }
   ]
 }
-Include 2 to 3 realistic alternatives in `alternatives` covering adjacent sizes, eras, or lookalike models. Use realistic current secondary-market USD benchmarks."""
+Include 2 to 3 realistic alternatives in `alternatives` covering adjacent sizes, eras, or lookalike models. Use realistic current secondary-market USD benchmarks.
+
+`inspectPoints` must contain 3 to 4 bullets, each one short (max ~16 words) and specific to the exact brand/model you named — the physical details a buyer would examine by hand on that piece (stitch count or density, heat-stamp lettering, hardware or rehaut engraving, date code or microchip, hallmark, clasp action, gemstone setting). Keep the wording strictly neutral and educational: describe what to look at and what it should look like. Never state or imply that the photographed item is authentic, genuine, counterfeit, fake, or a replica, and never give an authenticity verdict, certificate, or opinion."""
 
 
 def esc(value):
     return _escape(str(value), quote=True)
+
+
+# ---------------------------------------------------------------------------
+# "What to Inspect" checkpoints
+#
+# Purely informational: each point names a physical detail a buyer can examine
+# on the exact piece. Nothing here authenticates an item or expresses an
+# opinion on whether a piece is genuine.
+# ---------------------------------------------------------------------------
+
+INSPECT_POINTS_MAX = 4
+INSPECT_POINT_MAX_CHARS = 180
+
+# Neutral, category-level checkpoints used whenever the model omits
+# `inspectPoints` (or returns something unusable).
+INSPECT_FALLBACKS = {
+    "watch": (
+        "Check the caseback and between the lugs for a reference and serial engraving that matches the paperwork.",
+        "Compare dial details — markers, hands, cyclops date magnification — with the model's published layout.",
+        "Inspect the bracelet or strap junctions, end links and clasp action for even wear and clean articulation.",
+        "Look for a rehaut or crown engraving under bright light and note its depth and crispness.",
+    ),
+    "bag": (
+        "Examine the heat stamp or interior label under bright light: lettering shape, spacing, depth and edge crispness.",
+        "Check stitching along the flap, corners and strap: even spacing, tight tension and matching thread colour.",
+        "Inspect hardware plating, engraving and closure action — turnlock, clasp or zipper pull — for smoothness and finish.",
+        "Locate the date code, serial tag or microchip and note whether it matches the era of the model.",
+    ),
+    "jewelry": (
+        "Check the hallmark, stamp or engraving on the clasp or inner band under bright light for crispness and placement.",
+        "Inspect stone setting and spacing — prongs, inlay and pavé rows — for even lines and secure seats.",
+        "Test the clasp, screw or hinge mechanism for smooth, consistent action and clean seams.",
+        "Compare the motif count, width and metal tone with the model's documented proportions.",
+    ),
+}
+
+_WATCH_HINTS = (
+    "watch", "rolex", "datejust", "submariner", "daytona", "gmt", "oyster", "omega",
+    "speedmaster", "seamaster", "patek", "nautilus", "aquanaut", "audemars", "royal oak",
+    "panthère", "panthere", "santos", "tank", "chronograph", "breitling", "tudor",
+    "grand seiko", "tag heuer", "jaeger", "hublot", "vacheron", "iwc", "panerai",
+)
+_JEWELRY_HINTS = (
+    "bracelet", "necklace", "ring", "earring", "pendant", "bangle", "love", "alhambra",
+    "juste un clou", "tennis", "eternity", "hoop", "huggie", "jewelry", "jewellery",
+    "diamond", "chain", "charm", "brooch", "cuff", "hardwear",
+)
+
+
+def inspect_category(brand="", model=""):
+    """Rough category for the fallback list: watch, bag or jewelry."""
+    text = f"{brand or ''} {model or ''}".lower()
+    if any(hint in text for hint in _WATCH_HINTS):
+        return "watch"
+    if any(hint in text for hint in _JEWELRY_HINTS):
+        return "jewelry"
+    return "bag"
+
+
+def fallback_inspect_points(brand="", model=""):
+    """Category-level checkpoints in English, always safe and neutral."""
+    return list(INSPECT_FALLBACKS[inspect_category(brand, model)])
+
+
+def clean_inspect_points(raw):
+    """Normalize whatever the model returned into a short list of plain strings."""
+    items = []
+    if isinstance(raw, str):
+        raw = re.split(r"[\n;•]+", raw)
+    if isinstance(raw, (list, tuple)):
+        for entry in raw:
+            if isinstance(entry, dict):
+                entry = entry.get("point") or entry.get("text") or entry.get("label") or ""
+            text = re.sub(r"\s+", " ", str(entry or "")).strip()
+            text = text.lstrip("-–—*·•0123456789. )(")
+            text = text.strip()
+            if len(text) < 8:
+                continue
+            if len(text) > INSPECT_POINT_MAX_CHARS:
+                text = text[: INSPECT_POINT_MAX_CHARS - 1].rstrip(" ,;:") + "…"
+            items.append(text)
+    # De-duplicate while keeping order, then cap the list.
+    seen = set()
+    unique = []
+    for item in items:
+        key = item.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(item)
+    return unique[:INSPECT_POINTS_MAX]
+
+
+def with_inspect_points(data):
+    """Guarantee a usable `inspectPoints` list on an appraisal payload."""
+    raw = None
+    for key in ("inspectPoints", "inspect_points", "inspection_points", "what_to_inspect"):
+        if data.get(key):
+            raw = data.get(key)
+            break
+    points = clean_inspect_points(raw)
+    if not points:
+        points = fallback_inspect_points(data.get("brand", ""), data.get("model", ""))
+    for key in ("inspect_points", "inspection_points", "what_to_inspect"):
+        data.pop(key, None)
+    data["inspectPoints"] = points
+    return data
 
 
 @app.get("/")
@@ -83,7 +195,8 @@ def terms():
         <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
         <h1>Terms &amp; Disclaimer</h1>
         <p>Valuations, model identifications, and production year estimates are automated market estimates for informational purposes only. They do not guarantee authenticity or constitute a formal appraisal.</p>
-        <p><strong>Trademarks &amp; Independence:</strong> All luxury brand names, product names, and marketplace names (including Hermès, Chanel, Cartier, Rolex, Vestiaire Collective, Fashionphile, The RealReal, eBay, and Chrono24) are trademarks of their respective owners. Atelier Valuate is an independent price-benchmarking tool and is not affiliated with, endorsed by, or sponsored by any brand or resale platform.</p>
+        <p><strong>Inspection Checklists &amp; Authentication:</strong> Any "What to Inspect" or pre-purchase checklist on this site is informational and educational only. It is not an authentication certificate, authentication opinion, appraisal, or warranty, and no result from this site should be read as confirming or denying that an item is genuine. Independent authentication and inspection are performed solely by third-party providers, including independent specialist authenticators. Atelier Valuate does not perform authentication, does not employ authenticators, and does not act as an intermediary for any authentication provider; any arrangement you make with a third-party authenticator is solely between you and that provider, on that provider's own terms and prices.</p>
+        <p><strong>Trademarks &amp; Independence:</strong> All luxury brand names, product names, and marketplace names (including Hermès, Chanel, Cartier, Rolex, Vestiaire Collective, Fashionphile, The RealReal, eBay, and Chrono24) are trademarks of their respective owners. Links to independent authentication services such as LegitGrails and Real Authentication are provided for convenience only. Atelier Valuate is an independent price-benchmarking tool and is not affiliated with, endorsed by, sponsored by, or partnered with any brand, resale platform, or authentication provider.</p>
         <p><strong>FTC Affiliate Disclosure:</strong> As an eBay Partner and affiliate publisher, Atelier Valuate may earn a commission from qualifying purchases made through outbound marketplace links at no extra cost to you. Including a marketplace link does not imply sponsorship, affiliation, or endorsement by that platform.</p>
         <p><a href="/">Back to Atelier Valuate</a></p></body></html>""",
         mimetype="text/html",
@@ -1069,6 +1182,12 @@ def scan():
             avg_resale_price="$8,200",
             recommended_sell_price="$8,400",
             resale_notes="Demo valuation shown because OPENAI_API_KEY is not set on the server. Set OPENAI_API_KEY to enable live AI photo identification and pricing.",
+            inspectPoints=[
+                "Measure the case: the Small is about 23 × 22 mm, and the brick links should sit flat across the wrist.",
+                "Read the dial signature — “Cartier” should sit above the VII numeral with even spacing and clean edges.",
+                "Inspect the brick-link bracelet for even gaps and smooth articulation, especially near the clasp.",
+                "Check the caseback reference and serial engraving, and compare them with the warranty card.",
+            ],
             alternatives=[
                 {
                     "model": "Panthère de Cartier Medium (36.5mm × 26.7mm, Two-Tone)",
@@ -1095,7 +1214,7 @@ def scan():
     lang_name = lang_map.get((request.form.get("lang") or "en").lower(), "English")
     user_hint = (request.form.get("hint") or "").strip()[:160]
     hint_line = f"\nUser-provided context (size/material/inclusions): {user_hint}" if user_hint else ""
-    prompt_text = f"{PROMPT}{hint_line}\nWrite `resale_notes`, `why_it_differs`, and `confidence` in {lang_name}."
+    prompt_text = f"{PROMPT}{hint_line}\nWrite `resale_notes`, `why_it_differs`, `confidence`, and every `inspectPoints` bullet in {lang_name}."
 
     def call_vision(model_name, detail_level):
         return requests.post(
@@ -1117,7 +1236,7 @@ def scan():
                         ],
                     }
                 ],
-                "max_tokens": 800,
+                "max_tokens": 1000,
             },
             timeout=55,
         )
@@ -1145,7 +1264,7 @@ def scan():
 
     data = json.loads(content)
     data["demo"] = False
-    return jsonify(data)
+    return jsonify(with_inspect_points(data))
 
 
 # ---------------------------------------------------------------------------

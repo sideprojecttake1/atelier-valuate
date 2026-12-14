@@ -255,6 +255,47 @@
     border: 1px solid var(--gold); background: var(--gold-soft); color: var(--ink);
     font-size: 13px; font-weight: 600; cursor: pointer;
   }
+  /* Authentication & Inspection (informational checklist + third-party links) */
+  .inspect-box {
+    margin-top: 16px; padding: 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--bg);
+  }
+  .inspect-box .alt-title { margin-bottom: 2px; }
+  .inspect-box .ins-head {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 18px; font-weight: 600; letter-spacing: 0.01em;
+    color: var(--ink); margin: 0 0 8px; line-height: 1.2;
+  }
+  .inspect-list {
+    list-style: none; margin: 9px 0 0; padding: 0;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .inspect-list li {
+    position: relative; padding-left: 17px;
+    font-size: 12.5px; line-height: 1.5; color: var(--ink);
+  }
+  .inspect-list li::before {
+    content: "◆"; position: absolute; left: 0; top: 0;
+    color: var(--gold); font-size: 8px; line-height: 2.1;
+  }
+  .inspect-actions {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+  }
+  .auth-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 13px; border-radius: 9px;
+    border: 1px solid var(--gold); background: var(--surface); color: var(--ink);
+    font-size: 12.5px; font-weight: 600; text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .auth-link:hover { background: var(--gold); color: var(--on-ink); }
+  .auth-link span.ext { font-size: 11px; opacity: 0.7; }
+  .inspect-disclaimer {
+    font-size: 11px; line-height: 1.5; color: var(--muted);
+    margin: 11px 0 0; padding-top: 9px; border-top: 1px dashed var(--border);
+  }
+  body.noir .auth-link { background: var(--gold-soft); }
+  body.noir .auth-link:hover { background: var(--gold); color: var(--on-ink); }
   /* Condition & Full-Set toggles */
   .adj-box {
     margin: 4px 0 18px; padding: 13px 14px; border-radius: 12px;
@@ -564,6 +605,21 @@
         </div>
       </div>
 
+      <div class="inspect-box" id="inspectBox" style="display:none;">
+        <div class="ins-head" data-i18n="insTitle">Authentication &amp; Inspection</div>
+        <div class="alt-title" style="margin-bottom:0;" data-i18n="insWhat">Points to Inspect — Informational Only</div>
+        <ul class="inspect-list" id="inspectList"></ul>
+        <div class="inspect-actions">
+          <a class="auth-link" id="linkLegitGrails" href="https://legitgrails.com/" target="_blank" rel="noopener noreferrer sponsored">
+            <span data-i18n="insBtnLegit">LegitGrails — third-party authentication</span><span class="ext" aria-hidden="true">↗</span>
+          </a>
+          <a class="auth-link" id="linkRealAuth" href="https://realauthentication.com/" target="_blank" rel="noopener noreferrer sponsored">
+            <span data-i18n="insBtnReal">Real Authentication — third-party authentication</span><span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p class="inspect-disclaimer" data-i18n="insDisc">Informational checklist only — not an authentication certificate, opinion, or warranty. Independent authentication is performed solely by third-party providers; Atelier Valuate is not affiliated with any luxury brand.</p>
+      </div>
+
       <div class="partner-bar" id="partnerBar" style="display:none;">
         <span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;" data-i18n="compsLabel">Check live comps:</span>
         <a class="partner-chip" id="linkVestiaire" target="_blank" rel="sponsored noopener">Vestiaire Collective</a>
@@ -688,6 +744,14 @@ const I18N = {
     ver1: "Watches: Confirm reference & serial engraving between the lugs or on the rehaut, plus original warranty card matching the case size.",
     ver2: "Handbags: Check heat stamps, hardware engravings, and date codes or microchips (newer Chanel/LV) before finalizing resale offers.",
     ver3: "Disclaimer: Atelier Valuate provides automated market price benchmarks only and does not authenticate items. For physical authentication, use specialist platforms such as Fashionphile, Vestiaire Collective, or Chrono24 Escrow.",
+    insTitle: "Authentication & Inspection",
+    insWhat: "Points to Inspect — Informational Only",
+    insBtnLegit: "LegitGrails — third-party authentication",
+    insBtnReal: "Real Authentication — third-party authentication",
+    insDisc: "Informational checklist only — not an authentication certificate, opinion, or warranty. Independent authentication is performed solely by third-party providers; Atelier Valuate is not affiliated with any luxury brand.",
+    insFb1: "Confirm the reference, serial, or date code and check that it matches the paperwork or card.",
+    insFb2: "Inspect heat-stamp, hallmark, or engraving lettering under bright light — spacing, depth, and crispness.",
+    insFb3: "Check hardware engraving, clasp or turnlock action, stitching, edge paint, and overall wear consistency.",
     footAbout: "About", footPrivacy: "Privacy Policy", footTerms: "Terms & Disclaimer",
     scanning: "Optimizing photo and scanning market comps...",
     done: "Valuation complete.",
@@ -729,6 +793,14 @@ const I18N = {
     ver1: "Relojes: Verifica el número de referencia y serie en la caja y que coincida con la tarjeta de garantía.",
     ver2: "Bolsos: Revisa grabados, herrajes y códigos de fecha o microchip antes de cerrar una compra.",
     ver3: "Aviso: Atelier Valuate ofrece estimaciones de mercado y no autentica piezas. Para autenticación física usa Fashionphile, Vestiaire Collective o Chrono24.",
+    insTitle: "Autenticación e inspección",
+    insWhat: "Puntos a inspeccionar — solo informativo",
+    insBtnLegit: "LegitGrails — autenticación externa",
+    insBtnReal: "Real Authentication — autenticación externa",
+    insDisc: "Lista meramente informativa: no es un certificado, dictamen ni garantía de autenticidad. La autenticación independiente la realizan exclusivamente proveedores terceros; Atelier Valuate no está afiliada a ninguna marca de lujo.",
+    insFb1: "Confirma la referencia, el número de serie o el código de fecha y compáralo con los papeles o la tarjeta.",
+    insFb2: "Revisa el grabado, sello o punzón con buena luz: espaciado, profundidad y nitidez.",
+    insFb3: "Comprueba el grabado del herraje, el cierre, la costura, el sellado de bordes y la uniformidad del desgaste.",
     footAbout: "Acerca de", footPrivacy: "Privacidad", footTerms: "Términos y Aviso",
     scanning: "Optimizando foto y analizando mercado...",
     done: "Valoración completada.",
@@ -770,6 +842,14 @@ const I18N = {
     ver1: "腕表：核对表耳或内圈刻字编号与保卡尺寸型号是否一致。",
     ver2: "手袋：交易前检查烫印、五金刻字以及年份码或芯片。",
     ver3: "免责声明：Atelier Valuate仅提供市场价格参考，不提供真伪鉴定。如需实物鉴定，请选择Fashionphile、Vestiaire Collective或Chrono24等平台。",
+    insTitle: "真伪鉴定与验货参考",
+    insWhat: "需检查的要点 — 仅供参考",
+    insBtnLegit: "LegitGrails — 第三方鉴定服务",
+    insBtnReal: "Real Authentication — 第三方鉴定服务",
+    insDisc: "本清单仅供参考，不构成真伪鉴定证书、鉴定意见或任何担保。独立鉴定仅由第三方机构提供；Atelier Valuate 与任何奢侈品牌均无关联。",
+    insFb1: "核对型号、序列号或年份码，并与随附单据或保卡进行比对。",
+    insFb2: "在强光下查看烫印、印记或刻字：字距、深度与边缘清晰度。",
+    insFb3: "检查五金刻字、锁扣开合、缝线、边油以及整体磨损是否一致。",
     footAbout: "关于", footPrivacy: "隐私政策", footTerms: "条款与免责声明",
     scanning: "正在优化图片并分析市场行情...",
     done: "估价完成。",
@@ -811,6 +891,14 @@ const I18N = {
     ver1: "Montres : vérifiez le numéro de référence/série et la carte de garantie d'origine.",
     ver2: "Sacs : contrôlez marquage, bijouterie et code date ou puce avant toute transaction.",
     ver3: "Avertissement : Atelier Valuate fournit des estimations de marché et n'authentifie pas les articles. Passez par Fashionphile, Vestiaire Collective ou Chrono24 pour l'authentification.",
+    insTitle: "Authentification et inspection",
+    insWhat: "Points à vérifier — à titre informatif",
+    insBtnLegit: "LegitGrails — authentification tierce",
+    insBtnReal: "Real Authentication — authentification tierce",
+    insDisc: "Liste à titre informatif uniquement — ni certificat d'authenticité, ni avis d'expertise, ni garantie. L'authentification indépendante est assurée uniquement par des prestataires tiers ; Atelier Valuate n'est affilié à aucune marque de luxe.",
+    insFb1: "Vérifiez la référence, le numéro de série ou le code date et comparez-les aux papiers ou à la carte.",
+    insFb2: "Examinez le marquage, le poinçon ou la gravure à la lumière : espacement, profondeur et netteté.",
+    insFb3: "Contrôlez la gravure de la bijouterie, le fermoir, la couture, le tranchefil et l'usure générale.",
     footAbout: "À propos", footPrivacy: "Confidentialité", footTerms: "Conditions",
     scanning: "Optimisation de la photo et analyse...",
     done: "Estimation terminée.",
@@ -852,6 +940,14 @@ const I18N = {
     ver1: "時計：ラグや文字盤外周のシリアル番号と保証書の型番・サイズ表記を確認してください。",
     ver2: "バッグ：取引前にブランド刻印・金具・シリアルシールまたはICチップの有無を確認してください。",
     ver3: "免責事項：Atelier Valuateは市場相場の参考情報のみを提供し、真贋鑑定は行いません。鑑定が必要な場合はFashionphile、Vestiaire Collective、Chrono24等の公式鑑定をご利用ください。",
+    insTitle: "真贋鑑定と検品のご案内",
+    insWhat: "確認すべきポイント — 参考情報",
+    insBtnLegit: "LegitGrails — 第三者鑑定サービス",
+    insBtnReal: "Real Authentication — 第三者鑑定サービス",
+    insDisc: "本チェックリストは情報提供のみを目的としたものであり、真贋鑑定書・鑑定意見・保証ではありません。独立した鑑定は第三者機関のみが行い、Atelier Valuateはいかなるラグジュアリーブランドとも提携していません。",
+    insFb1: "型番・シリアル・デートコードを確認し、付属書類や保証書と照合してください。",
+    insFb2: "刻印・ホールマークを明るい光の下で確認し、字間・深さ・輪郭の鮮明さを見てください。",
+    insFb3: "金具の刻印、クラスプや留め具の作動、縫製、コバ処理、摩耗の均一性を確認してください。",
     footAbout: "概要", footPrivacy: "プライバシー", footTerms: "利用規約・免責",
     scanning: "画像を最適化して相場を分析中...",
     done: "査定が完了しました。",
@@ -893,6 +989,14 @@ const I18N = {
     ver1: "시계: 케이스 러그 또는 리하울 각인 번호와 보증서의 모델·사이즈 표기를 대조하세요.",
     ver2: "핸드백: 거래 전 로고 각인, 하드웨어 마감, 시리얼 스티커 또는 내장 칩 여부를 확인하세요.",
     ver3: "면책 고지: Atelier Valuate는 시장 시세 참고 정보만 제공하며 정품 감정을 수행하지 않습니다. 실물 감정이 필요하면 Fashionphile, Vestiaire Collective, Chrono24 등의 공식 감정 서비스를 이용하세요.",
+    insTitle: "정품 감정 및 검수 안내",
+    insWhat: "확인할 항목 — 참고용 안내",
+    insBtnLegit: "LegitGrails — 전문 감정 서비스",
+    insBtnReal: "Real Authentication — 전문 감정 서비스",
+    insDisc: "안내용 체크리스트일 뿐, 정품 인증서·감정 의견·보증이 아닙니다. 독립적 감정은 전적으로 제3자 전문 업체가 수행하며, Atelier Valuate는 어떤 명품 브랜드와도 제휴 관계가 없습니다.",
+    insFb1: "모델명, 시리얼, 데이트 코드를 확인하고 보증서나 동봉 서류와 대조하세요.",
+    insFb2: "밝은 빛 아래에서 각인·핀·로고 각인의 자간, 깊이, 선명도를 살펴보세요.",
+    insFb3: "하드웨어 각인, 잠금장치 작동, 스티치, 엣지 마감, 전체 마모 편차를 확인하세요.",
     footAbout: "소개", footPrivacy: "개인정보처리방침", footTerms: "이용약관 및 면책",
     scanning: "사진 최적화 및 시세 분석 중...",
     done: "시세 분석이 완료되었습니다.",
@@ -924,6 +1028,9 @@ function applyLang(lang) {
     const k = el.dataset.i18n;
     if (dict[k]) el.textContent = dict[k];
   });
+  // The checklist falls back to localized copy until a scan supplies its own bullets.
+  var insBoxEl = document.getElementById("inspectBox");
+  if (insBoxEl && insBoxEl.style.display !== "none") renderInspectPoints(activeInspectPoints);
   if (window.gdPayload) renderGreatDeals(window.gdPayload);
 }
 document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
@@ -1287,6 +1394,7 @@ function saveScanHistory(data) {
     confidence: data.confidence, avg_retail_price: data.avg_retail_price,
     avg_resale_price: data.avg_resale_price, recommended_sell_price: data.recommended_sell_price,
     resale_notes: data.resale_notes, alternatives: data.alternatives || [],
+    inspectPoints: data.inspectPoints || [],
     thumb: data.thumb || ""
   };
   if (sbClient && sbUser) {
@@ -1350,6 +1458,35 @@ function computeArchetype(item) {
   return { retention, icon, label, blurb };
 }
 
+/* ── Authentication & Inspection panel ──
+   `activeInspectPoints` holds the current piece's informational checkpoints.
+   They are educational details only: never an authenticity verdict. */
+var activeInspectPoints = [];
+
+function inspectFallbackPoints() {
+  const d = I18N[currentLang] || I18N.en;
+  return [d.insFb1, d.insFb2, d.insFb3].filter(Boolean);
+}
+
+function renderInspectPoints(points) {
+  const box = document.getElementById("inspectBox");
+  const list = document.getElementById("inspectList");
+  if (!box || !list) return;
+  const items = (Array.isArray(points) ? points : [])
+    .map(p => String(p || "").replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, 4);
+  const shown = items.length ? items : inspectFallbackPoints();
+  if (!shown.length) { box.style.display = "none"; return; }
+  list.innerHTML = "";
+  shown.forEach(point => {
+    const li = document.createElement("li");
+    li.textContent = point;
+    list.appendChild(li);
+  });
+  box.style.display = "block";
+}
+
 function showValuation(brand, item, isPrimary) {
   hasLiveResult = true;
   const sameCard = item === activeCardData;
@@ -1370,6 +1507,9 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("adjBox").style.display = "block";
   document.getElementById("dealBox").style.display = "block";
   document.getElementById("payoutBox").style.display = "block";
+  const scannedPoints = (item.inspectPoints || []).filter(Boolean);
+  if (scannedPoints.length) activeInspectPoints = scannedPoints;
+  renderInspectPoints(activeInspectPoints);
   applyAdjustments();
 
   const cleanModel = (item.model || "").replace(/\s*\([^)]*\)/g, "").trim();
@@ -1552,6 +1692,12 @@ document.getElementById("sampleBtn").addEventListener("click", () => {
     avg_resale_price: "$12,200",
     recommended_sell_price: "$12,500",
     resale_notes: "Sample benchmark: a current 31mm fluted/Jubilee Datejust trades above its $9,550 boutique price because allocation is short, especially as a full set with box and warranty card.",
+    inspectPoints: [
+      "Check the rehaut engraving — “ROLEX ROLEX ROLEX” should repeat evenly, with sharp edges and clean alignment to the minute track.",
+      "Look at the fluted bezel: uniform ridges and crisp corners, with no softening or polish build-up between the flutes.",
+      "Confirm the model reference and serial between the lugs with a loupe and match them to the warranty card date.",
+      "Inspect the Jubilee bracelet — five-piece semi-circular links, polished centre links, and no lateral stretch at the clasp."
+    ],
     alternatives: [
       { model: "Rolex Datejust 26mm (Classic Vintage)", likely_year: "1998–2010", avg_retail_price: "$8,200", avg_resale_price: "$7,100", recommended_sell_price: "$7,300", why_it_differs: "Petite 26mm case, now discontinued; trades below its last list price." },
       { model: "Rolex Datejust 36mm (Steel / Fluted)", likely_year: "2018–2023", avg_retail_price: "$9,900", avg_resale_price: "$12,100", recommended_sell_price: "$12,400", why_it_differs: "Larger 36mm case; the deepest buyer pool of the three." }
@@ -1572,11 +1718,12 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 
   hasLiveResult = false;
   activeCardData = null;
+  activeInspectPoints = [];
   resetAdjustments();
   applyLang(currentLang);   // restores the panel's original placeholder copy
   ["resRetail", "resResale", "resRec"].forEach(id => { document.getElementById(id).textContent = "—"; });
   document.getElementById("archetypeBadge").style.display = "none";
-  ["adjBox", "dealBox", "payoutBox", "partnerBar", "altBox"].forEach(id => { document.getElementById(id).style.display = "none"; });
+  ["adjBox", "dealBox", "payoutBox", "inspectBox", "partnerBar", "altBox"].forEach(id => { document.getElementById(id).style.display = "none"; });
   document.getElementById("askingInput").value = "";
   document.getElementById("dealVerdict").textContent = "";
   document.getElementById("altList").innerHTML = "";
