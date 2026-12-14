@@ -2263,7 +2263,7 @@ def _supabase_profile_is_pro(user):
     try:
         resp = requests.get(
             f"{base}/rest/v1/profiles",
-            params={"id": f"eq.{uid}", "select": "is_pro,plan,tier", "limit": "1"},
+            params={"id": f"eq.{uid}", "select": "*", "limit": "1"},
             headers={"apikey": key, "Authorization": f"Bearer {key}"},
             timeout=6,
         )

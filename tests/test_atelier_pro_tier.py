@@ -15,10 +15,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import server  # noqa: E402
 
+# The harness below replaces the module attribute; keep the real function here.
+REAL_PROFILE_CHECK = server._supabase_profile_is_pro
+
 
 MODELS = [
-    ("Rolex Datejust 31mm", "watch"),
-    ("Chanel Classic Flap Medium", "handbag"),
+    ("Rolex Datejust 31mm", "watch"),    ("Chanel Classic Flap Medium", "handbag"),
     ("Cartier Love Bracelet Classic", "jewelry"),
     ("Hermès Kelly 28 Sellier", "handbag"),
     ("Omega Speedmaster Moonwatch Hesalite", "watch"),
@@ -255,6 +257,51 @@ class TierHelperTests(ProTierHarness):
         os.environ["PRO_CHECKOUT_URL"] = "  https://buy.stripe.com/test_$12  "
         self.assertTrue(server.pro_checkout_ready())
         self.assertEqual(server.pro_checkout_url(), "https://buy.stripe.com/test_$12")
+
+
+class SupabaseProfileLookupTests(ProTierHarness):
+    """The profiles-table hook a Stripe-driven membership write lands in."""
+
+    class Resp:
+        def __init__(self, status, payload):
+            self.status_code = status
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    def setUp(self):
+        super().setUp()
+        os.environ["SUPABASE_URL"] = "https://example.supabase.co"
+        os.environ["SUPABASE_SERVICE_ROLE_KEY"] = "service-role-key"
+        self._orig_get = server.requests.get
+
+    def tearDown(self):
+        server.requests.get = self._orig_get
+        super().tearDown()
+
+    def profile(self, status, payload):
+        server.requests.get = lambda url, **kwargs: self.Resp(status, payload)
+        return REAL_PROFILE_CHECK({"id": "user-123"})
+
+    def test_is_pro_column(self):
+        self.assertTrue(self.profile(200, [{"id": "user-123", "is_pro": True}]))
+
+    def test_plan_column(self):
+        self.assertTrue(self.profile(200, [{"id": "user-123", "plan": "atelier_pro"}]))
+
+    def test_free_row(self):
+        self.assertFalse(self.profile(200, [{"id": "user-123", "is_pro": False, "plan": "free"}]))
+
+    def test_missing_table_falls_through_to_none(self):
+        self.assertIsNone(self.profile(404, {"message": "relation does not exist"}))
+
+    def test_unreachable_does_not_raise(self):
+        def boom(url, **kwargs):
+            raise server.requests.RequestException("offline")
+
+        server.requests.get = boom
+        self.assertIsNone(REAL_PROFILE_CHECK({"id": "user-123"}))
 
 
 class PublicConfigAndStatusTests(ProTierHarness):
