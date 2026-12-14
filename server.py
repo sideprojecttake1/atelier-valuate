@@ -1222,8 +1222,8 @@ FIELD_GUIDE_CSS = """
   .fg-price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 22px 0 6px; }
   .fg-price { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 40px; line-height: 1; }
   .fg-price-meta { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-  .promo-pill { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
-    margin: 0 0 16px; padding: 7px 15px; border-radius: 999px; border: 1px solid rgba(166,124,82,0.5);
+  .promo-pill { display: block; width: fit-content; max-width: 100%;
+    margin: 0 0 6px; padding: 7px 15px; border-radius: 999px; border: 1px solid rgba(166,124,82,0.5);
     background: #F5EFE6; font-size: 12px; line-height: 1.45; letter-spacing: 0.02em; color: #161412; }
   .promo-pill strong { color: #A67C52; font-weight: 700; letter-spacing: 0.09em; }
   .fg-cta { display: inline-block; margin-top: 14px; background: #161412; color: #F7F4EF;
