@@ -55,6 +55,26 @@ def guide_cta():
         "note": f"Coming soon — or email {GUIDE_NOTIFY_EMAIL} and we will send it the day it opens",
     }
 
+# ---------------------------------------------------------------------------
+# EARLY75 — early-bird launch promo
+#
+# 75% off the first month of Atelier Pro ($12/mo → $3/mo) and 75% off the
+# 2027 Field Guide ($19 → $4.75). The code itself is redeemed at checkout;
+# these strings only drive the on-site badge, so they stay in one place.
+# ---------------------------------------------------------------------------
+PROMO_CODE = "EARLY75"
+PROMO_DISCOUNT = "75%"
+PROMO_PRO_PRICE = "$3/mo"        # 75% off the $12/mo Pro membership, first month
+PROMO_GUIDE_PRICE = "$4.75"      # 75% off the $19 Field Guide
+
+
+def promo_line(price, first_month=False):
+    """The EARLY75 badge copy for a price, code wrapped for emphasis."""
+    suffix = " first month" if first_month else ""
+    return (f'Use code <strong>{esc(PROMO_CODE)}</strong> for '
+            f'{esc(PROMO_DISCOUNT)} off ({esc(price)}{suffix})')
+
+
 GOOGLE_TAG_SNIPPET = (
     '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-565BJ8TZ"></script>\n'
     "<script>\n"
@@ -1202,6 +1222,10 @@ FIELD_GUIDE_CSS = """
   .fg-price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 22px 0 6px; }
   .fg-price { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 40px; line-height: 1; }
   .fg-price-meta { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .promo-pill { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+    margin: 0 0 16px; padding: 7px 15px; border-radius: 999px; border: 1px solid rgba(166,124,82,0.5);
+    background: #F5EFE6; font-size: 12px; line-height: 1.45; letter-spacing: 0.02em; color: #161412; }
+  .promo-pill strong { color: #A67C52; font-weight: 700; letter-spacing: 0.09em; }
   .fg-cta { display: inline-block; margin-top: 14px; background: #161412; color: #F7F4EF;
     text-decoration: none; padding: 15px 26px; border-radius: 999px; font-size: 12.5px;
     font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid #161412; }
@@ -1237,6 +1261,7 @@ def _field_guide_body():
         <span class="fg-price">{esc(GUIDE_PRICE)}</span>
         <span class="fg-price-meta">One-time · PDF · 22 pages · 2026–2027 edition</span>
       </div>
+      <p class="promo-pill">{promo_line(PROMO_GUIDE_PRICE)}</p>
       <a class="fg-cta" id="fgBuyTop" href="{esc(cta["href"])}"{" target=\"_blank\" rel=\"noopener\"" if cta["ready"] else ""}>{esc(cta["label"])}</a>
       <p class="fg-cta-note" id="fgBuyTopNote">{esc(cta["note"])}</p>
     </div>
@@ -1336,6 +1361,10 @@ def public_config():
         guideCheckoutUrl=guide_checkout_url(),
         guidePrice=GUIDE_PRICE,
         guideCover=GUIDE_COVER,
+        promoCode=PROMO_CODE,
+        promoDiscount=PROMO_DISCOUNT,
+        promoProPrice=PROMO_PRO_PRICE,
+        promoGuidePrice=PROMO_GUIDE_PRICE,
         proPrice=PRO_PRICE,
         proCheckoutUrl=pro_checkout_href(),
         proCheckoutReady=pro_checkout_ready(),

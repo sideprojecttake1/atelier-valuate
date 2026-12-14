@@ -47,6 +47,14 @@ class GuideCheckoutConfigTests(unittest.TestCase):
         self.assertEqual(payload["guidePrice"], server.GUIDE_PRICE)
         self.assertEqual(payload["guideCover"], server.GUIDE_COVER)
 
+    def test_public_config_exposes_the_early75_promo(self):
+        client = server.app.test_client()
+        payload = client.get("/api/public-config").get_json()
+        self.assertEqual(payload["promoCode"], server.PROMO_CODE)
+        self.assertEqual(payload["promoDiscount"], server.PROMO_DISCOUNT)
+        self.assertEqual(payload["promoProPrice"], server.PROMO_PRO_PRICE)
+        self.assertEqual(payload["promoGuidePrice"], server.PROMO_GUIDE_PRICE)
+
 
 class GuidePageTests(unittest.TestCase):
     def test_page_renders_with_notify_fallback(self):
@@ -66,6 +74,14 @@ class GuidePageTests(unittest.TestCase):
             html = client.get("/field-guide").get_data(as_text=True)
         self.assertIn("https://gumroad.com/l/field-guide", html)
         self.assertNotIn("Notify me when it", html)
+
+    def test_page_shows_the_early75_promo_pill(self):
+        client = server.app.test_client()
+        html = client.get("/field-guide").get_data(as_text=True)
+        self.assertIn("EARLY75", html)
+        self.assertIn(server.PROMO_GUIDE_PRICE, html)
+        self.assertIn("75% off", html)
+        self.assertIn(server.GUIDE_PRICE, html)  # the full price stays visible
 
     def test_sitemap_lists_the_guide(self):
         client = server.app.test_client()

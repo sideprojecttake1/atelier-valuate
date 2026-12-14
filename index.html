@@ -538,6 +538,22 @@
   }
   footer a { color: var(--muted); text-decoration: none; margin-right: 14px; }
   footer a:hover { color: var(--ink); }
+  /* ── EARLY75 early-bird promo pill ── */
+  .promo-pill {
+    display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 8px;
+    margin: 14px 0 0; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--gold); background: var(--gold-soft);
+    font-size: 11.8px; line-height: 1.45; letter-spacing: 0.02em; color: var(--ink);
+  }
+  .promo-pill strong {
+    color: var(--gold); font-weight: 700; letter-spacing: 0.09em;
+  }
+  .promo-pill.fg-promo {
+    margin: 0 0 16px; border-color: rgba(201,169,98,0.55);
+    background: rgba(201,169,98,0.12); color: #EFE6D4;
+  }
+  .promo-pill.fg-promo strong { color: #C9A962; }
+
   /* ── The 2027 Resale Field Guide ── */
   .field-guide {
     margin-top: 34px; border-radius: 20px; overflow: hidden;
@@ -806,6 +822,7 @@
           <span class="fg-price" id="fgPrice">$19</span>
           <span class="fg-price-meta">One-time · PDF · 22 pages</span>
         </div>
+        <p class="promo-pill fg-promo" id="fgPromo">Use code <strong>EARLY75</strong> for 75% off ($4.75)</p>
         <a class="fg-btn" id="fgCta" href="mailto:hello@ateliervaluate.com?subject=2027%20Resale%20Field%20Guide">Notify me when it&#39;s live</a>
         <p class="fg-note" id="fgNote">Coming soon — or email hello@ateliervaluate.com and we will send it the day it opens.</p>
         <p class="fg-fine">Informational only: not an authentication service, appraisal, or affiliated with any brand named.</p>
@@ -880,6 +897,10 @@ const AFFILIATE_PARAMS = {
   chrono24: ""
 };
 
+/* EARLY75 early-bird promo — the defaults mirror the server constants; the
+   public config refreshes them at load so the badge never drifts. */
+const PROMO = { code: "EARLY75", discount: "75%", proPrice: "$3/mo", guidePrice: "$4.75" };
+
 const I18N = {
   en: {
     tagline: "Luxury Resale Intelligence",
@@ -942,7 +963,9 @@ const I18N = {
     gdVaultTitle: "The Vault · 41–75% below benchmark",
     gdVaultSub: "Top-rated sellers only · 99%+ positive on 50+ ratings",
     gdVaultLockTitle: "{count} vault deals are locked",
-    gdVaultLockCopy: "Atelier Pro opens The Vault: 41–75% below benchmark, only from sellers at 99%+ on 50+ ratings."
+    gdVaultLockCopy: "Atelier Pro opens The Vault: 41–75% below benchmark, only from sellers at 99%+ on 50+ ratings.",
+    gdPromo: "Use code {code} for 75% off ({price} first month)",
+    fgPromo: "Use code {code} for 75% off ({price})"
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -1005,7 +1028,9 @@ const I18N = {
     gdVaultTitle: "The Vault · 41–75% por debajo del referente",
     gdVaultSub: "Solo vendedores top · 99%+ positivo en 50+ valoraciones",
     gdVaultLockTitle: "{count} ofertas de The Vault están bloqueadas",
-    gdVaultLockCopy: "Atelier Pro abre The Vault: 41–75% por debajo del referente, solo de vendedores con 99%+ en 50+ valoraciones."
+    gdVaultLockCopy: "Atelier Pro abre The Vault: 41–75% por debajo del referente, solo de vendedores con 99%+ en 50+ valoraciones.",
+    gdPromo: "Usa el código {code} para 75% de descuento ({price} el primer mes)",
+    fgPromo: "Usa el código {code} para 75% de descuento ({price})"
   },
   zh: {
     tagline: "奢侈品二手估价分析",
@@ -1068,7 +1093,9 @@ const I18N = {
     gdVaultTitle: "The Vault · 低于基准价 41–75%",
     gdVaultSub: "仅限顶级卖家 · 99%+ 好评、50+ 条评价",
     gdVaultLockTitle: "{count} 件 Vault 商品已锁定",
-    gdVaultLockCopy: "Atelier Pro 解锁 The Vault：低于基准价 41–75%，仅限 99%+ 好评、50+ 条评价的卖家。"
+    gdVaultLockCopy: "Atelier Pro 解锁 The Vault：低于基准价 41–75%，仅限 99%+ 好评、50+ 条评价的卖家。",
+    gdPromo: "使用优惠码 {code} 享 75% 折扣（首月 {price}）",
+    fgPromo: "使用优惠码 {code} 享 75% 折扣（{price}）"
   },
   fr: {
     tagline: "Intelligence Revente de Luxe",
@@ -1131,7 +1158,9 @@ const I18N = {
     gdVaultTitle: "The Vault · 41–75 % sous la référence",
     gdVaultSub: "Vendeurs 99 %+ uniquement · 50 avis ou plus",
     gdVaultLockTitle: "{count} offres The Vault sont verrouillées",
-    gdVaultLockCopy: "Atelier Pro ouvre The Vault : 41–75 % sous la référence, chez des vendeurs notés 99 %+ sur 50 avis ou plus."
+    gdVaultLockCopy: "Atelier Pro ouvre The Vault : 41–75 % sous la référence, chez des vendeurs notés 99 %+ sur 50 avis ou plus.",
+    gdPromo: "Code {code} : 75 % de réduction ({price} le premier mois)",
+    fgPromo: "Code {code} : 75 % de réduction ({price})"
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",
@@ -1194,7 +1223,9 @@ const I18N = {
     gdVaultTitle: "The Vault · 基準より41〜75%安",
     gdVaultSub: "高評価セラーのみ · 99%以上・50件以上の評価",
     gdVaultLockTitle: "{count} 件の Vault 商品はロック中",
-    gdVaultLockCopy: "Atelier Pro で The Vault を解放：基準より41〜75%安、50件以上の評価で99%以上のセラーのみ。"
+    gdVaultLockCopy: "Atelier Pro で The Vault を解放：基準より41〜75%安、50件以上の評価で99%以上のセラーのみ。",
+    gdPromo: "コード {code} で 75% オフ（初月 {price}）",
+    fgPromo: "コード {code} で 75% オフ（{price}）"
   },
   ko: {
     tagline: "럭셔리 리셀 시세 인텔리전스",
@@ -1257,7 +1288,9 @@ const I18N = {
     gdVaultTitle: "The Vault · 기준가 대비 41–75% 저렴",
     gdVaultSub: "우수 판매자만 · 99% 이상 긍정 평가 50건 이상",
     gdVaultLockTitle: "{count}개의 Vault 매물이 잠겨 있습니다",
-    gdVaultLockCopy: "Atelier Pro에서 The Vault가 열립니다: 기준가 대비 41–75% 저렴, 50건 이상 평가에 99% 이상인 판매자만."
+    gdVaultLockCopy: "Atelier Pro에서 The Vault가 열립니다: 기준가 대비 41–75% 저렴, 50건 이상 평가에 99% 이상인 판매자만.",
+    gdPromo: "코드 {code} 사용 시 75% 할인 (첫 달 {price})",
+    fgPromo: "코드 {code} 사용 시 75% 할인 ({price})"
   }
 };
 
@@ -1278,6 +1311,7 @@ function applyLang(lang) {
   var insBoxEl = document.getElementById("inspectBox");
   if (insBoxEl && insBoxEl.style.display !== "none") renderInspectPoints(activeInspectPoints);
   if (window.gdPayload) renderGreatDeals(window.gdPayload);
+  renderFgPromo();
 }
 document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
 applyLang(currentLang);
@@ -1547,12 +1581,26 @@ function gdAuthHeaders(extra) {
 }
 
 /* ── Field Guide storefront: swap in the configured checkout link ── */
+function renderFgPromo() {
+  const el = document.getElementById("fgPromo");
+  if (!el) return;
+  const d = gdDict();
+  const parts = (d.fgPromo || "Use code {code} for 75% off ({price})").split("{code}");
+  const code = document.createElement("strong");
+  code.textContent = PROMO.code;
+  el.replaceChildren(parts[0], code, (parts[1] || "").replace("{price}", PROMO.guidePrice));
+}
+
 async function initFieldGuide() {
   try {
     const cfg = await fetch("/api/public-config").then(r => r.json());
     const cta = document.getElementById("fgCta");
     if (!cta) return;
     if (cfg.guidePrice) document.getElementById("fgPrice").textContent = cfg.guidePrice;
+    if (cfg.promoCode) PROMO.code = cfg.promoCode;
+    if (cfg.promoProPrice) PROMO.proPrice = cfg.promoProPrice;
+    if (cfg.promoGuidePrice) PROMO.guidePrice = cfg.promoGuidePrice;
+    renderFgPromo();
     if (cfg.guideCheckoutUrl) {
       cta.href = cfg.guideCheckoutUrl;
       cta.target = "_blank";
@@ -2271,6 +2319,15 @@ function gdLockCard(payload, variant) {
     });
     card.appendChild(list);
   }
+
+  const promo = document.createElement("p");
+  promo.className = "promo-pill";
+  const promoTpl = d.gdPromo || "Use code {code} for 75% off ({price} first month)";
+  const promoParts = promoTpl.split("{code}");
+  const promoCode = document.createElement("strong");
+  promoCode.textContent = PROMO.code;
+  promo.append(promoParts[0], promoCode, (promoParts[1] || "").replace("{price}", PROMO.proPrice));
+  card.appendChild(promo);
 
   const cta = document.createElement("a");
   cta.className = "gd-lock-cta";
