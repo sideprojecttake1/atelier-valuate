@@ -474,6 +474,63 @@
   body.noir .gd-page-btn:hover:not(:disabled) { background: rgba(166,124,82,0.16); color: var(--ink); }
   body.noir .gd-page-label { color: var(--gold); }
 
+  /* ── Atelier Pro ($12/mo) lock card + The Vault ── */
+  .gd-head-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .gd-pro-badge {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700;
+    color: var(--gold); border: 1px solid var(--gold); background: var(--gold-soft);
+    border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+  }
+  .gd-pro-badge[hidden] { display: none; }
+  .gd-lock-card {
+    grid-column: 1 / -1;
+    border: 1px solid var(--gold); border-radius: 16px; padding: 26px 24px 24px;
+    background: linear-gradient(150deg, rgba(166,124,82,0.14), rgba(166,124,82,0.04) 58%, transparent);
+    display: flex; flex-direction: column; align-items: flex-start;
+  }
+  .gd-lock-eyebrow {
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700;
+  }
+  .gd-lock-title {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px; line-height: 1.15;
+    font-weight: 600; margin: 6px 0 8px; letter-spacing: 0.005em;
+  }
+  .gd-lock-copy { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 0; max-width: 640px; }
+  .gd-lock-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 7px; width: 100%; }
+  @media (min-width: 720px) { .gd-lock-list { grid-template-columns: 1fr 1fr; } }
+  .gd-lock-list li {
+    display: grid; grid-template-columns: 16px 1fr; gap: 8px;
+    font-size: 12.5px; line-height: 1.45; color: var(--ink);
+  }
+  .gd-lock-list li::before { content: "◆"; color: var(--gold); font-size: 9px; line-height: 1.9; }
+  .gd-lock-cta {
+    margin-top: 18px; display: inline-flex; align-items: center; justify-content: center;
+    padding: 13px 24px; border-radius: 999px; background: var(--ink); color: var(--on-ink);
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .gd-lock-cta:hover { background: var(--gold); color: #fff; }
+  .gd-lock-fine { margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+  .gd-vault { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--border); }
+  .gd-vault[hidden] { display: none; }
+  .gd-vault-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .gd-vault-head h3 {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px;
+    font-weight: 600; margin: 0; line-height: 1.2;
+  }
+  .gd-vault-head p { margin: 0; font-size: 11.5px; color: var(--muted); }
+  .gd-vault-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 560px) { .gd-vault-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .gd-vault-grid { grid-template-columns: repeat(3, 1fr); } }
+  .gd-vault-grid .gd-lock-card { padding: 22px 20px; }
+  .gd-vault-grid .gd-lock-title { font-size: 21px; }
+  body.noir .gd-lock-cta { background: var(--gold); color: #fff; }
+  body.noir .gd-lock-cta:hover { background: var(--on-ink); color: var(--ink); }
+
   footer {
     margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
@@ -713,9 +770,19 @@
         <h2 id="gdHeading" data-i18n="gdTitle">Priced under the resale benchmark</h2>
         <p class="gd-sub" data-i18n="gdSub">Listings capped below each model's average resale value — watches, handbags and jewelry worth buying preloved.</p>
       </div>
-      <span class="gd-source" id="gdSource"></span>
+      <div class="gd-head-tags">
+        <span class="gd-pro-badge" id="gdProBadge" hidden>Atelier Pro</span>
+        <span class="gd-source" id="gdSource"></span>
+      </div>
     </div>
     <div class="gd-grid" id="gdGrid" aria-live="polite"></div>
+    <section class="gd-vault" id="gdVault" aria-labelledby="gdVaultTitle" hidden>
+      <div class="gd-vault-head">
+        <h3 id="gdVaultTitle" data-i18n="gdVaultTitle">The Vault · 41–75% below benchmark</h3>
+        <p data-i18n="gdVaultSub">Top-rated sellers only · 99%+ positive on 50+ ratings</p>
+      </div>
+      <div class="gd-vault-grid" id="gdVaultGrid"></div>
+    </section>
     <nav class="gd-pagination" id="gdPagination" aria-label="Great Deals pages" hidden></nav>
     <p class="gd-foot" data-i18n="gdFoot">Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you.</p>
   </section>
@@ -861,7 +928,21 @@ const I18N = {
     gdEmpty: "Deal listings are unavailable right now — refresh in a moment.",
     gdPrev: "← Previous",
     gdNext: "Next →",
-    gdPageOf: "Page {page} of {total} · {count} deals"
+    gdPageOf: "Page {page} of {total} · {count} deals",
+    gdProBadge: "Atelier Pro",
+    gdLockEyebrow: "Atelier Pro · $12/mo",
+    gdLockTitle: "{count} more deals are inside the Atelier",
+    gdLockCopy: "Page 1 shows deals up to 40% below benchmark. Atelier Pro opens every page and The Vault — 41–75% below benchmark from 99%+ top-rated sellers.",
+    gdLockBullet1: "All six pages of Great Deals",
+    gdLockBullet2: "The Vault: 41–75% below benchmark",
+    gdLockBullet3: "99%+ top-rated sellers only",
+    gdLockCta: "Unlock Atelier Pro — $12/mo",
+    gdLockFine: "Cancel anytime · secure Stripe checkout",
+    gdLockFineWait: "Early access — email hello@ateliervaluate.com for your $12/mo link",
+    gdVaultTitle: "The Vault · 41–75% below benchmark",
+    gdVaultSub: "Top-rated sellers only · 99%+ positive on 50+ ratings",
+    gdVaultLockTitle: "{count} vault deals are locked",
+    gdVaultLockCopy: "Atelier Pro opens The Vault: 41–75% below benchmark, only from sellers at 99%+ on 50+ ratings."
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -910,7 +991,21 @@ const I18N = {
     gdEmpty: "No hay ofertas disponibles ahora — actualiza en un momento.",
     gdPrev: "← Anterior",
     gdNext: "Siguiente →",
-    gdPageOf: "Página {page} de {total} · {count} ofertas"
+    gdPageOf: "Página {page} de {total} · {count} ofertas",
+    gdProBadge: "Atelier Pro",
+    gdLockEyebrow: "Atelier Pro · 12 $/mes",
+    gdLockTitle: "{count} ofertas más están dentro del Atelier",
+    gdLockCopy: "La página 1 muestra ofertas hasta un 40% por debajo del referente. Atelier Pro abre todas las páginas y The Vault — 41–75% por debajo, solo de vendedores con 99%+ de valoraciones positivas.",
+    gdLockBullet1: "Las seis páginas de Grandes Ofertas",
+    gdLockBullet2: "The Vault: 41–75% por debajo del referente",
+    gdLockBullet3: "Solo vendedores top con 99%+",
+    gdLockCta: "Activar Atelier Pro — 12 $/mes",
+    gdLockFine: "Cancela cuando quieras · pago seguro con Stripe",
+    gdLockFineWait: "Acceso anticipado: escribe a hello@ateliervaluate.com y te enviamos tu enlace de 12 $/mes",
+    gdVaultTitle: "The Vault · 41–75% por debajo del referente",
+    gdVaultSub: "Solo vendedores top · 99%+ positivo en 50+ valoraciones",
+    gdVaultLockTitle: "{count} ofertas de The Vault están bloqueadas",
+    gdVaultLockCopy: "Atelier Pro abre The Vault: 41–75% por debajo del referente, solo de vendedores con 99%+ en 50+ valoraciones."
   },
   zh: {
     tagline: "奢侈品二手估价分析",
@@ -959,7 +1054,21 @@ const I18N = {
     gdEmpty: "暂时无法获取优惠商品，请稍后刷新。",
     gdPrev: "← 上一页",
     gdNext: "下一页 →",
-    gdPageOf: "第 {page} 页，共 {total} 页 · {count} 件商品"
+    gdPageOf: "第 {page} 页，共 {total} 页 · {count} 件商品",
+    gdProBadge: "Atelier Pro",
+    gdLockEyebrow: "Atelier Pro · 每月 $12",
+    gdLockTitle: "还有 {count} 件特价在 Atelier 内",
+    gdLockCopy: "第 1 页展示低于基准价最多 40% 的商品。Atelier Pro 解锁全部页面与 The Vault：低于基准价 41–75%，仅限 99%+ 好评卖家。",
+    gdLockBullet1: "全部六页特价商品",
+    gdLockBullet2: "The Vault：低于基准价 41–75%",
+    gdLockBullet3: "仅限 99%+ 好评卖家",
+    gdLockCta: "开通 Atelier Pro — 每月 $12",
+    gdLockFine: "随时取消 · Stripe 安全付款",
+    gdLockFineWait: "抢先体验——发邮件至 hello@ateliervaluate.com 获取每月 $12 链接",
+    gdVaultTitle: "The Vault · 低于基准价 41–75%",
+    gdVaultSub: "仅限顶级卖家 · 99%+ 好评、50+ 条评价",
+    gdVaultLockTitle: "{count} 件 Vault 商品已锁定",
+    gdVaultLockCopy: "Atelier Pro 解锁 The Vault：低于基准价 41–75%，仅限 99%+ 好评、50+ 条评价的卖家。"
   },
   fr: {
     tagline: "Intelligence Revente de Luxe",
@@ -1008,7 +1117,21 @@ const I18N = {
     gdEmpty: "Aucune annonce disponible pour le moment — actualisez dans un instant.",
     gdPrev: "← Précédent",
     gdNext: "Suivant →",
-    gdPageOf: "Page {page} sur {total} · {count} annonces"
+    gdPageOf: "Page {page} sur {total} · {count} annonces",
+    gdProBadge: "Atelier Pro",
+    gdLockEyebrow: "Atelier Pro · 12 $/mois",
+    gdLockTitle: "{count} offres de plus vous attendent dans l'Atelier",
+    gdLockCopy: "La page 1 affiche les offres jusqu'à 40 % sous la référence. Atelier Pro ouvre toutes les pages et The Vault — 41–75 % sous la référence, uniquement chez des vendeurs notés 99 %+.",
+    gdLockBullet1: "Les six pages de Bonnes Affaires",
+    gdLockBullet2: "The Vault : 41–75 % sous la référence",
+    gdLockBullet3: "Vendeurs 99 %+ uniquement",
+    gdLockCta: "Activer Atelier Pro — 12 $/mois",
+    gdLockFine: "Résiliable à tout moment · paiement sécurisé Stripe",
+    gdLockFineWait: "Accès anticipé — écrivez à hello@ateliervaluate.com pour recevoir votre lien à 12 $/mois",
+    gdVaultTitle: "The Vault · 41–75 % sous la référence",
+    gdVaultSub: "Vendeurs 99 %+ uniquement · 50 avis ou plus",
+    gdVaultLockTitle: "{count} offres The Vault sont verrouillées",
+    gdVaultLockCopy: "Atelier Pro ouvre The Vault : 41–75 % sous la référence, chez des vendeurs notés 99 %+ sur 50 avis ou plus."
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",
@@ -1057,7 +1180,21 @@ const I18N = {
     gdEmpty: "現在お得な商品を取得できません。少し後で再読み込みしてください。",
     gdPrev: "← 前へ",
     gdNext: "次へ →",
-    gdPageOf: "{total}ページ中{page}ページ · {count}件"
+    gdPageOf: "{total}ページ中{page}ページ · {count}件",
+    gdProBadge: "Atelier Pro",
+    gdLockEyebrow: "Atelier Pro · 月額 $12",
+    gdLockTitle: "Atelier の中にはさらに {count} 件の特価があります",
+    gdLockCopy: "1ページ目は基準価格より最大40%安い商品のみ。Atelier Pro は全ページと The Vault を解放します — 基準より41〜75%安、99%以上の高評価セラー限定。",
+    gdLockBullet1: "Great Deals 全6ページ",
+    gdLockBullet2: "The Vault：基準より41〜75%安",
+    gdLockBullet3: "99%以上の高評価セラーのみ",
+    gdLockCta: "Atelier Pro を解放 — 月額 $12",
+    gdLockFine: "いつでも解約可 · Stripe で安全決済",
+    gdLockFineWait: "先行案内 — hello@ateliervaluate.com にご連絡いただければ月額 $12 のリンクをお送りします",
+    gdVaultTitle: "The Vault · 基準より41〜75%安",
+    gdVaultSub: "高評価セラーのみ · 99%以上・50件以上の評価",
+    gdVaultLockTitle: "{count} 件の Vault 商品はロック中",
+    gdVaultLockCopy: "Atelier Pro で The Vault を解放：基準より41〜75%安、50件以上の評価で99%以上のセラーのみ。"
   },
   ko: {
     tagline: "럭셔리 리셀 시세 인텔리전스",
@@ -1106,7 +1243,21 @@ const I18N = {
     gdEmpty: "지금은 특가 매물을 불러올 수 없습니다. 잠시 후 새로고침해 주세요.",
     gdPrev: "← 이전",
     gdNext: "다음 →",
-    gdPageOf: "{page}/{total} 페이지 · {count}개 상품"
+    gdPageOf: "{page}/{total} 페이지 · {count}개 상품",
+    gdProBadge: "Atelier Pro",
+    gdLockEyebrow: "Atelier Pro · 월 $12",
+    gdLockTitle: "Atelier 안에 {count}개의 특가가 더 있습니다",
+    gdLockCopy: "1페이지는 기준가 대비 최대 40% 저렴한 매물만 보여 줍니다. Atelier Pro는 모든 페이지와 The Vault를 열어 드립니다 — 기준가 대비 41–75% 저렴, 평점 99% 이상 우수 판매자 한정.",
+    gdLockBullet1: "특가 전 6페이지",
+    gdLockBullet2: "The Vault: 기준가 대비 41–75% 저렴",
+    gdLockBullet3: "평점 99% 이상 우수 판매자만",
+    gdLockCta: "Atelier Pro 열기 — 월 $12",
+    gdLockFine: "언제든 해지 가능 · Stripe 보안 결제",
+    gdLockFineWait: "사전 신청 — hello@ateliervaluate.com으로 메일 주시면 월 $12 링크를 보내 드립니다",
+    gdVaultTitle: "The Vault · 기준가 대비 41–75% 저렴",
+    gdVaultSub: "우수 판매자만 · 99% 이상 긍정 평가 50건 이상",
+    gdVaultLockTitle: "{count}개의 Vault 매물이 잠겨 있습니다",
+    gdVaultLockCopy: "Atelier Pro에서 The Vault가 열립니다: 기준가 대비 41–75% 저렴, 50건 이상 평가에 99% 이상인 판매자만."
   }
 };
 
@@ -1386,6 +1537,14 @@ document.querySelectorAll(".cur-btn").forEach(b => {
 
 let sbClient = null;
 let sbUser = null;
+let sbSession = null;
+var gdLastSignedIn = false;
+
+function gdAuthHeaders(extra) {
+  const headers = Object.assign({}, extra || {});
+  if (sbSession && sbSession.access_token) headers["Authorization"] = "Bearer " + sbSession.access_token;
+  return headers;
+}
 
 /* ── Field Guide storefront: swap in the configured checkout link ── */
 async function initFieldGuide() {
@@ -1422,6 +1581,12 @@ async function initAuth() {
 
     const syncUser = async (session) => {
       sbUser = session?.user || null;
+      sbSession = session || null;
+      const signedIn = !!sbUser;
+      if (gdLastSignedIn !== signedIn) {
+        gdLastSignedIn = signedIn;
+        refreshGreatDealsForTier();  // Atelier Pro changes what Great Deals shows
+      }
       if (sbUser) {
         const label = (sbUser.email || "Account").split("@")[0];
         authBtn.textContent = `${label} · Sign out`;
@@ -1919,7 +2084,7 @@ function loadGreatDeals(opts) {
   if (gdState.avgResale) qs.set("avg_resale", String(Math.round(gdState.avgResale)));
   qs.set("page", String(gdState.page));
   const reqId = ++gdRequestId;
-  fetch("/api/great-deals" + (qs.toString() ? "?" + qs.toString() : ""))
+  fetch("/api/great-deals" + (qs.toString() ? "?" + qs.toString() : ""), { headers: gdAuthHeaders({ "Accept": "application/json" }) })
     .then(res => { if (!res.ok) throw new Error(String(res.status)); return res.json(); })
     .then(data => { if (reqId === gdRequestId) renderGreatDeals(data); })
     .catch(() => {
@@ -1983,10 +2148,171 @@ function renderGdPagination(payload) {
   bar.append(prev, label, next);
 }
 
+/* ── Atelier Pro ($12/mo): CTA state, lock cards and The Vault ── */
+var gdPro = { pro: false, price: "$12/mo", checkoutUrl: "", checkoutReady: false, paymentNote: "" };
+
+function rememberGdPro(payload) {
+  if (payload) {
+    gdPro.pro = !!payload.pro;
+    if (payload.proPrice) gdPro.price = payload.proPrice;
+    if (payload.proCheckoutUrl) gdPro.checkoutUrl = payload.proCheckoutUrl;
+    gdPro.checkoutReady = !!payload.proCheckoutReady;
+    if (payload.proPaymentNote) gdPro.paymentNote = payload.proPaymentNote;
+  }
+  const badge = document.getElementById("gdProBadge");
+  if (badge) badge.hidden = !gdPro.pro;
+}
+
+function gdProCtaHref() {
+  return gdPro.checkoutUrl ||
+    ("mailto:hello@ateliervaluate.com?subject=" + encodeURIComponent("Atelier Pro ($12/mo)"));
+}
+
+function buildGdCard(deal) {
+  const d = gdDict();
+  const card = document.createElement("article");
+  card.className = "gd-card";
+
+  const media = document.createElement("div");
+  media.className = "gd-img";
+  const fallback = document.createElement("div");
+  fallback.className = "gd-img-fallback";
+  fallback.textContent = "Atelier Valuate";
+  media.appendChild(fallback);
+  if (deal.image) {
+    const img = document.createElement("img");
+    img.src = deal.image;
+    img.alt = deal.title || "";
+    img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", () => img.remove());
+    media.appendChild(img);
+  }
+  if (deal.discountPct) {
+    const badge = document.createElement("span");
+    badge.className = "gd-badge";
+    badge.textContent = `−${deal.discountPct}% ${d.gdBelow || ""}`.trim();
+    media.appendChild(badge);
+  }
+
+  const body = document.createElement("div");
+  body.className = "gd-body";
+
+  const price = document.createElement("div");
+  price.className = "gd-price";
+  const curated = deal.source === "curated_benchmark" && deal.priceLabel;
+  price.textContent = curated ? deal.priceLabel : (deal.price || "—");
+  if (!curated && deal.currency && deal.currency !== "USD") {
+    const cur = document.createElement("span");
+    cur.textContent = deal.currency;
+    price.appendChild(cur);
+  }
+
+  const title = document.createElement("h3");
+  title.className = "gd-title";
+  title.textContent = deal.title || "";
+
+  const why = document.createElement("p");
+  why.className = "gd-why";
+  why.textContent = deal.whyGoodDeal || "";
+
+  const cta = document.createElement("a");
+  cta.className = "gd-cta";
+  cta.href = deal.url || "#";
+  cta.target = "_blank";
+  cta.rel = "noopener sponsored";
+  cta.textContent = d.gdView || "View Listing →";
+
+  body.append(price, title, why, cta);
+  card.append(media, body);
+  return card;
+}
+
+/* Luxury lock card: the Atelier Pro ($12/mo) CTA in place of gated listings. */
+function gdLockCard(payload, variant) {
+  const d = gdDict();
+  const isVault = variant === "vault";
+  const lockedDeals = (payload && payload.lockedCount) || 0;
+  const lockedVault = (payload && payload.lockedVaultCount) || 0;
+
+  const card = document.createElement("article");
+  card.className = "gd-lock-card";
+
+  const eyebrow = document.createElement("span");
+  eyebrow.className = "gd-lock-eyebrow";
+  eyebrow.textContent = d.gdLockEyebrow || "Atelier Pro · $12/mo";
+
+  const title = document.createElement("h3");
+  title.className = "gd-lock-title";
+  const titleTpl = isVault
+    ? (d.gdVaultLockTitle || "{count} vault deals are locked")
+    : (d.gdLockTitle || "{count} more deals are inside the Atelier");
+  title.textContent = titleTpl.replace("{count}", isVault ? lockedVault : lockedDeals);
+
+  const copy = document.createElement("p");
+  copy.className = "gd-lock-copy";
+  copy.textContent = isVault
+    ? (d.gdVaultLockCopy || "Atelier Pro opens The Vault: 41–75% below benchmark, only from sellers at 99%+ on 50+ ratings.")
+    : (d.gdLockCopy || "Page 1 shows deals up to 40% below benchmark. Atelier Pro opens every page and The Vault.");
+
+  card.append(eyebrow, title, copy);
+
+  if (!isVault) {
+    const list = document.createElement("ul");
+    list.className = "gd-lock-list";
+    [
+      d.gdLockBullet1 || "All six pages of Great Deals",
+      d.gdLockBullet2 || "The Vault: 41–75% below benchmark",
+      d.gdLockBullet3 || "99%+ top-rated sellers only"
+    ].forEach(text => {
+      const li = document.createElement("li");
+      li.textContent = text;
+      list.appendChild(li);
+    });
+    card.appendChild(list);
+  }
+
+  const cta = document.createElement("a");
+  cta.className = "gd-lock-cta";
+  cta.href = gdProCtaHref();
+  cta.textContent = d.gdLockCta || "Unlock Atelier Pro — $12/mo";
+  if (/^https?:/i.test(cta.href)) { cta.target = "_blank"; cta.rel = "noopener"; }
+  card.appendChild(cta);
+
+  const fine = document.createElement("p");
+  fine.className = "gd-lock-fine";
+  fine.textContent = gdPro.checkoutReady
+    ? (d.gdLockFine || gdPro.paymentNote || "Cancel anytime · secure Stripe checkout")
+    : (d.gdLockFineWait || "Early access — email hello@ateliervaluate.com for your $12/mo link");
+  card.appendChild(fine);
+  return card;
+}
+
+/* The Vault: 41–75% below benchmark from 99%+ top-rated sellers. */
+function renderGdVault(payload) {
+  const box = document.getElementById("gdVault");
+  const grid = document.getElementById("gdVaultGrid");
+  if (!box || !grid) return;
+  const d = gdDict();
+  const vault = (payload && payload.vaultDeals) || [];
+  const lockedVault = (payload && payload.lockedVaultCount) || 0;
+  grid.innerHTML = "";
+  if (!vault.length && !lockedVault) { box.hidden = true; return; }
+  box.hidden = false;
+  const heading = document.getElementById("gdVaultTitle");
+  if (heading) heading.textContent = d.gdVaultTitle || "The Vault · 41–75% below benchmark";
+  if (vault.length) {
+    vault.forEach(deal => grid.appendChild(buildGdCard(deal)));
+    return;
+  }
+  grid.appendChild(gdLockCard(payload, "vault"));
+}
+
 function renderGreatDeals(payload) {
   const grid = document.getElementById("gdGrid");
   if (!grid) return;
   window.gdPayload = payload;
+  rememberGdPro(payload);
   const d = gdDict();
   const srcEl = document.getElementById("gdSource");
   if (srcEl) {
@@ -2000,68 +2326,25 @@ function renderGreatDeals(payload) {
     empty.className = "note gd-empty";
     empty.textContent = d.gdEmpty || "";
     grid.appendChild(empty);
+    renderGdVault(payload);
     renderGdPagination(payload);
     return;
   }
-  deals.forEach(deal => {
-    const card = document.createElement("article");
-    card.className = "gd-card";
-
-    const media = document.createElement("div");
-    media.className = "gd-img";
-    const fallback = document.createElement("div");
-    fallback.className = "gd-img-fallback";
-    fallback.textContent = "Atelier Valuate";
-    media.appendChild(fallback);
-    if (deal.image) {
-      const img = document.createElement("img");
-      img.src = deal.image;
-      img.alt = deal.title || "";
-      img.loading = "lazy";
-      img.referrerPolicy = "no-referrer";
-      img.addEventListener("error", () => img.remove());
-      media.appendChild(img);
-    }
-    if (deal.discountPct) {
-      const badge = document.createElement("span");
-      badge.className = "gd-badge";
-      badge.textContent = `−${deal.discountPct}% ${d.gdBelow || ""}`.trim();
-      media.appendChild(badge);
-    }
-
-    const body = document.createElement("div");
-    body.className = "gd-body";
-
-    const price = document.createElement("div");
-    price.className = "gd-price";
-    const curated = deal.source === "curated_benchmark" && deal.priceLabel;
-    price.textContent = curated ? deal.priceLabel : (deal.price || "—");
-    if (!curated && deal.currency && deal.currency !== "USD") {
-      const cur = document.createElement("span");
-      cur.textContent = deal.currency;
-      price.appendChild(cur);
-    }
-
-    const title = document.createElement("h3");
-    title.className = "gd-title";
-    title.textContent = deal.title || "";
-
-    const why = document.createElement("p");
-    why.className = "gd-why";
-    why.textContent = deal.whyGoodDeal || "";
-
-    const cta = document.createElement("a");
-    cta.className = "gd-cta";
-    cta.href = deal.url || "#";
-    cta.target = "_blank";
-    cta.rel = "noopener sponsored";
-    cta.textContent = d.gdView || "View Listing →";
-
-    body.append(price, title, why, cta);
-    card.append(media, body);
-    grid.appendChild(card);
-  });
+  deals.forEach(deal => grid.appendChild(buildGdCard(deal)));
+  // Free tier: the rest of the deck and the steep-discount pages sit behind Pro.
+  if (payload && payload.proLocked && (payload.lockedCount || 0) > 0) {
+    grid.appendChild(gdLockCard(payload, "page"));
+  }
+  renderGdVault(payload);
   renderGdPagination(payload);
+}
+
+function refreshGreatDealsForTier() {
+  if (typeof gdState !== "undefined" && gdState) {
+    loadGreatDeals({ q: gdState.q, avgResale: gdState.avgResale, page: 1 });
+  } else {
+    loadGreatDeals({});
+  }
 }
 
 loadGreatDeals({});

@@ -1336,6 +1336,11 @@ def public_config():
         guideCheckoutUrl=guide_checkout_url(),
         guidePrice=GUIDE_PRICE,
         guideCover=GUIDE_COVER,
+        proPrice=PRO_PRICE,
+        proCheckoutUrl=pro_checkout_href(),
+        proCheckoutReady=pro_checkout_ready(),
+        proFreeMaxDiscount=PRO_FREE_MAX_DISCOUNT,
+        proMaxDiscount=PRO_PRO_MAX_DISCOUNT,
     )
 
 
@@ -2141,6 +2146,268 @@ def _int_query_arg(name, default, low, high):
     return max(low, min(value, high))
 
 
+# ---------------------------------------------------------------------------
+# Atelier Pro — the $12/mo membership that opens Great Deals
+#
+# Free (signed-out or free account): page 1 only, with deals up to 40% below
+# the model's resale benchmark. Atelier Pro opens every page of the pool, and
+# The Vault: the 41%–75% listings that only 99%+ top-rated sellers carry.
+#
+# Pro status is resolved per request, in this order:
+#   1. a verified Supabase access token (Authorization: Bearer …) whose
+#      user_metadata.is_pro / plan reads pro, or whose `profiles` row does;
+#   2. the signed-in email, when it is on the PRO_MEMBER_EMAILS list;
+#   3. a supplied ?email= / X-Atelier-Email that is on PRO_MEMBER_EMAILS —
+#      the testing lever that works before a Stripe link is live.
+# PRO_CHECKOUT_URL holds the Stripe Payment Link / Checkout link at $12/mo.
+# Unset, the CTA falls back to a mailto so the page never shows a dead button.
+# ---------------------------------------------------------------------------
+PRO_PRICE = "$12/mo"
+PRO_PAYMENT_NOTE = "Cancel anytime · secure Stripe checkout"
+PRO_NOTIFY_EMAIL = "hello@ateliervaluate.com"
+PRO_NOTIFY_SUBJECT = "Atelier%20Pro%20(%2412%2Fmo)"
+PRO_FREE_PAGE_LIMIT = 1          # pages open to the free tier
+PRO_FREE_MAX_DISCOUNT = 40       # free tier: deals up to 40% below benchmark
+PRO_PRO_MAX_DISCOUNT = 75        # Atelier Pro: up to 75% below, top sellers only
+PRO_VAULT_MIN_DISCOUNT = 41      # The Vault: 41%–75% below benchmark
+PRO_VAULT_MAX_CARDS = 9          # highlights shown in the Pro Vault strip
+PRO_PLAN_NAMES = frozenset({"pro", "atelier_pro", "atelier-pro", "atelier pro", "monthly"})
+PRO_USER_CACHE_TTL = 300         # seconds a verified Supabase user is reused
+PRO_VERDICT_CACHE_TTL = 120      # seconds a pro verdict is reused per token
+
+_pro_user_cache = {}
+_pro_verdict_cache = {}
+
+
+def pro_checkout_url():
+    """The configured Stripe $12/mo link, or an empty string when not set."""
+    url = _env_clean("PRO_CHECKOUT_URL")
+    return url if url.startswith(("http://", "https://")) else ""
+
+
+def pro_checkout_href():
+    """Where the Atelier Pro CTA points: Stripe when configured, else mailto."""
+    return pro_checkout_url() or f"mailto:{PRO_NOTIFY_EMAIL}?subject={PRO_NOTIFY_SUBJECT}"
+
+
+def pro_checkout_ready():
+    return bool(pro_checkout_url())
+
+
+def pro_member_emails():
+    """PRO_MEMBER_EMAILS as a lowercase set (comma, semicolon or space separated)."""
+    raw = os.environ.get("PRO_MEMBER_EMAILS", "") or ""
+    for separator in (";", "\n", "\t", " "):
+        raw = raw.replace(separator, ",")
+    return {part.strip().lower() for part in raw.split(",") if part.strip()}
+
+
+def _truthy_flag(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value == 1
+    return str(value or "").strip().lower() in {
+        "1", "true", "yes", "on", "pro", "active", "paid", "subscribed",
+    }
+
+
+def _supabase_user(access_token):
+    """The verified Supabase user behind an access token, or None."""
+    token = (access_token or "").strip()
+    if len(token) < 20:
+        return None
+    now = time.time()
+    cached = _pro_user_cache.get(token)
+    if cached and cached[0] > now:
+        return cached[1]
+    base = _env_clean("SUPABASE_URL").rstrip("/")
+    key = _env_clean("SUPABASE_ANON_KEY") or _env_clean("SUPABASE_SERVICE_ROLE_KEY")
+    if not base or not key:
+        return None
+    try:
+        resp = requests.get(
+            f"{base}/auth/v1/user",
+            headers={"Authorization": f"Bearer {token}", "apikey": key},
+            timeout=8,
+        )
+    except requests.RequestException:
+        return None
+    if resp.status_code != 200:
+        return None
+    try:
+        payload = resp.json() or {}
+    except ValueError:
+        return None
+    user = {
+        "id": payload.get("id") or "",
+        "email": (payload.get("email") or "").strip().lower(),
+        "metadata": payload.get("user_metadata") or {},
+    }
+    if not user["id"] and not user["email"]:
+        return None
+    _pro_user_cache[token] = (now + PRO_USER_CACHE_TTL, user)
+    if len(_pro_user_cache) > 256:
+        for stale in sorted(_pro_user_cache, key=lambda k: _pro_user_cache[k][0])[:128]:
+            _pro_user_cache.pop(stale, None)
+    return user
+
+
+def _supabase_profile_is_pro(user):
+    """True/False from the user's `profiles` row, or None when unreadable."""
+    uid = (user or {}).get("id")
+    base = _env_clean("SUPABASE_URL").rstrip("/")
+    key = _env_clean("SUPABASE_SERVICE_ROLE_KEY") or _env_clean("SUPABASE_ANON_KEY")
+    if not uid or not base or not key:
+        return None
+    try:
+        resp = requests.get(
+            f"{base}/rest/v1/profiles",
+            params={"id": f"eq.{uid}", "select": "is_pro,plan,tier", "limit": "1"},
+            headers={"apikey": key, "Authorization": f"Bearer {key}"},
+            timeout=6,
+        )
+    except requests.RequestException:
+        return None
+    if resp.status_code != 200:
+        return None
+    try:
+        rows = resp.json() or []
+    except ValueError:
+        return None
+    if not isinstance(rows, list) or not rows:
+        return None
+    row = rows[0] or {}
+    if _truthy_flag(row.get("is_pro")):
+        return True
+    plan = str(row.get("plan") or row.get("tier") or "").strip().lower()
+    return bool(plan and plan in PRO_PLAN_NAMES)
+
+
+def _metadata_says_pro(metadata):
+    metadata = metadata or {}
+    if _truthy_flag(metadata.get("is_pro")) or _truthy_flag(metadata.get("atelier_pro")):
+        return True
+    plan = str(metadata.get("plan") or metadata.get("tier") or "").strip().lower()
+    return bool(plan and plan in PRO_PLAN_NAMES)
+
+
+def _request_token():
+    auth = (request.headers.get("Authorization") or "").strip()
+    return auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+
+
+def _supplied_email():
+    return (request.args.get("email") or request.headers.get("X-Atelier-Email") or "").strip().lower()
+
+
+def pro_status():
+    """(is_pro, email, source) for the current request."""
+    token = _request_token()
+    if token:
+        now = time.time()
+        cached = _pro_verdict_cache.get(token)
+        if cached and cached[0] > now:
+            return cached[1]
+        user = _supabase_user(token)
+        if user:
+            email = user.get("email") or ""
+            if _metadata_says_pro(user.get("metadata")):
+                verdict = (True, email, "supabase_metadata")
+            elif _supabase_profile_is_pro(user):
+                verdict = (True, email, "supabase_profiles")
+            elif email and email in pro_member_emails():
+                verdict = (True, email, "pro_member_email")
+            else:
+                verdict = (False, email, "free")
+            _pro_verdict_cache[token] = (now + PRO_VERDICT_CACHE_TTL, verdict)
+            if len(_pro_verdict_cache) > 256:
+                for stale in sorted(_pro_verdict_cache, key=lambda k: _pro_verdict_cache[k][0])[:128]:
+                    _pro_verdict_cache.pop(stale, None)
+            return verdict
+
+    supplied = _supplied_email()
+    if supplied and supplied in pro_member_emails():
+        return True, supplied, "pro_member_email"
+    return False, "", "free"
+
+
+def deal_discount(deal):
+    try:
+        return int(float((deal or {}).get("discountPct") or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def deal_tier(deal):
+    """'free' (≤40% below), 'vault' (41–75% from a 99%+/50+ seller) or 'pro'."""
+    pct = deal_discount(deal)
+    if pct <= PRO_FREE_MAX_DISCOUNT:
+        return "free"
+    if PRO_VAULT_MIN_DISCOUNT <= pct <= PRO_PRO_MAX_DISCOUNT and (deal or {}).get("sellerTier") == "top":
+        return "vault"
+    return "pro"
+
+
+def is_vault_deal(deal):
+    return deal_tier(deal) == "vault"
+
+
+def _pro_response_fields(is_pro, email="", source="free"):
+    return {
+        "pro": is_pro,
+        "proEmail": email,
+        "proSource": source,
+        "proPrice": PRO_PRICE,
+        "proCheckoutUrl": pro_checkout_href(),
+        "proCheckoutReady": pro_checkout_ready(),
+        "proPaymentNote": PRO_PAYMENT_NOTE,
+        "freeMaxDiscount": PRO_FREE_MAX_DISCOUNT,
+        "proMaxDiscount": PRO_PRO_MAX_DISCOUNT,
+    }
+
+
+def _pro_deal_payload(full_payload, page, per_page, email="", source="free"):
+    """Atelier Pro view: every page of the pool plus The Vault highlights."""
+    paged = _paginate_deals(full_payload, page, per_page)
+    vault = [deal for deal in (full_payload.get("deals") or []) if is_vault_deal(deal)]
+    paged.update(_pro_response_fields(True, email, source))
+    paged.update({
+        "proLocked": False,
+        "lockedCount": 0,
+        "lockedPages": 0,
+        "vaultLocked": False,
+        "vaultDeals": vault[:PRO_VAULT_MAX_CARDS],
+        "lockedVaultCount": 0,
+    })
+    return paged
+
+
+def _free_deal_payload(full_payload, per_page):
+    """Free view: page 1 only, nothing deeper than 40% below benchmark."""
+    pool = list(full_payload.get("deals") or [])
+    visible = [deal for deal in pool if deal_discount(deal) <= PRO_FREE_MAX_DISCOUNT]
+    page_one = visible[:per_page]
+    total = len(pool)
+    total_pages_all = max(1, (total + per_page - 1) // per_page)
+    payload = dict(full_payload)
+    payload.update(_pro_response_fields(False))
+    payload.update({
+        "deals": page_one,
+        "page": 1,
+        "perPage": per_page,
+        "totalPages": PRO_FREE_PAGE_LIMIT,
+        "totalDeals": len(page_one),
+        "proLocked": True,
+        "lockedCount": max(0, total - len(page_one)),
+        "lockedPages": max(0, total_pages_all - PRO_FREE_PAGE_LIMIT),
+        "vaultLocked": True,
+        "vaultDeals": [],
+        "lockedVaultCount": len([deal for deal in pool if is_vault_deal(deal)]),
+    })
+    return payload
+
+
 def build_great_deals(query, avg_resale):
     client_id, client_secret, campaign_id = ebay_config()
     fallback_note = (
@@ -2229,18 +2496,37 @@ def great_deals():
     page = _int_query_arg("page", 1, 1, 999)
     per_page = _int_query_arg("per_page", GREAT_DEALS_PAGE_SIZE, 1, GREAT_DEALS_PAGE_SIZE_MAX)
 
+    is_pro, pro_email, pro_source = pro_status()
+
     cache_key = f"{query.lower()}|{int(avg_resale) if avg_resale else 0}"
     now = time.time()
     cached = _great_deals_cache.get(cache_key)
-    if cached and cached[0] > now:
-        return jsonify(_paginate_deals(cached[1], page, per_page))
+    payload = cached[1] if cached and cached[0] > now else None
+    if payload is None:
+        payload = build_great_deals(query, avg_resale)
+        _great_deals_cache[cache_key] = (now + GREAT_DEALS_TTL, payload)
+        if len(_great_deals_cache) > 64:
+            for stale_key in sorted(_great_deals_cache, key=lambda k: _great_deals_cache[k][0])[:32]:
+                _great_deals_cache.pop(stale_key, None)
 
-    payload = build_great_deals(query, avg_resale)
-    _great_deals_cache[cache_key] = (now + GREAT_DEALS_TTL, payload)
-    if len(_great_deals_cache) > 64:
-        for stale_key in sorted(_great_deals_cache, key=lambda k: _great_deals_cache[k][0])[:32]:
-            _great_deals_cache.pop(stale_key, None)
-    return jsonify(_paginate_deals(payload, page, per_page))
+    # The pool is cached whole and gated per request, so a free visitor and a
+    # member share one eBay fetch without the member's deals leaking.
+    if is_pro:
+        return jsonify(_pro_deal_payload(payload, page, per_page, pro_email, pro_source))
+    return jsonify(_free_deal_payload(payload, per_page))
+
+
+@app.get("/api/pro-status")
+def pro_status_endpoint():
+    """Who is asking: pro or free, at what price, and where the CTA points."""
+    is_pro, email, source = pro_status()
+    payment = _pro_response_fields(is_pro, email, source)
+    payment.update({
+        "vaultMinDiscount": PRO_VAULT_MIN_DISCOUNT,
+        "vaultMaxDiscount": PRO_PRO_MAX_DISCOUNT,
+        "freePageLimit": PRO_FREE_PAGE_LIMIT,
+    })
+    return jsonify(payment)
 
 
 EBAY_DELETION_TOKEN_DEFAULT = "av_ebay_verify_2026_ateliervaluate_9f8e7d6c"
