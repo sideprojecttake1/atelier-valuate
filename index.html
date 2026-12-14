@@ -2322,10 +2322,15 @@ function renderGreatDeals(payload) {
   const deals = (payload && payload.deals) || [];
   grid.innerHTML = "";
   if (!deals.length) {
-    const empty = document.createElement("p");
-    empty.className = "note gd-empty";
-    empty.textContent = d.gdEmpty || "";
-    grid.appendChild(empty);
+    // A pool with nothing at 40% or under is still a paywall, not an outage.
+    if (payload && payload.proLocked && (payload.lockedCount || 0) > 0) {
+      grid.appendChild(gdLockCard(payload, "page"));
+    } else {
+      const empty = document.createElement("p");
+      empty.className = "note gd-empty";
+      empty.textContent = d.gdEmpty || "";
+      grid.appendChild(empty);
+    }
     renderGdVault(payload);
     renderGdPagination(payload);
     return;
