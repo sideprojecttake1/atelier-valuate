@@ -1508,7 +1508,13 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("dealBox").style.display = "block";
   document.getElementById("payoutBox").style.display = "block";
   const scannedPoints = (item.inspectPoints || []).filter(Boolean);
-  if (scannedPoints.length) activeInspectPoints = scannedPoints;
+  if (scannedPoints.length) {
+    activeInspectPoints = scannedPoints;
+  } else if (isPrimary) {
+    // A new primary piece without its own checkpoints (an older saved valuation):
+    // never inherit the previous piece's points.
+    activeInspectPoints = [];
+  }
   renderInspectPoints(activeInspectPoints);
   applyAdjustments();
 
