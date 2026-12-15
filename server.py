@@ -2909,12 +2909,13 @@ def _live_model_deals(token, campaign_id, query, avg_resale):
     """Live eBay cards for one scanned model only.
 
     Passes run from tightest to loosest. When the query really names a curated
-    model, that model's own rules are the whole filter — the generic passes would
+    model, that model's own rules are the whole filter — a generic pass would
     only let a near-neighbour ("Kelly Depeches") back in. Otherwise brand + model
-    token rules run first and loose token rules second. Every pass keeps the same
-    price band, so a card only appears when it is genuinely under the benchmark;
-    the loop stops as soon as a couple of cards are in hand, which keeps a
-    scanned feed to one or two Browse API calls.
+    token rules (plus a size the query names) run first and same-brand relaxed
+    rules second. Every pass keeps the same price band, so a card only appears
+    when it is genuinely under the benchmark; the loop stops as soon as a couple
+    of cards are in hand, which keeps a scanned feed to one or two Browse API
+    calls.
     """
     entry = _curated_entry_for(query)
     benchmark = avg_resale or (entry["benchmark"] if entry else None)
