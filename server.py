@@ -2829,6 +2829,42 @@ def great_deals():
     return jsonify(_free_deal_payload(payload, per_page))
 
 
+@app.get("/api/_liveness-probe")
+def liveness_probe():
+    """TEMPORARY diagnostic: what does getItem say about one listing?"""
+    item_id = (request.args.get("item_id") or "").strip()
+    client_id, client_secret, _campaign = ebay_config()
+    if not item_id or not client_id:
+        return jsonify({"ok": False, "reason": "no item_id or no eBay credentials"}), 400
+    rest_id = item_id if item_id.startswith("v1|") else f"v1|{_legacy_item_id(item_id)}|0"
+    token = _ebay_access_token(client_id, client_secret)
+    try:
+        resp = requests.get(
+            EBAY_ITEM_URL.format(item_id=quote(rest_id, safe="")),
+            params={"fieldgroups": "COMPACT"},
+            headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
+            timeout=12,
+        )
+    except Exception as err:  # noqa: BLE001
+        return jsonify({"ok": False, "restId": rest_id, "error": str(err)})
+    body = {}
+    try:
+        body = resp.json() or {}
+    except Exception:  # noqa: BLE001
+        body = {}
+    return jsonify({
+        "ok": True,
+        "restId": rest_id,
+        "status": resp.status_code,
+        "verdict": _liveness_verdict(resp)[0],
+        "itemEndDate": body.get("itemEndDate"),
+        "estimatedAvailabilities": body.get("estimatedAvailabilities"),
+        "buyingOptions": body.get("buyingOptions"),
+        "errors": (body.get("errors") or [])[:3],
+        "textHead": (str(getattr(resp, "text", "")) or "")[:300],
+    })
+
+
 @app.get("/api/pro-status")
 def pro_status_endpoint():
     """Who is asking: pro or free, at what price, and where the CTA points."""
