@@ -1090,7 +1090,7 @@ LAYOUT_CSS = """
     content: '+'; position: absolute; right: 0; top: 0;
     color: var(--gold); font-weight: 600;
   }
-  .faq details[open] summary::after { content: '\2013'; }
+  .faq details[open] summary::after { content: '–'; }
   .faq p { font-size: 14.2px; line-height: 1.68; color: var(--muted); margin: 11px 0 0; max-width: 660px; }
 
   .ad-slot {
