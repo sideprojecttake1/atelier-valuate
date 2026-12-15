@@ -54,7 +54,7 @@ class ProTierHarness(unittest.TestCase):
 
     ENV_KEYS = ("EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET", "PRO_MEMBER_EMAILS",
                 "PRO_CHECKOUT_URL", "SUPABASE_URL", "SUPABASE_ANON_KEY",
-                "SUPABASE_SERVICE_ROLE_KEY")
+                "SUPABASE_SERVICE_ROLE_KEY", "ALLOW_EMAIL_PRO_OVERRIDE")
 
     def setUp(self):
         self._env = {key: os.environ.get(key) for key in self.ENV_KEYS}
@@ -91,12 +91,15 @@ class ProTierHarness(unittest.TestCase):
     def become_member(self, email="elaine@ateliervaluate.com"):
         os.environ["PRO_MEMBER_EMAILS"] = email
 
-    def signed_in(self, email, metadata=None):
+    def signed_in(self, email, app_metadata=None, user_metadata=None):
+        """A verified Supabase token whose claims the test controls."""
         server._supabase_user = lambda token: {
             "id": "user-123",
             "email": email,
-            "metadata": metadata or {},
+            "app_metadata": app_metadata or {},
+            "user_metadata": user_metadata or {},
         }
+        return {"Authorization": "Bearer " + "t" * 40}
 
     def deals(self, query="", headers=None):
         response = self.client.get("/api/great-deals" + (("?" + query) if query else ""),
@@ -155,10 +158,11 @@ class FreeTierTests(ProTierHarness):
 class ProTierTests(ProTierHarness):
     def test_all_pages_reachable_up_to_75_percent(self):
         self.become_member()
+        auth = self.signed_in("elaine@ateliervaluate.com")
         seen_pages = set()
         highest = 0
         for page in range(1, 7):
-            payload = self.deals(f"page={page}&email=elaine@ateliervaluate.com")
+            payload = self.deals(f"page={page}", headers=auth)
             self.assertTrue(payload["pro"])
             self.assertFalse(payload["proLocked"])
             self.assertEqual(payload["page"], page)
@@ -171,7 +175,8 @@ class ProTierTests(ProTierHarness):
 
     def test_vault_deals_unlock(self):
         self.become_member()
-        payload = self.deals("email=elaine@ateliervaluate.com")
+        auth = self.signed_in("elaine@ateliervaluate.com")
+        payload = self.deals(headers=auth)
         self.assertFalse(payload["vaultLocked"])
         vault = payload["vaultDeals"]
         self.assertTrue(vault)
@@ -183,50 +188,62 @@ class ProTierTests(ProTierHarness):
 
     def test_member_email_source(self):
         self.become_member()
-        payload = self.deals("email=elaine@ateliervaluate.com")
+        auth = self.signed_in("elaine@ateliervaluate.com")
+        payload = self.deals(headers=auth)
         self.assertEqual(payload["proSource"], "pro_member_email")
         self.assertEqual(payload["proEmail"], "elaine@ateliervaluate.com")
 
     def test_non_member_email_stays_free(self):
         self.become_member()
-        payload = self.deals("email=someone.else@example.com")
+        auth = self.signed_in("someone.else@example.com")
+        payload = self.deals(headers=auth)
         self.assertFalse(payload["pro"])
         self.assertTrue(payload["proLocked"])
         self.assertTrue(all(d["discountPct"] <= 40 for d in payload["deals"]))
 
     def test_no_email_list_configured_means_free(self):
-        payload = self.deals("email=elaine@ateliervaluate.com")
+        auth = self.signed_in("elaine@ateliervaluate.com")
+        payload = self.deals(headers=auth)
         self.assertFalse(payload["pro"])
 
-    def test_supabase_metadata_flips_pro(self):
-        self.signed_in("elaine@ateliervaluate.com", {"is_pro": True})
-        payload = self.deals(headers={"Authorization": "Bearer " + "t" * 40})
+    def test_app_metadata_is_pro_flips_pro(self):
+        auth = self.signed_in("elaine@ateliervaluate.com", {"is_pro": True})
+        payload = self.deals(headers=auth)
         self.assertTrue(payload["pro"])
-        self.assertEqual(payload["proSource"], "supabase_metadata")
+        self.assertEqual(payload["proSource"], "supabase_app_metadata")
 
-    def test_supabase_plan_name_flips_pro(self):
-        self.signed_in("elaine@ateliervaluate.com", {"plan": "atelier_pro"})
-        payload = self.deals(headers={"Authorization": "Bearer " + "t" * 40})
+    def test_app_metadata_plan_name_flips_pro(self):
+        auth = self.signed_in("elaine@ateliervaluate.com", {"plan": "atelier_pro"})
+        payload = self.deals(headers=auth)
         self.assertTrue(payload["pro"])
-        self.assertEqual(payload["proSource"], "supabase_metadata")
+        self.assertEqual(payload["proSource"], "supabase_app_metadata")
+
+    def test_user_metadata_never_grants_pro(self):
+        # raw_user_meta_data is writable by the signed-in user via
+        # supabase.auth.updateUser(), so an is_pro claim there must mean nothing.
+        auth = self.signed_in("buyer@example.com", {}, {"is_pro": True, "plan": "atelier_pro"})
+        payload = self.deals(headers=auth)
+        self.assertFalse(payload["pro"])
+        self.assertTrue(payload["proLocked"])
+        self.assertNotEqual(payload["proSource"], "supabase_app_metadata")
 
     def test_signed_in_free_account_stays_free(self):
-        self.signed_in("buyer@example.com", {"is_pro": False})
-        payload = self.deals(headers={"Authorization": "Bearer " + "t" * 40})
+        auth = self.signed_in("buyer@example.com", {"is_pro": False})
+        payload = self.deals(headers=auth)
         self.assertFalse(payload["pro"])
         self.assertTrue(payload["proLocked"])
 
     def test_signed_in_member_email_flips_pro(self):
         self.become_member()
-        self.signed_in("elaine@ateliervaluate.com", {})
-        payload = self.deals(headers={"Authorization": "Bearer " + "t" * 40})
+        auth = self.signed_in("elaine@ateliervaluate.com", {})
+        payload = self.deals(headers=auth)
         self.assertTrue(payload["pro"])
         self.assertEqual(payload["proSource"], "pro_member_email")
 
     def test_profiles_row_flips_pro(self):
-        self.signed_in("buyer@example.com", {})
+        auth = self.signed_in("buyer@example.com", {})
         server._supabase_profile_is_pro = lambda user: True
-        payload = self.deals(headers={"Authorization": "Bearer " + "t" * 40})
+        payload = self.deals(headers=auth)
         self.assertTrue(payload["pro"])
         self.assertEqual(payload["proSource"], "supabase_profiles")
 
@@ -235,9 +252,47 @@ class ProTierTests(ProTierHarness):
         free = self.deals()
         self.assertTrue(free["proLocked"])
         self.become_member()
-        member = self.deals("email=elaine@ateliervaluate.com")
+        auth = self.signed_in("elaine@ateliervaluate.com")
+        member = self.deals(headers=auth)
         self.assertFalse(member["proLocked"])
         self.assertEqual(member["totalPages"], 6)
+
+
+class RetiredEmailOverrideTests(ProTierHarness):
+    """The unauthenticated ?email= / X-Atelier-Email Pro lever is gone."""
+
+    def test_query_param_email_is_not_pro(self):
+        self.become_member()
+        payload = self.deals("email=elaine@ateliervaluate.com")
+        self.assertFalse(payload["pro"])
+        self.assertTrue(payload["proLocked"])
+        self.assertEqual(payload["proSource"], "free")
+        self.assertEqual(payload["proEmail"], "")
+
+    def test_header_email_is_not_pro(self):
+        self.become_member()
+        payload = self.deals(headers={"X-Atelier-Email": "elaine@ateliervaluate.com"})
+        self.assertFalse(payload["pro"])
+        self.assertEqual(payload["proSource"], "free")
+
+    def test_unknown_address_gets_no_oracle_answer(self):
+        self.become_member()
+        unknown = self.deals("email=guessed@example.com")
+        known = self.deals("email=elaine@ateliervaluate.com")
+        self.assertEqual(unknown, known)
+
+    def test_pro_status_endpoint_ignores_supplied_email(self):
+        self.become_member()
+        payload = self.client.get("/api/pro-status?email=elaine@ateliervaluate.com").get_json()
+        self.assertFalse(payload["pro"])
+        self.assertEqual(payload["proSource"], "free")
+
+    def test_override_flag_restores_the_lever_for_local_tests(self):
+        self.become_member()
+        os.environ["ALLOW_EMAIL_PRO_OVERRIDE"] = "1"
+        payload = self.deals("email=elaine@ateliervaluate.com")
+        self.assertTrue(payload["pro"])
+        self.assertEqual(payload["proSource"], "pro_member_email")
 
 
 class TierHelperTests(ProTierHarness):
@@ -331,7 +386,8 @@ class PublicConfigAndStatusTests(ProTierHarness):
         self.assertEqual(free["vaultMinDiscount"], 41)
 
         self.become_member()
-        member = self.client.get("/api/pro-status?email=elaine@ateliervaluate.com").get_json()
+        auth = self.signed_in("elaine@ateliervaluate.com")
+        member = self.client.get("/api/pro-status", headers=auth).get_json()
         self.assertTrue(member["pro"])
         self.assertEqual(member["proSource"], "pro_member_email")
 

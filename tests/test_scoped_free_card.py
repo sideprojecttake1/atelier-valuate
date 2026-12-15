@@ -251,9 +251,21 @@ class ScopedFreeCardEndpointTests(unittest.TestCase):
 
     def test_member_sees_the_whole_scanned_pool(self):
         os.environ["PRO_MEMBER_EMAILS"] = "elaine@ateliervaluate.com"
-        payload = self.get(
-            "/api/great-deals?q=Chanel+Classic+Flap&avg_resale=6800&email=elaine@ateliervaluate.com"
+        # Only a verified Supabase token can carry a membership now, so the test
+        # signs in with a stubbed /auth/v1/user answer instead of ?email=.
+        original_user = server._supabase_user
+        server._supabase_user = lambda token: {
+            "id": "user-123",
+            "email": "elaine@ateliervaluate.com",
+            "app_metadata": {},
+        }
+        self.addCleanup(setattr, server, "_supabase_user", original_user)
+        response = self.client.get(
+            "/api/great-deals?q=Chanel+Classic+Flap&avg_resale=6800",
+            headers={"Authorization": "Bearer " + "t" * 40},
         )
+        self.assertEqual(response.status_code, 200)
+        payload = response.get_json()
 
         self.assertTrue(payload["pro"])
         self.assertFalse(payload["proLocked"])
