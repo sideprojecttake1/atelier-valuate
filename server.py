@@ -1556,6 +1556,10 @@ GREAT_DEALS_PAGE_SIZE = 6         # cards per page by default
 GREAT_DEALS_PAGE_SIZE_MAX = 12    # hard cap for ?per_page=
 GREAT_DEALS_FETCH_LIMIT = 12      # eBay Browse API items requested per query
 GREAT_DEALS_MAX = GREAT_DEALS_PAGE_SIZE  # legacy default card count
+# A scanned model gets its own filtered feed. Below this many live cards the
+# model's curated benchmark card (or a price-capped search card) fills in, so a
+# scan never lands on an empty Great Deals section.
+MODEL_SCOPE_MIN_DEALS = 2
 
 # Liveness: the Browse search index can keep serving a listing that has already
 # ended, and a dead eBay URL is a dead affiliate click on the top card. The pool
@@ -2240,7 +2244,7 @@ def _ebay_item_to_deal(item, benchmark, rules=None):
 
 
 def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_LIMIT, rules=None, group=None):
-    params = {"q": query, "limit": str(max(1, min(int(limit), 200))), "filter": _ebay_price_filter(benchmark)}
+    params = {"q": _ebay_query_text(query), "limit": str(max(1, min(int(limit), 200))), "filter": _ebay_price_filter(benchmark)}
     resp = requests.get(
         EBAY_SEARCH_URL,
         params=params,
@@ -2278,20 +2282,61 @@ def _curated_entry_for(query):
     return None
 
 
+def _query_terms(query):
+    """The meaningful lowercase words of a scanned brand/model string."""
+    return [
+        token
+        for token in _normalize_title(query).split()
+        if len(token) >= 3 and not token.isdigit() and token not in GENERIC_TITLE_STOPWORDS
+    ]
+
+
 def _generic_rules_for_query(query):
     """Loose title rules for a scanned model that has no curated entry yet.
 
     At least one meaningful query word must appear in the title, so an unknown
     search still cannot pull in unrelated brands or accessory listings.
     """
-    tokens = [
-        token
-        for token in _normalize_title(query).split()
-        if len(token) >= 3 and not token.isdigit() and token not in GENERIC_TITLE_STOPWORDS
-    ]
+    tokens = _query_terms(query)
     if not tokens:
         return None
     return {"must_all": [], "must_any": tokens, "exclude": []}
+
+
+def _scoped_rules_for_query(query):
+    """Strict title rules for a scanned model: the brand has to be named.
+
+    The scanner sends `q` as "<brand> <model>", so the first meaningful word is
+    the brand. Requiring it keeps a listing from another maker from riding in on
+    a descriptive word such as "black" or "dial", while the model words stay a
+    best-any match so unusual titles ("St Louis PM Navy Tote") still pass.
+    """
+    rules = _generic_rules_for_query(query)
+    if not rules:
+        return None
+    tokens = _query_terms(query)
+    if len(tokens) < 2:
+        return rules
+    return {"must_all": [[tokens[0]]], "must_any": tokens, "exclude": []}
+
+
+_EBAY_QUERY_STRIP = re.compile(r"[\"\u201c\u201d'\u2018\u2019()\[\]{}<>|\\^~*:;,!?$=+/]")
+
+
+def _ebay_query_text(query, max_tokens=12):
+    """A scanned brand/model string as plain eBay search text.
+
+    Scans arrive as free text ("Louis Vuitton Speedy Bandouli\u00e8re 25 (Monogram)"),
+    so quotes, brackets and operator characters are dropped and the word count is
+    bounded before the string reaches the Browse API.
+    """
+    text = unicodedata.normalize("NFKC", str(query or ""))
+    text = _EBAY_QUERY_STRIP.sub(" ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    tokens = text.split()
+    if len(tokens) > max_tokens:
+        text = " ".join(tokens[:max_tokens])
+    return text
 
 
 def _curated_benchmark_for(query):
@@ -2335,6 +2380,66 @@ def _curated_deals(query, campaign_id, limit=GREAT_DEALS_POOL_MAX):
         (matched if haystack and any(k in haystack for k in keys) else rest).append(entry)
     ordered = matched + rest
     return [_curated_deal(entry, campaign_id) for entry in ordered[:limit]]
+
+
+def _scoped_model_label(query, entry=None):
+    """The name a model-filtered feed calls the scanned piece.
+
+    A curated model name is used only when the query really names that model
+    ("Rolex Datejust 31" -> "Rolex Datejust 31mm"); a brand-only or different
+    model keeps the scanned text, so the section never relabels the user's piece.
+    """
+    if entry is None:
+        entry = _curated_entry_for(query)
+    if entry and _title_allowed(query, entry):
+        return entry["model"]
+    return (query or "").strip()
+
+
+def _model_benchmark_cap_deal(query, benchmark, campaign_id):
+    """A price-capped eBay search card for a scanned model we have no benchmark art for.
+
+    Same shape as a curated card: the cap is the model's own resale benchmark cut
+    by the 8% floor, and the link is a fixed-price eBay search for that exact
+    model, so nothing is claimed about a listing we have not read.
+    """
+    label = (query or "").strip()
+    cap = max(1, int(round(float(benchmark) * EBAY_PRICE_CAP_FACTOR)))
+    discount_pct = max(1, int(round((1 - EBAY_PRICE_CAP_FACTOR) * 100)))
+    url = (
+        "https://www.ebay.com/sch/i.html?_nkw="
+        + quote_plus(_ebay_query_text(label))
+        + f"&_udhi={cap}&LH_BIN=1&campid={campaign_id}"
+    )
+    return {
+        "title": f"{label} · fixed-price listings under {_usd(cap)}",
+        "model": label,
+        "dealModel": label,
+        "category": _deal_category(label),
+        "price": _usd(cap),
+        "priceUsd": cap,
+        "currency": "USD",
+        "priceLabel": f"Under {_usd(cap)}",
+        "image": "",
+        "url": url,
+        "discountPct": discount_pct,
+        "benchmark": benchmark,
+        "whyGoodDeal": (
+            f"Fixed-price {label} listings capped at {_usd(cap)} — {discount_pct}% under "
+            f"the {_usd(benchmark)} resale benchmark for this model."
+        ),
+        "source": "model_benchmark",
+    }
+
+
+def _scoped_curated_deals(query, campaign_id, avg_resale=None):
+    """Curated cards for the scanned model alone, never the whole mixed deck."""
+    matched = [entry for entry in CURATED_DEALS if _title_allowed(query, entry)]
+    if matched:
+        return [_curated_deal(entry, campaign_id) for entry in matched]
+    if avg_resale and avg_resale > 0:
+        return [_model_benchmark_cap_deal(query, avg_resale, campaign_id)]
+    return []
 
 
 # Category keywords used to tell watches, handbags and jewelry apart when a
@@ -2438,12 +2543,14 @@ def _mix_deals_by_model(deals, primary_group=None):
             return mixed
 
 
-def _deals_response(source, deals, campaign_id, query, avg_resale, note):
+def _deals_response(source, deals, campaign_id, query, avg_resale, note, scope_model=""):
     return {
         "source": source,
         "campaignId": campaign_id,
         "query": query,
         "avgResale": avg_resale,
+        "scoped": bool(scope_model),
+        "scopeModel": scope_model or "",
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "note": note,
         "deals": deals,
@@ -2741,8 +2848,110 @@ def _free_deal_payload(full_payload, per_page):
     return payload
 
 
+def _live_model_deals(token, campaign_id, query, avg_resale):
+    """Live eBay cards for one scanned model only.
+
+    Passes run from tightest to loosest. When the query really names a curated
+    model, that model's own rules are the whole filter — the generic passes would
+    only let a near-neighbour ("Kelly Depeches") back in. Otherwise brand + model
+    token rules run first and loose token rules second. Every pass keeps the same
+    price band, so a card only appears when it is genuinely under the benchmark;
+    the loop stops as soon as a couple of cards are in hand, which keeps a
+    scanned feed to one or two Browse API calls.
+    """
+    entry = _curated_entry_for(query)
+    benchmark = avg_resale or (entry["benchmark"] if entry else None)
+    label = _scoped_model_label(query, entry)
+
+    passes = []
+    if entry and _title_allowed(query, entry):
+        passes.append(entry)
+    else:
+        strict = _scoped_rules_for_query(query)
+        if strict:
+            passes.append(strict)
+        loose = _generic_rules_for_query(query)
+        if loose and loose not in passes:
+            passes.append(loose)
+
+    collected = {}
+    for rules in passes:
+        for deal in _ebay_search(token, campaign_id, query, benchmark, rules=rules, group=label):
+            collected.setdefault(deal["url"], deal)
+        if len(collected) >= MODEL_SCOPE_MIN_DEALS:
+            break
+    return list(collected.values()), label, benchmark
+
+
+def _live_model_response(token, campaign_id, query, avg_resale):
+    """The scanned-model feed: live cards, topped up when eBay has too few."""
+    deals, label, benchmark = _live_model_deals(token, campaign_id, query, avg_resale)
+    deals = _filter_dead_listings(token, deals)[:GREAT_DEALS_POOL_MAX]
+
+    topped_up = False
+    if len(deals) < MODEL_SCOPE_MIN_DEALS:
+        seen = {deal["url"] for deal in deals}
+        for card in _scoped_curated_deals(query, campaign_id, avg_resale or benchmark):
+            if card["url"] not in seen:
+                deals.append(card)
+                seen.add(card["url"])
+                topped_up = True
+    if not deals:
+        return None
+
+    live = [deal for deal in deals if deal.get("source") == "ebay_live"]
+    if live:
+        note = (
+            f"Live eBay fixed-price listings for {label} from sellers with 98%+ positive feedback and "
+            f"10+ ratings: 8%–60% below its average resale benchmark, or up to 75% below from a top-rated "
+            f"seller (99%+ on 50+ ratings). Near-neighbor sizes, other models, parts, empty boxes and "
+            f"listings that have already ended are filtered out."
+        )
+        if topped_up:
+            note += " A price-capped eBay search for the same model is added while few live cards qualify."
+        source = "ebay_live"
+    else:
+        note = (
+            f"No live eBay fixed-price listing for {label} currently sits far enough below the benchmark, "
+            f"so a price-capped eBay search for that exact model is shown instead."
+        )
+        source = "model_benchmark"
+    return _deals_response(source, deals, campaign_id, query, avg_resale, note, scope_model=label)
+
+
+def _mixed_live_response(token, campaign_id, avg_resale):
+    """The unfiltered Great Deals deck: every curated model, mixed and paged."""
+    collected = {}
+    # A soft time budget keeps the whole pool build inside the hosting timeout.
+    pool_deadline = time.time() + 15
+    for entry in CURATED_DEALS:
+        if len(collected) >= GREAT_DEALS_POOL_MAX or time.time() > pool_deadline:
+            break
+        for deal in _ebay_search(
+            token, campaign_id, entry["query"], entry["benchmark"], rules=entry, group=entry["model"]
+        ):
+            collected.setdefault(deal["url"], deal)
+            if len(collected) >= GREAT_DEALS_POOL_MAX:
+                break
+    deals = _filter_dead_listings(token, _mix_deals_by_model(collected.values()))[:GREAT_DEALS_POOL_MAX]
+    if not deals:
+        return None
+    return _deals_response(
+        "ebay_live",
+        deals,
+        campaign_id,
+        "",
+        avg_resale,
+        "Live eBay fixed-price listings from sellers with 98%+ positive feedback and 10+ ratings: "
+        "8%–60% below the model's average resale benchmark, or up to 75% below from a top-rated "
+        "seller (99%+ on 50+ ratings). Near-neighbor sizes, other models, parts, empty boxes "
+        "and listings that have already ended are filtered out.",
+    )
+
+
 def build_great_deals(query, avg_resale):
     client_id, client_secret, campaign_id = ebay_config()
+    scoped = bool((query or "").strip())
     fallback_note = (
         "Curated benchmark picks: each card is capped below the December 2026 average resale "
         "value of that model. Live eBay pricing returns as soon as Browse API credentials are set."
@@ -2751,49 +2960,23 @@ def build_great_deals(query, avg_resale):
     if client_id and client_secret:
         try:
             token = _ebay_access_token(client_id, client_secret)
-            collected = {}
-            query_group = ""
-            if query:
-                benchmark = avg_resale or _curated_benchmark_for(query)
-                entry = _curated_entry_for(query)
-                rules = entry or _generic_rules_for_query(query)
-                # The scanned model's own group leads the pool, labelled by its
-                # curated model name when one matches, else by the raw query.
-                query_group = entry["model"] if entry else query
-                for deal in _ebay_search(token, campaign_id, query, benchmark, rules=rules, group=query_group):
-                    collected[deal["url"]] = deal
-            # Top up from every curated luxury query so the pool spans several pages
-            # of live, diverse deals instead of only the scanned model. A soft time
-            # budget keeps the whole pool build inside the hosting request timeout.
-            pool_deadline = time.time() + 15
-            for entry in CURATED_DEALS:
-                if len(collected) >= GREAT_DEALS_POOL_MAX or time.time() > pool_deadline:
-                    break
-                for deal in _ebay_search(
-                    token, campaign_id, entry["query"], entry["benchmark"], rules=entry, group=entry["model"]
-                ):
-                    collected.setdefault(deal["url"], deal)
-                    if len(collected) >= GREAT_DEALS_POOL_MAX:
-                        break
-            deals = _filter_dead_listings(
-                token, _mix_deals_by_model(collected.values(), query_group)
-            )[:GREAT_DEALS_POOL_MAX]
-            if deals:
-                return _deals_response(
-                    "ebay_live",
-                    deals,
-                    campaign_id,
-                    query,
-                    avg_resale,
-                    "Live eBay fixed-price listings from sellers with 98%+ positive feedback and 10+ ratings: "
-                    "8%–60% below the model's average resale benchmark, or up to 75% below from a top-rated "
-                    "seller (99%+ on 50+ ratings). Near-neighbor sizes, other models, parts, empty boxes "
-                    "and listings that have already ended are filtered out.",
+            if scoped:
+                payload = _live_model_response(token, campaign_id, query, avg_resale)
+                if payload:
+                    return payload
+                fallback_note = (
+                    f"No live eBay fixed-price listing for {_scoped_model_label(query)} currently sits "
+                    "far enough below the benchmark, so a price-capped eBay search for that model is "
+                    "shown instead."
                 )
-            fallback_note = (
-                "No eBay fixed-price listing currently sits far enough below the benchmark, so these "
-                "curated benchmark picks are shown instead."
-            )
+            else:
+                payload = _mixed_live_response(token, campaign_id, avg_resale)
+                if payload:
+                    return payload
+                fallback_note = (
+                    "No eBay fixed-price listing currently sits far enough below the benchmark, so these "
+                    "curated benchmark picks are shown instead."
+                )
         except Exception as err:  # noqa: BLE001 - any eBay failure falls back to curated cards
             app.logger.warning("Great Deals: eBay Browse API unavailable: %s", err)
             fallback_note = (
@@ -2801,14 +2984,25 @@ def build_great_deals(query, avg_resale):
                 "shown instead; each links to a price-capped eBay search."
             )
 
+    if scoped:
+        # The filtered feed never silently widens back to other models: it shows
+        # that model's curated card (or its price-capped search), or nothing.
+        deals = _scoped_curated_deals(query, campaign_id, avg_resale)
+        source = "model_benchmark" if deals and deals[0].get("source") == "model_benchmark" else "curated_benchmark"
+        return _deals_response(
+            source,
+            deals,
+            campaign_id,
+            query,
+            avg_resale,
+            fallback_note,
+            scope_model=_scoped_model_label(query),
+        )
+
     curated = _curated_deals(query, campaign_id)
-    primary_group = ""
-    if query:
-        entry = _curated_entry_for(query)
-        primary_group = entry["model"] if entry else query
     return _deals_response(
         "curated_benchmark",
-        _mix_deals_by_model(curated, primary_group),
+        _mix_deals_by_model(curated),
         campaign_id,
         query,
         avg_resale,

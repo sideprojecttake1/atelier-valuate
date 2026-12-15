@@ -282,9 +282,10 @@ class BuildGreatDealsWiringTests(unittest.TestCase):
         deals = server._ebay_search("token", "camp", "Hermes Kelly 28 Sellier", 19500, rules=KELLY)
         titles = [d["title"] for d in deals]
         self.assertEqual(titles, ["Hermes Kelly Sellier 28 Gold Epsom Leather Gold Hardware"])
-        # The pool still tops up from every curated query, so other models' clean
-        # cards can join the pool the way they always have.
+        # A model query returns that model only: the generic passes never reopen
+        # the door to a near-neighbour like the Kelly Depeches.
         payload = server.build_great_deals("Hermes Kelly 28 Sellier", None)
+        self.assertEqual(payload["scopeModel"], "Hermès Kelly 28 Sellier")
         self.assertNotIn("Hermes Kelly Depeches 25 Black Epsom Palladium Hardware NWT", [d["title"] for d in payload["deals"]])
 
 
@@ -422,11 +423,15 @@ class BuildGreatDealsMixingTests(unittest.TestCase):
         models_two = [server._deal_group_label(d) for d in page_two["deals"]]
         self.assertEqual(len(set(models_two)), 5, msg=models_two)  # rotation continues
 
-    def test_scanned_query_group_leads_but_still_mixes(self):
+    def test_scanned_query_returns_that_model_only(self):
+        # A scan filters Great Deals to the scanned model; the mixed deck is what
+        # "Show all deals" asks for, with no query.
         payload = server.build_great_deals("Rolex Datejust 31", None)
-        models = [server._deal_group_label(d) for d in payload["deals"][:6]]
-        self.assertEqual(models[0], "Rolex Datejust 31mm")
-        self.assertGreater(len(set(models)), 3, msg=models)
+        models = [server._deal_group_label(d) for d in payload["deals"]]
+        self.assertEqual(set(models), {"Rolex Datejust 31mm"})
+        self.assertTrue(payload["scoped"])
+        self.assertEqual(payload["scopeModel"], "Rolex Datejust 31mm")
+        self.assertGreater(len(models), 1)
 
 
 if __name__ == "__main__":

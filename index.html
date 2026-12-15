@@ -461,6 +461,32 @@
     color: var(--gold); border: 1px solid var(--border); background: var(--surface);
     border-radius: 999px; padding: 5px 11px; white-space: nowrap;
   }
+  /* Scanned-model context: what the feed is filtered to, and the way back. */
+  .gd-scope {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin: 0 0 14px; padding: 9px 12px;
+    border: 1px solid var(--border); border-left: 3px solid var(--gold);
+    border-radius: 12px; background: var(--gold-soft);
+  }
+  .gd-scope[hidden] { display: none; }
+  .gd-scope-chip {
+    display: inline-flex; align-items: baseline; gap: 5px; flex-wrap: wrap;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: var(--ink);
+  }
+  .gd-scope-chip em {
+    font-style: normal; font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 15.5px; font-weight: 600; color: var(--ink);
+  }
+  .gd-scope-chip .gd-scope-bench { font-size: 11px; font-weight: 500; color: var(--muted); }
+  .gd-scope-reset {
+    margin-left: auto; appearance: none; cursor: pointer;
+    font-family: 'Inter', -apple-system, sans-serif; font-size: 11.5px; font-weight: 600;
+    padding: 6px 13px; border-radius: 999px; border: 1px solid var(--gold);
+    background: var(--surface); color: var(--ink);
+  }
+  .gd-scope-reset:hover { background: var(--gold); color: var(--on-ink); }
+  .gd-scope-reset:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  body.noir .gd-scope { background: rgba(166,124,82,0.12); }
   .gd-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
   @media (min-width: 560px) { .gd-grid { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 900px) { .gd-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -841,6 +867,10 @@
         <span class="gd-source" id="gdSource"></span>
       </div>
     </div>
+    <div class="gd-scope" id="gdScope" hidden aria-live="polite">
+      <span class="gd-scope-chip" id="gdScopeChip"></span>
+      <button type="button" class="gd-scope-reset" id="gdScopeReset" data-i18n="gdShowAll">Show all deals</button>
+    </div>
     <div class="gd-grid" id="gdGrid" aria-live="polite"></div>
     <section class="gd-vault" id="gdVault" aria-labelledby="gdVaultTitle" hidden>
       <div class="gd-vault-head">
@@ -1011,6 +1041,10 @@ const I18N = {
     gdPrev: "← Previous",
     gdNext: "Next →",
     gdPageOf: "Page {page} of {total} · {count} deals",
+    gdSimilarFor: "Similar listings for {model}",
+    gdSimilarBench: "benchmarked at {price}",
+    gdShowAll: "Show all deals",
+    gdModelSource: "Your model · price-capped eBay search",
     gdProBadge: "Atelier Pro",
     gdLockEyebrow: "Atelier Pro · $12/mo",
     gdLockTitle: "{count} more deals are inside the Atelier",
@@ -1076,6 +1110,10 @@ const I18N = {
     gdPrev: "← Anterior",
     gdNext: "Siguiente →",
     gdPageOf: "Página {page} de {total} · {count} ofertas",
+    gdSimilarFor: "Anuncios similares de {model}",
+    gdSimilarBench: "referente {price}",
+    gdShowAll: "Ver todas las ofertas",
+    gdModelSource: "Tu modelo · búsqueda eBay con tope de precio",
     gdProBadge: "Atelier Pro",
     gdLockEyebrow: "Atelier Pro · 12 $/mes",
     gdLockTitle: "{count} ofertas más están dentro del Atelier",
@@ -1141,6 +1179,10 @@ const I18N = {
     gdPrev: "← 上一页",
     gdNext: "下一页 →",
     gdPageOf: "第 {page} 页，共 {total} 页 · {count} 件商品",
+    gdSimilarFor: "{model} 的同类商品",
+    gdSimilarBench: "参考价 {price}",
+    gdShowAll: "查看全部好价",
+    gdModelSource: "您的型号 · eBay 限价搜索",
     gdProBadge: "Atelier Pro",
     gdLockEyebrow: "Atelier Pro · 每月 $12",
     gdLockTitle: "还有 {count} 件特价在 Atelier 内",
@@ -1206,6 +1248,10 @@ const I18N = {
     gdPrev: "← Précédent",
     gdNext: "Suivant →",
     gdPageOf: "Page {page} sur {total} · {count} annonces",
+    gdSimilarFor: "Annonces similaires pour {model}",
+    gdSimilarBench: "référence {price}",
+    gdShowAll: "Voir toutes les offres",
+    gdModelSource: "Votre modèle · recherche eBay plafonnée",
     gdProBadge: "Atelier Pro",
     gdLockEyebrow: "Atelier Pro · 12 $/mois",
     gdLockTitle: "{count} offres de plus vous attendent dans l'Atelier",
@@ -1271,6 +1317,10 @@ const I18N = {
     gdPrev: "← 前へ",
     gdNext: "次へ →",
     gdPageOf: "{total}ページ中{page}ページ · {count}件",
+    gdSimilarFor: "{model} の類似出品",
+    gdSimilarBench: "参考価格 {price}",
+    gdShowAll: "すべての好物件を見る",
+    gdModelSource: "あなたのモデル · eBay 価格上限検索",
     gdProBadge: "Atelier Pro",
     gdLockEyebrow: "Atelier Pro · 月額 $12",
     gdLockTitle: "Atelier の中にはさらに {count} 件の特価があります",
@@ -1336,6 +1386,10 @@ const I18N = {
     gdPrev: "← 이전",
     gdNext: "다음 →",
     gdPageOf: "{page}/{total} 페이지 · {count}개 상품",
+    gdSimilarFor: "{model} 유사 매물",
+    gdSimilarBench: "기준가 {price}",
+    gdShowAll: "전체 매물 보기",
+    gdModelSource: "내 모델 · eBay 가격 상한 검색",
     gdProBadge: "Atelier Pro",
     gdLockEyebrow: "Atelier Pro · 월 $12",
     gdLockTitle: "Atelier 안에 {count}개의 특가가 더 있습니다",
@@ -2474,16 +2528,48 @@ function renderGdVault(payload) {
   grid.appendChild(gdLockCard(payload, "vault"));
 }
 
+/* The scanned-model context bar: "Similar listings for {model} · benchmarked at $X"
+   plus the reset pill that puts the full mixed deck back. */
+function renderGdScope(payload) {
+  const box = document.getElementById("gdScope");
+  const chip = document.getElementById("gdScopeChip");
+  if (!box || !chip) return;
+  const label = ((payload && (payload.scopeModel || payload.query)) || gdState.q || "").trim();
+  if (!label) {
+    box.hidden = true;
+    chip.textContent = "";
+    return;
+  }
+  const d = gdDict();
+  const tpl = d.gdSimilarFor || "Similar listings for {model}";
+  const parts = tpl.split("{model}");
+  const model = document.createElement("em");
+  model.textContent = label;
+  chip.textContent = "";
+  chip.append(document.createTextNode(parts[0] || ""), model, document.createTextNode(parts[1] || ""));
+  const benchmark = (payload && payload.avgResale) || gdState.avgResale;
+  if (benchmark) {
+    const bench = document.createElement("span");
+    bench.className = "gd-scope-bench";
+    bench.textContent = (d.gdSimilarBench || "benchmarked at {price}").replace("{price}", fmtMoney(benchmark));
+    chip.append(document.createTextNode(" "), bench);
+  }
+  box.hidden = false;
+}
+
 function renderGreatDeals(payload) {
   const grid = document.getElementById("gdGrid");
   if (!grid) return;
   window.gdPayload = payload;
   rememberGdPro(payload);
+  renderGdScope(payload);
   const d = gdDict();
   const srcEl = document.getElementById("gdSource");
   if (srcEl) {
     if (!payload || !payload.source || payload.source === "unavailable") srcEl.textContent = "";
-    else srcEl.textContent = payload.source === "ebay_live" ? (d.gdLiveSource || "") : (d.gdCuratedSource || "");
+    else if (payload.source === "ebay_live") srcEl.textContent = d.gdLiveSource || "";
+    else if (payload.source === "model_benchmark") srcEl.textContent = d.gdModelSource || "";
+    else srcEl.textContent = d.gdCuratedSource || "";
   }
   const deals = (payload && payload.deals) || [];
   grid.innerHTML = "";
@@ -2516,6 +2602,14 @@ function refreshGreatDealsForTier() {
   } else {
     loadGreatDeals({});
   }
+}
+
+/* Back to the full mixed deck from a scanned-model feed. */
+const gdScopeResetBtn = document.getElementById("gdScopeReset");
+if (gdScopeResetBtn) {
+  gdScopeResetBtn.addEventListener("click", () => {
+    loadGreatDeals({});
+  });
 }
 
 loadGreatDeals({});
