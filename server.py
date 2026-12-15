@@ -5,8 +5,10 @@ import os
 import re
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor, wait
+from datetime import datetime, timezone
 from html import escape as _escape
-from urllib.parse import quote_plus
+from urllib.parse import quote, quote_plus
 
 import requests
 from flask import Flask, Response, jsonify, request, send_from_directory
@@ -1546,6 +1548,7 @@ def scan():
 EBAY_CAMPAIGN_ID_DEFAULT = "5339279923"
 EBAY_TOKEN_URL = "https://api.ebay.com/identity/v1/oauth2/token"
 EBAY_SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
+EBAY_ITEM_URL = "https://api.ebay.com/buy/browse/v1/item/{item_id}"
 EBAY_SCOPE = "https://api.ebay.com/oauth/api_scope"
 GREAT_DEALS_TTL = 600             # 10-minute in-memory cache
 GREAT_DEALS_POOL_MAX = 36         # deals collected per search/browse session (several pages)
@@ -1553,6 +1556,22 @@ GREAT_DEALS_PAGE_SIZE = 6         # cards per page by default
 GREAT_DEALS_PAGE_SIZE_MAX = 12    # hard cap for ?per_page=
 GREAT_DEALS_FETCH_LIMIT = 12      # eBay Browse API items requested per query
 GREAT_DEALS_MAX = GREAT_DEALS_PAGE_SIZE  # legacy default card count
+
+# Liveness: the Browse search index can keep serving a listing that has already
+# ended, and a dead eBay URL is a dead affiliate click on the top card. The pool
+# refresh checks the cards it is about to publish through getItem (404 = gone,
+# OUT_OF_STOCK / past itemEndDate = not purchasable) before caching them, so the
+# check never touches per-request user latency.
+GREAT_DEALS_HEALTH_MAX = 36        # candidates given a liveness check per refresh
+GREAT_DEALS_HEALTH_WORKERS = 8     # parallel getItem calls
+GREAT_DEALS_HEALTH_TIMEOUT = 4     # seconds per getItem call
+GREAT_DEALS_HEALTH_DEADLINE = 9    # seconds for the whole liveness pass
+EBAY_LIVENESS_ALIVE_TTL = 6 * 3600 # trust a 200 for six hours
+EBAY_LIVENESS_DEAD_TTL = 6 * 3600  # trust a 404 / removed verdict for six hours
+EBAY_LIVENESS_STOCK_TTL = 30 * 60  # out-of-stock can flip back sooner
+EBAY_LIVENESS_CACHE_MAX = 512      # item ids kept in memory
+EBAY_DAILY_CALL_CEILING = 3500     # Browse allows 5,000 calls/day per app; stop
+                                   # liveness checks before the quota runs out
 EBAY_PRICE_FLOOR = 500         # ignore parts / straps / empty boxes
 EBAY_PRICE_CAP_FACTOR = 0.92   # only listings at least 8% under the benchmark
 EBAY_PRICE_LOWER_FACTOR = 0.25 # wide enough for the 75% top-seller tier; the
@@ -1610,6 +1629,10 @@ GENERIC_TITLE_STOPWORDS = frozenset({
 
 _ebay_token_cache = {"token": "", "expires_at": 0.0}
 _great_deals_cache = {}
+# item id -> (verdict, expires_at), where verdict is "alive" or "dead"
+_ebay_liveness_cache = {}
+# Browse API calls made today (UTC), so the liveness pass can leave quota alone
+_ebay_call_counter = {"day": "", "count": 0}
 
 # Curated "Smart Deal" cards: each one is a model whose December 2026 resale
 # benchmark we already publish in the guides, with the price ceiling at which a
@@ -1917,6 +1940,193 @@ def _ebay_price_filter(benchmark):
     return ",".join(filters)
 
 
+def _iso_in_past(value, now=None):
+    """True only for a parseable ISO-8601 timestamp that has already passed."""
+    if not value or not isinstance(value, str):
+        return False
+    text = value.strip()
+    if not text:
+        return False
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        stamp = datetime.fromisoformat(text)
+    except ValueError:
+        return False
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=timezone.utc)
+    return stamp <= (now or datetime.now(timezone.utc))
+
+
+def _item_ended(item):
+    """A getItem payload for a listing that can no longer be bought."""
+    payload = item or {}
+    if _iso_in_past(payload.get("itemEndDate")):
+        return True
+    for availability in payload.get("estimatedAvailabilities") or []:
+        status = str((availability or {}).get("estimatedAvailabilityStatus") or "").upper()
+        if status == "OUT_OF_STOCK":
+            return True
+    return False
+
+
+def _legacy_item_id(value):
+    """The plain numeric eBay item id inside a RESTful id, URL or bare number."""
+    match = re.search(r"(\d{6,})", str(value or ""))
+    return match.group(1) if match else ""
+
+
+def _item_id_from_url(url):
+    """`.../itm/227580637470` and `.../itm/Some-Title-Words/227580637470`."""
+    text = str(url or "")
+    match = re.search(r"/itm/(?:[^/?#]+/)?(\d{6,})(?:[/?#]|$)", text)
+    if match:
+        return match.group(1)
+    return _legacy_item_id(text)
+
+
+def _ebay_rest_item_id(deal):
+    """The `v1|<item>|<variation>` id getItem takes, from the deal we cached."""
+    known = str((deal or {}).get("ebayItemId") or "").strip()
+    if known.startswith("v1|"):
+        return known
+    number = _legacy_item_id(known) or _item_id_from_url((deal or {}).get("url"))
+    return f"v1|{number}|0" if number else ""
+
+
+def _ebay_note_call(count=1):
+    """Count Browse API calls against today's budget (UTC day)."""
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    if _ebay_call_counter["day"] != day:
+        _ebay_call_counter["day"] = day
+        _ebay_call_counter["count"] = 0
+    _ebay_call_counter["count"] += count
+    return _ebay_call_counter["count"]
+
+
+def _ebay_liveness_allowed():
+    """Keep a slice of the 5,000-call daily quota free for searches."""
+    _ebay_note_call(0)
+    return _ebay_call_counter["count"] < EBAY_DAILY_CALL_CEILING
+
+
+def _liveness_verdict(resp):
+    """(verdict, ttl_seconds) for one getItem response.
+
+    Only an answer that settles the question gets a verdict: a 404/410 or an
+    eBay "not found" body means the listing is gone, a 200 whose payload shows
+    it ended or sold out means it cannot be bought, and everything else (429,
+    5xx, an unparseable body) stays unknown so the card is kept rather than
+    silently dropping live deals on an API hiccup.
+    """
+    status = getattr(resp, "status_code", 0) or 0
+    if status == 200:
+        try:
+            payload = resp.json() or {}
+        except Exception:  # noqa: BLE001 - an unreadable body proves nothing
+            return "unknown", 0
+        if _item_ended(payload):
+            return "dead", EBAY_LIVENESS_STOCK_TTL
+        return "alive", EBAY_LIVENESS_ALIVE_TTL
+    if status in (404, 410):
+        return "dead", EBAY_LIVENESS_DEAD_TTL
+    if 400 <= status < 500:
+        text = str(getattr(resp, "text", "") or "")[:2000].lower()
+        if any(marker in text for marker in ("not found", "not available", "no longer")):
+            return "dead", EBAY_LIVENESS_DEAD_TTL
+    return "unknown", 0
+
+
+def _ebay_item_liveness(token, deal):
+    """"alive", "dead" or "unknown" for one deal, with a TTL cache."""
+    rest_id = _ebay_rest_item_id(deal)
+    cache_key = _legacy_item_id(rest_id)
+    if not rest_id or not cache_key:
+        return "unknown"
+    hit = _ebay_liveness_cache.get(cache_key)
+    if hit and hit[1] > time.time():
+        return hit[0]
+    try:
+        resp = requests.get(
+            EBAY_ITEM_URL.format(item_id=quote(rest_id, safe="")),
+            params={"fieldgroups": "COMPACT"},
+            headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
+            timeout=GREAT_DEALS_HEALTH_TIMEOUT,
+        )
+    except requests.RequestException:
+        return "unknown"
+    _ebay_note_call()
+    verdict, ttl = _liveness_verdict(resp)
+    if verdict != "unknown":
+        if len(_ebay_liveness_cache) >= EBAY_LIVENESS_CACHE_MAX:
+            _prune_liveness_cache()
+        _ebay_liveness_cache[cache_key] = (verdict, time.time() + ttl)
+    return verdict
+
+
+def _prune_liveness_cache():
+    now = time.time()
+    for key, entry in list(_ebay_liveness_cache.items()):
+        if entry[1] <= now:
+            _ebay_liveness_cache.pop(key, None)
+    if len(_ebay_liveness_cache) >= EBAY_LIVENESS_CACHE_MAX:
+        oldest = sorted(_ebay_liveness_cache, key=lambda k: _ebay_liveness_cache[k][1])
+        for key in oldest[: len(oldest) // 2]:
+            _ebay_liveness_cache.pop(key, None)
+
+
+def _filter_dead_listings(token, deals, deadline=None):
+    """Drop cards whose eBay listing is gone, bounded in time and in calls.
+
+    Cached verdicts cost nothing, so a warm pool refresh only pays for listings
+    it has not seen in the last few hours. Listings left unchecked — past the
+    per-refresh cap, past the deadline, or when the daily quota is tight — are
+    kept: an unverified card is today's behaviour, an empty Great Deals is not.
+    """
+    pool = list(deals or [])
+    if not pool:
+        return pool
+    now = time.time()
+    limit = now + GREAT_DEALS_HEALTH_DEADLINE
+    if deadline is not None:
+        limit = min(limit, deadline)
+
+    verdicts = {}
+    pending = []
+    for index, deal in enumerate(pool):
+        cache_key = _legacy_item_id(_ebay_rest_item_id(deal))
+        hit = _ebay_liveness_cache.get(cache_key) if cache_key else None
+        if hit and hit[1] > now:
+            verdicts[index] = hit[0]
+        elif not cache_key:
+            verdicts[index] = "unknown"
+        else:
+            pending.append(index)
+
+    if pending and _ebay_liveness_allowed():
+        pending = pending[:GREAT_DEALS_HEALTH_MAX]
+        workers = max(1, min(GREAT_DEALS_HEALTH_WORKERS, len(pending)))
+        executor = ThreadPoolExecutor(max_workers=workers)
+        try:
+            futures = {executor.submit(_ebay_item_liveness, token, pool[i]): i for i in pending}
+            done, not_done = wait(futures, timeout=max(0.1, limit - time.time()))
+            for future in done:
+                try:
+                    verdicts[futures[future]] = future.result()
+                except Exception:  # noqa: BLE001 - a failed check keeps the card
+                    verdicts[futures[future]] = "unknown"
+            for future in not_done:
+                future.cancel()
+        finally:
+            executor.shutdown(wait=False)
+
+    alive = [deal for index, deal in enumerate(pool) if verdicts.get(index, "unknown") != "dead"]
+    dropped = len(pool) - len(alive)
+    if dropped:
+        app.logger.info("Great Deals: filtered %d dead eBay listing(s) out of the pool", dropped)
+    return alive
+
+
 def _ebay_item_to_deal(item, benchmark, rules=None):
     price_obj = item.get("price") or {}
     price_value = price_obj.get("value")
@@ -1951,6 +2161,13 @@ def _ebay_item_to_deal(item, benchmark, rules=None):
     url = item.get("itemAffiliateWebUrl") or item.get("itemWebUrl") or ""
     if not url:
         return None
+    if _iso_in_past(item.get("itemEndDate")):
+        return None  # the summary says the listing already ended
+
+    rest_id = str(item.get("itemId") or "").strip()
+    if not rest_id.startswith("v1|"):
+        legacy = _legacy_item_id(rest_id) or _legacy_item_id(item.get("legacyItemId"))
+        rest_id = f"v1|{legacy}|0" if legacy else ""
 
     discount_pct = None
     if benchmark and benchmark > 0 and currency == "USD":
@@ -1986,6 +2203,7 @@ def _ebay_item_to_deal(item, benchmark, rules=None):
         "currency": currency,
         "image": image,
         "url": url,
+        "ebayItemId": rest_id,
         "discountPct": discount_pct,
         "benchmark": benchmark,
         "whyGoodDeal": " · ".join(reasons),
@@ -2013,6 +2231,7 @@ def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_L
     )
     if resp.status_code != 200:
         raise RuntimeError(f"eBay search failed ({resp.status_code})")
+    _ebay_note_call()
     items = ((resp.json() or {}).get("itemSummaries")) or []
     deals = []
     for item in items:
@@ -2533,7 +2752,9 @@ def build_great_deals(query, avg_resale):
                     collected.setdefault(deal["url"], deal)
                     if len(collected) >= GREAT_DEALS_POOL_MAX:
                         break
-            deals = _mix_deals_by_model(collected.values(), query_group)[:GREAT_DEALS_POOL_MAX]
+            deals = _filter_dead_listings(
+                token, _mix_deals_by_model(collected.values(), query_group)
+            )[:GREAT_DEALS_POOL_MAX]
             if deals:
                 return _deals_response(
                     "ebay_live",
@@ -2543,7 +2764,8 @@ def build_great_deals(query, avg_resale):
                     avg_resale,
                     "Live eBay fixed-price listings from sellers with 98%+ positive feedback and 10+ ratings: "
                     "8%–60% below the model's average resale benchmark, or up to 75% below from a top-rated "
-                    "seller (99%+ on 50+ ratings). Near-neighbor sizes, other models, parts and empty boxes are filtered out.",
+                    "seller (99%+ on 50+ ratings). Near-neighbor sizes, other models, parts, empty boxes "
+                    "and listings that have already ended are filtered out.",
                 )
             fallback_note = (
                 "No eBay fixed-price listing currently sits far enough below the benchmark, so these "

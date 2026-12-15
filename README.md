@@ -21,6 +21,14 @@ Open `http://localhost:8080`.
    - `EBAY_CAMPAIGN_ID`: eBay Partner Network campaign id (defaults to `5339279923`).
    - `ADSENSE_PUBLISHER_ID`: e.g. `pub-1234567890123456` (served automatically at `/ads.txt`).
 
+## Great Deals listing health
+`/api/great-deals` pools live eBay listings and caches the pool for 10 minutes. eBay's search index can keep returning a listing after it has ended (item `227580637470` was the top card while its eBay page was the "Something went wrong on our end" error page), so each pool refresh asks the Browse API `getItem` endpoint (`fieldgroups=COMPACT`) about the cards it is about to publish:
+
+- `404`/`410`, a 4xx "not found" body, a past `itemEndDate`, or `OUT_OF_STOCK` marks the card dead and it is dropped.
+- Verdicts are cached in memory for 6 hours (out-of-stock for 30 minutes), so a warm refresh makes no extra API calls and user requests never wait on a check.
+- The pass is bounded: 36 candidates per refresh, 8 parallel calls, 4s per call, 9s for the whole pass, and it stops at 3,500 Browse calls per UTC day so searches keep their share of the 5,000-call quota.
+- Anything it cannot settle (429, 5xx, timeout, no item id) is kept: an unverified card is better than an empty Great Deals.
+
 ## Legal Monetization Setup
 1. **Google AdSense:** Apply with your custom domain. `/privacy`, `/terms`, `/about`, and `/ads.txt` are already built in for AdSense review. Once approved, uncomment the AdSense script tag in `index.html` and paste your `<ins class="adsbygoogle">` unit inside `.ad-placeholder`.
 2. **Luxury Affiliate Links (often higher RPM than display ads):** Join affiliate programs for **Vestiaire Collective**, **Fashionphile**, or **eBay Partner Network** (via Impact / Rakuten / CJ) and append your affiliate tracking parameters to the marketplace links in `index.html`.
