@@ -496,10 +496,15 @@ GUIDES = {
     },
     "hermes-birkin-vs-kelly-resale": {
         "brand": "Hermès",
-        "title": "Hermès Birkin vs. Kelly Resale Value & Size Guide (25 vs. 30 vs. 35)",
-        "desc": "See how Hermès Birkin and Kelly sizes (25, 28, 30, 35) and leathers (Togo, Epsom, Box) affect secondary-market premiums.",
+        "title": "Hermès Birkin vs. Kelly Price (2026–2027): 25, 28, 30 & 35 Compared",
+        "seo_title": "Hermès Birkin vs. Kelly Price (2026–2027): 25, 30 & 35 Resale",
+        "desc": "A Birkin 25 asks near $27,000 pre-owned against $13,500 retail; a Kelly 25 near $23,000. See Birkin vs. Kelly price by size — 25, 28, 30, 35 — for 2026–2027.",
         "kicker": "Handbags · Premium tiers",
-        "body": "<p>Smaller Hermès proportions—especially the <strong>Birkin 25</strong> and <strong>Kelly 25/28</strong>—command the strongest premiums above boutique retail, now running at roughly 135%–200% of the January 2026 retail in neutral colours (Noir, Gold, Etoupe) with gold hardware: a Birkin 25 in Togo, $13,500 at the boutique, lists near $27,000 second-hand, and a Kelly 25 at $13,700 lists near $23,000. Larger <strong>Birkin 35</strong> and <strong>Kelly 32</strong> bags trade only a few points above current retail, because they are the sizes Hermès actually lets reach the shelf.</p>",
+        "updated": "2026-12-15",
+        "quick_answer": "<strong>The short answer.</strong> New, the two are within $200 of each other: a Birkin 25 is $13,500 and a Kelly 25 $13,700 on the January 2026 US price list. Pre-owned, the Birkin carries the bigger premium — a Togo Birkin 25 asks near $27,000 against about $23,000 for a Kelly 25 Sellier. Below 30 cm both run 135%–200% of retail; at 35 cm the premium nearly disappears.",
+        "body": "<p><strong>Hermès Birkin vs. Kelly price</strong> is less a question of the boutique sticker than of what the secondary market will pay. New, the two silhouettes sit within a few hundred dollars of each other; pre-owned, the gap is thousands. In December 2026 a Birkin 25 in Togo lists at $13,500 and asks near $27,000 second-hand — roughly twice retail — while a Kelly 25 Sellier lists at $13,700 and asks near $23,000. That 200% versus 168% split is the core of the comparison: the Birkin commands the larger premium, and both give it up above 30 cm.</p><p>Size decides the rest. Smaller proportions — the <strong>Birkin 25</strong> and <strong>Kelly 25/28</strong> — carry premiums of roughly 135%–200% of the January 2026 retail in neutral colours (Noir, Gold, Etoupe) with gold hardware. From 32–35 cm the premium narrows to a few points above current retail: a Birkin 35 asks near $17,700 against $16,300 new, and a Kelly 32 near $19,000 against $16,600. Larger <strong>Birkin 35</strong> and <strong>Kelly 32</strong> bags trade closer to the sticker because they are the sizes Hermès actually lets reach the shelf, and the market prices what it can buy.</p><p>Construction and leather move the rest. Sellier Kellys (structured, Epsom) still hold a premium over Retourné in the same size, even though the January 2026 increase priced both constructions identically at $13,700 for a Kelly 25 and $14,400 for a Kelly 28. Togo and Epsom in Noir, Gold or Etoupe with gold hardware is the configuration the market pays most for; Box leather and exotic skins sit outside these benchmarks. To price one bag rather than a category, <a href=\"/\">scan a photo in the free valuation tool</a> or work through the condition checks in the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
+        "drivers_heading": "What moves the Birkin and Kelly price",
+        "table_heading": "Birkin vs. Kelly Price Comparison (2026–2027)",
         "drivers": [
             ("Size.", "Under 30 cm the market pays a large premium — a Birkin 25 in Togo now trades at roughly twice its $13,500 sticker. From 32–35 cm the premium narrows to a few points above retail."),
             ("Silhouette.", "Sellier Kellys (structured, Epsom) still hold a premium over Retourné (softer) in the same size, even though the January 2026 increase priced both constructions identically at $13,700 for a Kelly 25 and $14,400 for a Kelly 28."),
@@ -517,6 +522,19 @@ GUIDES = {
             ],
             "note": "Retail is the January 2026 US boutique price in Togo or Epsom (the Kelly 32 figure is the reported 2026 list, since Hermès confirms no US price for that size). Resale figures are December 2026 pre-owned asking levels for neutral colours (Noir, Gold, Etoupe) with gold hardware, full set and a recent stamp year; sale prices settle somewhat below what sellers ask. Special-order leathers, exotic skins and limited stamps run well above these benchmarks.",
         },
+        "faq_heading": "Hermès Birkin vs. Kelly price: common questions",
+        "faq": [
+            ("Is a Birkin or a Kelly more expensive?",
+             "At the boutique they cost about the same: a Birkin 25 is $13,500 and a Kelly 25 $13,700 on the January 2026 US price list. Pre-owned, the Birkin 25 is clearly the dearer bag — Togo examples ask near $27,000 against about $23,000 for a Kelly 25 Sellier."),
+            ("What is a Birkin 25 worth in 2026–2027?",
+             "Around $27,000 for a Togo Birkin 25 in a neutral colour with gold hardware, full set and a recent stamp year — about 200% of the $13,500 boutique price. A Birkin 30 asks near $21,000 (141% of $14,900) and a Birkin 35 near $17,700 (109% of $16,300). These are December 2026 pre-owned asking levels; completed sales settle somewhat below them."),
+            ("Does a Kelly hold its value as well as a Birkin?",
+             "Close, but not quite. A Kelly 25 Sellier asks near $23,000, about 168% of its $13,700 retail; a Kelly 28 Sellier near $19,500 (135%) and a Kelly 32 near $19,000 (114%). The Birkin 25 leads at 200%, so in matching sizes the Kelly tracks a few points lower — and Sellier Kellys beat Retourné ones."),
+            ("Which Birkin or Kelly size holds value best?",
+             "The 25 cm. Below 30 cm both silhouettes run at roughly 135%–200% of retail, while from 32–35 cm the premium collapses to about 9%–14% above the boutique price. Size, not leather, is the single largest driver of Birkin and Kelly resale value."),
+            ("Why does a Birkin 25 resell at twice retail?",
+             "Because Hermès does not sell them off the shelf. Small Birkins reach the boutique rarely and are usually offered against a purchase history, so the sticker sits far below what a buyer will pay to skip the wait — and the secondary market clears near double it. The premium narrows as the size grows and availability improves."),
+        ],
     },
     "louis-vuitton-neverfull-resale-value": {
         "brand": "Louis Vuitton",
@@ -589,12 +607,17 @@ GUIDES = {
     },
     "van-cleef-alhambra-resale-value": {
         "brand": "Van Cleef & Arpels",
-        "title": "Van Cleef & Arpels Alhambra Resale Retention (Mother of Pearl vs. Onyx)",
-        "desc": "Learn how Van Cleef & Arpels Vintage Alhambra 5-motif bracelets and pendants hold value across stone types and gold finishes.",
+        "title": "Van Cleef & Arpels Resale Value (2026–2027): What Alhambra Retains",
+        "seo_title": "Van Cleef & Arpels Resale Value (2026–2027): Alhambra 95–105%",
+        "desc": "Van Cleef & Arpels Alhambra resells at 95%–105% in 2026–2027: a mother-of-pearl 5-motif asks $5,600 against $5,350 new. Onyx, Holiday values inside.",
         "kicker": "Jewelry · Motif collection",
-        "body": "<p><strong>Van Cleef &amp; Arpels Vintage Alhambra</strong> pieces—particularly the 5-motif bracelet and single-motif pendant in 18k yellow gold with White Mother of Pearl or Black Onyx—now trade at or slightly above current retail with box and certificate, at roughly 95%–105%. Van Cleef has raised US prices faster than the secondary market has adjusted: the 5-motif mother-of-pearl bracelet went from $4,200 in January 2024 to $5,350 today, and used pieces have followed the sticker up. Limited Holiday pendants and guilloché gold editions still trade well above boutique retail.</p>",
+        "updated": "2026-12-15",
+        "quick_answer": "<strong>The short answer.</strong> Yes — Van Cleef &amp; Arpels Vintage Alhambra holds value better than almost anything else in fine jewelry. With box and certificate, a mother-of-pearl 5-motif bracelet asks about $5,600 against $5,350 new (105%), the onyx version $5,400 against $5,100 (106%). Guilloché gold and the 10-motif necklace sit a little under retail, while limited Holiday pendants trade far above.",
+        "body": "<p><strong>Van Cleef &amp; Arpels resale value</strong> at the end of 2026 is unusually strong for fine jewelry. The Vintage Alhambra line — above all the 5-motif bracelet and single-motif pendant in 18k yellow gold with White Mother of Pearl or Black Onyx — trades at or slightly above current retail with box and certificate, at roughly 95%–105%. Van Cleef has raised US prices faster than the secondary market has adjusted: the 5-motif mother-of-pearl bracelet went from $4,200 in January 2024 to $5,350 today, and used pieces have followed the sticker up.</p><p>The line is not uniform, so a single percentage misleads. A mother-of-pearl 5-motif asks near $5,600 (105% of the $5,350 retail) and onyx near $5,400 (106% of $5,100); guilloché gold carries a higher sticker the used market has not caught up with, at about 95% of $7,250. The 10-motif necklace retains 97% and the single-motif pendant 102%. Limited Holiday pendants are the exception, trading well above boutique retail: a past release that sold for $3,400 asks near $5,000 today.</p><p>Stone, motif count and paperwork explain the differences, and condition decides the rest. To price one piece instead of a category, <a href=\"/\">scan a photo in the free valuation scanner</a> or take the inspection checklists from the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
+        "drivers_heading": "What moves Van Cleef resale value",
+        "table_heading": "Van Cleef Alhambra Resale Value by Piece (2026–2027)",
         "drivers": [
-            ("Stone type.", "Mother-of-pearl is the most liquid; onyx and guilloché follow, with limited Holiday stones trading far above retail."),
+            ("Stone type.", "Mother-of-pearl is the most liquid; onyx and guilloché follow, and limited Holiday stones trade far above retail."),
             ("Motif count.", "The 5-motif bracelet is the volume seller and the easiest to price; necklaces hold a slightly lower percentage for the same gold."),
             ("Box and certificate.", "The certificate and box are usually worth 5–8 points of retention on this collection, because buyers wear these daily and want the paper trail."),
         ],
@@ -610,6 +633,19 @@ GUIDES = {
             ],
             "note": "US retail read from vancleefarpels.com in December 2026. With box and certificate. Natural mother-of-pearl varies piece to piece; evenly matched stones and complete sets sit at the top of each range.",
         },
+        "faq_heading": "Van Cleef & Arpels resale value: common questions",
+        "faq": [
+            ("Does Van Cleef & Arpels hold its resale value?",
+             "Yes — better than most fine jewelry. With box and certificate, the Vintage Alhambra 5-motif bracelet in mother-of-pearl or onyx asks 105%–106% of its December 2026 retail price. The 10-motif necklace sits around 97% and the guilloché 5-motif around 95% of a higher sticker."),
+            ("How much is a Van Cleef Alhambra bracelet worth in 2026?",
+             "The 5-motif in 18k yellow gold asks about $5,600 with mother-of-pearl ($5,350 new) and $5,400 with black onyx ($5,100 new). A single-motif pendant asks near $3,200 against $3,150 new, and the 10-motif necklace near $9,900 against $10,200. These are December 2026 US asking levels for complete sets."),
+            ("Which Alhambra stone resells best?",
+             "Mother-of-pearl is the most liquid and the easiest to price, and onyx trades at almost the same percentage. Guilloché gold carries a higher boutique price that the used market has not matched, and limited Holiday releases are the one part of the line that runs far above retail."),
+            ("Do the box and certificate matter for Van Cleef resale?",
+             "They are worth about 5–8 points of retention. Buyers wear these pieces daily and want the paper trail, so a complete set with a matched certificate sits at the top of the range and a loose bracelet toward the bottom."),
+            ("Are Van Cleef prices still going up?",
+             "They have been. The 5-motif mother-of-pearl bracelet went from $4,200 in January 2024 to $5,350 in December 2026, and used prices followed the sticker up. Because the secondary market lags the boutique, a piece bought before an increase can resell at or above what was paid for it."),
+        ],
     },
     "chanel-boy-bag-vs-classic-flap": {
         "brand": "Chanel",
@@ -1027,6 +1063,35 @@ LAYOUT_CSS = """
     background: var(--ink); color: #fff; text-decoration: none;
     font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
   }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .btn-ghost:hover { background: var(--ink); color: #fff; }
+
+  .quick-answer {
+    background: var(--gold-soft); border: 1px solid var(--border);
+    border-left: 3px solid var(--gold); border-radius: 12px;
+    padding: 16px 18px; margin: 0 0 28px;
+    font-size: 14.8px; line-height: 1.68; color: var(--ink);
+  }
+  .quick-answer strong { font-weight: 600; }
+  .quick-answer a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--gold); }
+
+  .faq { margin: 34px 0 0; padding: 26px 0 0; border-top: 1px solid var(--border); }
+  .faq h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(22px, 3vw, 28px);
+    font-weight: 600; margin: 0 0 6px;
+  }
+  .faq details { border-bottom: 1px solid var(--border); padding: 15px 0; }
+  .faq summary {
+    cursor: pointer; font-size: 15px; font-weight: 600; line-height: 1.42;
+    padding: 2px 26px 2px 0; position: relative; list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: '+'; position: absolute; right: 0; top: 0;
+    color: var(--gold); font-weight: 600;
+  }
+  .faq details[open] summary::after { content: '\2013'; }
+  .faq p { font-size: 14.2px; line-height: 1.68; color: var(--muted); margin: 11px 0 0; max-width: 660px; }
 
   .ad-slot {
     margin: 32px 0; padding: 14px; border-radius: 12px;
@@ -1184,7 +1249,7 @@ def guides_index():
     )
 
 
-def render_table(table):
+def render_table(table, heading="Size & Value Comparison"):
     head = "".join(f"<th>{esc(col)}</th>" for col in table["columns"])
     rows = []
     for row in table["rows"]:
@@ -1206,7 +1271,7 @@ def render_table(table):
         rows.append("<tr>" + "".join(cells) + "</tr>")
     return f"""  <section class="table-card">
     <div class="table-head">
-      <h2>Size &amp; Value Comparison</h2>
+      <h2>{esc(heading)}</h2>
       <p>Indicative benchmark averages for editorial comparison — not individual appraisals.</p>
     </div>
     <div class="table-scroll">
@@ -1251,29 +1316,65 @@ def guide(slug):
         if s != slug
     )
 
+    # The H1 is the search query in the reader's words; the <title> can be a
+    # shorter variant so it fits the result line without losing the phrase.
+    h1_text = g.get("h1") or g["title"]
+
+    quick_answer = g.get("quick_answer")
+    quick_html = (
+        f'<aside class="quick-answer" aria-label="Short answer">{quick_answer}</aside>\n\n    '
+        if quick_answer
+        else ""
+    )
+
+    updated = g.get("updated")
+    if updated:
+        stamp = datetime.strptime(updated, "%Y-%m-%d")
+        freshness = (
+            f"<div class=\"meta-line\">Updated {stamp:%B} {stamp.day}, {stamp.year} · "
+            "December 2026 benchmarks · independent price estimates, not appraisals</div>\n\n    "
+        )
+    else:
+        freshness = ""
+
+    faq = g.get("faq") or []
+    faq_html = ""
+    if faq:
+        items = "".join(
+            f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary>'
+            f"<p>{esc(a)}</p></details>"
+            for i, (q, a) in enumerate(faq)
+        )
+        faq_html = f"""  <section class="faq">
+    <h2>{esc(g.get('faq_heading') or 'Questions')}</h2>
+    {items}
+  </section>
+
+"""
+
     body = f"""  <article class="article">
     <p class="crumb"><a href="/guides">Guides</a> &nbsp;/&nbsp; {esc(g['brand'])}</p>
     <p class="eyebrow">Market guide · {esc(g['kicker'])}</p>
-    <h1>{esc(g['title'])}</h1>
+    <h1>{esc(h1_text)}</h1>
     <p class="dek">{esc(g['desc'])}</p>
-
-    <figure class="hero">
-      <img src="/static/guides/{guide_image_name(slug, g)}.png" alt="{esc(g['title'])} — editorial studio still life illustration" width="1000" height="1250" fetchpriority="high">
+    {freshness}{quick_html}<figure class="hero">
+      <img src="/static/guides/{guide_image_name(slug, g)}.png" alt="{esc(h1_text)} — editorial studio still life illustration" width="1000" height="1250" fetchpriority="high">
       <figcaption>Editorial studio still life. Illustrative of the model and size range discussed; not the actual piece and not a brand image.</figcaption>
     </figure>
 
     <div class="prose">{g['body']}</div>
 
-{render_table(g['table'])}
+{render_table(g['table'], g.get('table_heading') or 'Size & Value Comparison')}
 
   <section class="drivers">
-    <h2>What moves the price</h2>
+    <h2>{esc(g.get('drivers_heading') or 'What moves the price')}</h2>
     <ul>{drivers}</ul>
   </section>
 
-  <div class="cta-row">
+{faq_html}  <div class="cta-row">
     <p>Scan a photo of your piece to see the model, likely year, average retail and resale, and a recommended selling price.</p>
     <a class="btn" href="/">Scan your piece</a>
+    <a class="btn btn-ghost" href="/field-guide">2027 Field Guide</a>
   </div>
 
 {ad_slot()}
@@ -1291,25 +1392,48 @@ def guide(slug):
   </article>
 """
 
-    json_ld = json.dumps(
+    article_ld = {
+        "@type": "Article",
+        "headline": h1_text,
+        "description": g["desc"],
+        "image": guide_image(guide_image_name(slug, g)),
+        "datePublished": "2026-12-12",
+        "dateModified": updated or "2026-12-12",
+        "author": {"@type": "Organization", "name": "Atelier Valuate"},
+        "publisher": {"@type": "Organization", "name": "Atelier Valuate"},
+        "mainEntityOfPage": f"{SITE_URL}/guides/{slug}",
+    }
+    ld_graph = [article_ld]
+    ld_graph.append(
         {
-            "@context": "https://schema.org",
-            "@type": "Article",
-            "headline": g["title"],
-            "description": g["desc"],
-            "image": guide_image(guide_image_name(slug, g)),
-            "dateModified": "2026-12-12",
-            "author": {"@type": "Organization", "name": "Atelier Valuate"},
-            "publisher": {"@type": "Organization", "name": "Atelier Valuate"},
-            "mainEntityOfPage": f"{SITE_URL}/guides/{slug}",
-        },
-        ensure_ascii=False,
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Guides", "item": f"{SITE_URL}/guides"},
+                {"@type": "ListItem", "position": 2, "name": h1_text, "item": f"{SITE_URL}/guides/{slug}"},
+            ],
+        }
     )
+    if faq:
+        ld_graph.append(
+            {
+                "@type": "FAQPage",
+                "@id": f"{SITE_URL}/guides/{slug}#faq",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": q,
+                        "acceptedAnswer": {"@type": "Answer", "text": a},
+                    }
+                    for q, a in faq
+                ],
+            }
+        )
+    json_ld = json.dumps({"@context": "https://schema.org", "@graph": ld_graph}, ensure_ascii=False)
     extra_head = f'<script type="application/ld+json">{json_ld}</script>\n'
 
     return Response(
         render_page(
-            f"{g['title']} — Atelier Valuate",
+            f"{g.get('seo_title') or g['title'] + ' — Atelier Valuate'}",
             g["desc"],
             body,
             canonical=f"{SITE_URL}/guides/{slug}",
@@ -1466,9 +1590,16 @@ def robots_txt():
 
 @app.get("/sitemap.xml")
 def sitemap():
-    urls = [f"{SITE_URL}/", f"{SITE_URL}/field-guide", f"{SITE_URL}/guides",
-            *[f"{SITE_URL}/guides/{s}" for s in GUIDES], f"{SITE_URL}/contact"]
-    items = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    # lastmod tells Search Console which guides changed, so a re-crawled page is
+    # re-priced on freshness instead of waiting for the next full crawl.
+    urls = [(f"{SITE_URL}/", None), (f"{SITE_URL}/field-guide", None),
+            (f"{SITE_URL}/guides", None)]
+    urls += [(f"{SITE_URL}/guides/{s}", g.get("updated") or "2026-12-12")
+             for s, g in GUIDES.items()]
+    urls.append((f"{SITE_URL}/contact", None))
+    items = "".join(
+        f"<url><loc>{u}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>" for u, d in urls
+    )
     return Response(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>',
         mimetype="application/xml",
