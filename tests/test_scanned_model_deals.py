@@ -100,6 +100,12 @@ class ScopedRulesTests(unittest.TestCase):
         loose = server._scoped_rules_for_query("Birkin")
         self.assertEqual(loose["must_all"], [])
 
+    def test_the_second_pass_never_leaves_the_brand(self):
+        relaxed = server._relaxed_rules_for_query("Balmain Jolie Madame Tote")
+        self.assertTrue(server._title_allowed("New BALMAIN Black Leather Shopper Tote Purse", relaxed))
+        self.assertFalse(server._title_allowed("Chanel Leather Tote Bag with Chain", relaxed))
+        self.assertFalse(server._title_allowed("Longchamp Le Pliage Tote", relaxed))
+
     def test_brand_only_query_keeps_the_loose_rules(self):
         self.assertEqual(
             server._scoped_rules_for_query("Goyard"),
@@ -226,6 +232,28 @@ class BuildScopedDealsTests(unittest.TestCase):
         self.assertEqual(payload["scopeModel"], "Goyard Saint Louis PM")
         self.assertEqual([d["source"] for d in payload["deals"]], ["curated_benchmark"])
         self.assertIn("unreachable", payload["note"])
+
+    def test_second_pass_adds_the_brand_back_only(self):
+        # Strict finds one Jolie Madame; the relaxed pass may add another Balmain
+        # tote, never another maker's bag.
+        def fake_search(token, campaign_id, query, benchmark, limit=12, rules=None, group=None):
+            titles = [
+                ("Balmain Jolie Madame quilted top handle bag", True),
+                ("New BALMAIN Black Leather Shopper Tote Purse", True),
+                ("Chanel Leather Tote Bag with Chain", False),
+            ]
+            out = []
+            for text, _ in titles:
+                if server._title_allowed(text, rules):
+                    out.append(deal(text, "Balmain Jolie Madame Tote", 25))
+            return out
+
+        server._ebay_search = fake_search
+        payload = server.build_great_deals("Balmain Jolie Madame Tote", 2000)
+        titles = [d["title"] for d in payload["deals"]]
+        self.assertTrue(any("Jolie Madame" in t for t in titles), msg=titles)
+        self.assertTrue(any("BALMAIN Black Leather Shopper" in t for t in titles), msg=titles)
+        self.assertFalse(any("Chanel" in t for t in titles), msg=titles)
 
     def test_unscoped_feed_is_still_the_mixed_deck(self):
         payload = server.build_great_deals("", None)

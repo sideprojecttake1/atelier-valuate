@@ -2347,6 +2347,21 @@ def _scoped_rules_for_query(query):
     return {"must_all": must_all, "must_any": tokens, "exclude": []}
 
 
+def _relaxed_rules_for_query(query):
+    """Same brand, any model word: the second look when the strict pass is thin.
+
+    The brand stays required so a scanned feed never drifts to another maker; only
+    the size requirement is given up, which is what usually costs a real card.
+    """
+    rules = _generic_rules_for_query(query)
+    if not rules:
+        return None
+    tokens = _query_terms(query)
+    if len(tokens) < 2:
+        return rules
+    return {"must_all": [[tokens[0]]], "must_any": tokens, "exclude": []}
+
+
 _EBAY_QUERY_STRIP = re.compile(r"[\"\u201c\u201d'\u2018\u2019()\[\]{}<>|\\^~*:;,!?$=+/]")
 
 
@@ -2912,9 +2927,9 @@ def _live_model_deals(token, campaign_id, query, avg_resale):
         strict = _scoped_rules_for_query(query)
         if strict:
             passes.append(strict)
-        loose = _generic_rules_for_query(query)
-        if loose and loose not in passes:
-            passes.append(loose)
+        relaxed = _relaxed_rules_for_query(query)
+        if relaxed and relaxed not in passes:
+            passes.append(relaxed)
 
     collected = {}
     for rules in passes:
