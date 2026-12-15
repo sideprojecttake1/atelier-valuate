@@ -22,12 +22,15 @@ Open `http://localhost:8080`.
    - `ADSENSE_PUBLISHER_ID`: e.g. `pub-1234567890123456` (served automatically at `/ads.txt`).
 
 ## Great Deals listing health
-`/api/great-deals` pools live eBay listings and caches the pool for 10 minutes. eBay's search index can keep returning a listing after it has ended (item `227580637470` was the top card while its eBay page was the "Something went wrong on our end" error page), so each pool refresh asks the Browse API `getItem` endpoint (`fieldgroups=COMPACT`) about the cards it is about to publish:
+`/api/great-deals` pools live eBay listings and caches the pool for 10 minutes. eBay's search index can keep returning a listing after it has ended, and it carries its own copy of each seller's feedback that goes stale, so each pool refresh re-reads the cards it is about to publish from the Browse API `getItem` endpoint and drops the ones that no longer hold up:
 
-- `404`/`410`, a 4xx "not found" body, a past `itemEndDate`, or `OUT_OF_STOCK` marks the card dead and it is dropped.
-- Verdicts are cached in memory for 6 hours (out-of-stock for 30 minutes), so a warm refresh makes no extra API calls and user requests never wait on a check.
+- `404`/`410`, a 4xx "not found" body, a past `itemEndDate`, or `OUT_OF_STOCK` marks the card dead.
+- A seller now below the floor the section advertises (98% positive, 10+ ratings) also drops the card. Item `227580637470` is the reason: search returned `100.0%` for that seller while `getItem` returned `88.9%` on 140 ratings, and the listing page was eBay's "Something went wrong on our end" error page.
+- Verdicts are cached in memory for 6 hours (30 minutes when out of stock or below the floor), so a warm refresh makes no extra API calls and user requests never wait on a check.
 - The pass is bounded: 36 candidates per refresh, 8 parallel calls, 4s per call, 9s for the whole pass, and it stops at 3,500 Browse calls per UTC day so searches keep their share of the 5,000-call quota.
 - Anything it cannot settle (429, 5xx, timeout, no item id) is kept: an unverified card is better than an empty Great Deals.
+
+A page-level check is not an option: eBay answers server-side requests for `/itm/…` from datacenter IPs with a generic 403 Akamai error page for live and dead listings alike, so only the API can tell them apart.
 
 ## Legal Monetization Setup
 1. **Google AdSense:** Apply with your custom domain. `/privacy`, `/terms`, `/about`, and `/ads.txt` are already built in for AdSense review. Once approved, uncomment the AdSense script tag in `index.html` and paste your `<ins class="adsbygoogle">` unit inside `.ad-placeholder`.

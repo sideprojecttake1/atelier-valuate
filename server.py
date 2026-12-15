@@ -1569,6 +1569,7 @@ GREAT_DEALS_HEALTH_DEADLINE = 9    # seconds for the whole liveness pass
 EBAY_LIVENESS_ALIVE_TTL = 6 * 3600 # trust a 200 for six hours
 EBAY_LIVENESS_DEAD_TTL = 6 * 3600  # trust a 404 / removed verdict for six hours
 EBAY_LIVENESS_STOCK_TTL = 30 * 60  # out-of-stock can flip back sooner
+EBAY_LIVENESS_SELLER_TTL = 2 * 3600  # a seller below the floor gets re-checked sooner
 EBAY_LIVENESS_CACHE_MAX = 512      # item ids kept in memory
 EBAY_DAILY_CALL_CEILING = 3500     # Browse allows 5,000 calls/day per app; stop
                                    # liveness checks before the quota runs out
@@ -2011,30 +2012,44 @@ def _ebay_liveness_allowed():
 
 
 def _liveness_verdict(resp):
-    """(verdict, ttl_seconds) for one getItem response.
+    """(verdict, ttl_seconds, reason) for one getItem response.
 
     Only an answer that settles the question gets a verdict: a 404/410 or an
     eBay "not found" body means the listing is gone, a 200 whose payload shows
-    it ended or sold out means it cannot be bought, and everything else (429,
-    5xx, an unparseable body) stays unknown so the card is kept rather than
-    silently dropping live deals on an API hiccup.
+    it ended or sold out means it cannot be bought, and a 200 whose seller no
+    longer clears the feedback floor we advertise means the card no longer
+    belongs in Great Deals. Everything else (429, 5xx, an unparseable body)
+    stays unknown so the card is kept rather than silently dropping live deals
+    on an API hiccup.
+
+    The seller re-check matters because the search index carries its own copy
+    of the seller's feedback and it goes stale: item 227580637470 came back with
+    100.0% from search while getItem said 88.9%, and its listing page was the
+    "Something went wrong on our end" error page.
     """
     status = getattr(resp, "status_code", 0) or 0
     if status == 200:
         try:
             payload = resp.json() or {}
         except Exception:  # noqa: BLE001 - an unreadable body proves nothing
-            return "unknown", 0
+            return "unknown", 0, ""
         if _item_ended(payload):
-            return "dead", EBAY_LIVENESS_STOCK_TTL
-        return "alive", EBAY_LIVENESS_ALIVE_TTL
+            return "dead", EBAY_LIVENESS_STOCK_TTL, "ended or out of stock"
+        seller = payload.get("seller") or {}
+        feedback_pct = _as_float(seller.get("feedbackPercentage"))
+        feedback_score = _as_int(seller.get("feedbackScore"))
+        if feedback_pct is not None and feedback_pct < SELLER_MIN_FEEDBACK_PCT:
+            return "dead", EBAY_LIVENESS_SELLER_TTL, f"seller now {feedback_pct:.1f}% positive"
+        if feedback_score is not None and feedback_score < SELLER_MIN_FEEDBACK_SCORE:
+            return "dead", EBAY_LIVENESS_SELLER_TTL, f"seller now {feedback_score} ratings"
+        return "alive", EBAY_LIVENESS_ALIVE_TTL, ""
     if status in (404, 410):
-        return "dead", EBAY_LIVENESS_DEAD_TTL
+        return "dead", EBAY_LIVENESS_DEAD_TTL, f"getItem {status}"
     if 400 <= status < 500:
         text = str(getattr(resp, "text", "") or "")[:2000].lower()
         if any(marker in text for marker in ("not found", "not available", "no longer")):
-            return "dead", EBAY_LIVENESS_DEAD_TTL
-    return "unknown", 0
+            return "dead", EBAY_LIVENESS_DEAD_TTL, f"getItem {status} not found"
+    return "unknown", 0, ""
 
 
 def _ebay_item_liveness(token, deal):
@@ -2049,18 +2064,17 @@ def _ebay_item_liveness(token, deal):
     try:
         resp = requests.get(
             EBAY_ITEM_URL.format(item_id=quote(rest_id, safe="")),
-            params={"fieldgroups": "COMPACT"},
             headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
             timeout=GREAT_DEALS_HEALTH_TIMEOUT,
         )
     except requests.RequestException:
         return "unknown"
     _ebay_note_call()
-    verdict, ttl = _liveness_verdict(resp)
+    verdict, ttl, reason = _liveness_verdict(resp)
     if verdict != "unknown":
         if len(_ebay_liveness_cache) >= EBAY_LIVENESS_CACHE_MAX:
             _prune_liveness_cache()
-        _ebay_liveness_cache[cache_key] = (verdict, time.time() + ttl)
+        _ebay_liveness_cache[cache_key] = (verdict, time.time() + ttl, reason)
     return verdict
 
 
@@ -2123,7 +2137,16 @@ def _filter_dead_listings(token, deals, deadline=None):
     alive = [deal for index, deal in enumerate(pool) if verdicts.get(index, "unknown") != "dead"]
     dropped = len(pool) - len(alive)
     if dropped:
-        app.logger.info("Great Deals: filtered %d dead eBay listing(s) out of the pool", dropped)
+        reasons = []
+        for deal in pool:
+            entry = _ebay_liveness_cache.get(_legacy_item_id(_ebay_rest_item_id(deal)))
+            if entry and entry[0] == "dead" and entry[1] > now:
+                reasons.append(entry[2] or "gone")
+        app.logger.info(
+            "Great Deals: filtered %d eBay listing(s) out of the pool (%s)",
+            dropped,
+            "; ".join(sorted(set(reasons))) or "cached verdict",
+        )
     return alive
 
 
@@ -2827,71 +2850,6 @@ def great_deals():
     if is_pro:
         return jsonify(_pro_deal_payload(payload, page, per_page, pro_email, pro_source))
     return jsonify(_free_deal_payload(payload, per_page))
-
-
-@app.get("/api/_liveness-probe")
-def liveness_probe():
-    """TEMPORARY diagnostic: what does getItem say about one listing?"""
-    item_id = (request.args.get("item_id") or "").strip()
-    client_id, client_secret, _campaign = ebay_config()
-    if not item_id or not client_id:
-        return jsonify({"ok": False, "reason": "no item_id or no eBay credentials"}), 400
-    rest_id = item_id if item_id.startswith("v1|") else f"v1|{_legacy_item_id(item_id)}|0"
-    token = _ebay_access_token(client_id, client_secret)
-
-    want_search = (request.args.get("search") or "") == "1"
-    if want_search:
-        query = (request.args.get("q") or "").strip()
-        resp = requests.get(
-            EBAY_SEARCH_URL,
-            params={"q": query, "limit": "50", "filter": _ebay_price_filter(float(request.args.get("benchmark") or 5600))},
-            headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US", "Accept": "application/json"},
-            timeout=15,
-        )
-        body = resp.json() or {}
-        found = None
-        for summary in body.get("itemSummaries") or []:
-            if _legacy_item_id(summary.get("itemId")) == _legacy_item_id(item_id):
-                found = summary
-                break
-        return jsonify({
-            "ok": True,
-            "searchStatus": resp.status_code,
-            "summaryCount": len(body.get("itemSummaries") or []),
-            "found": bool(found),
-            "summary": ({k: found.get(k) for k in ("itemId", "legacyItemId", "title", "price", "seller", "condition", "itemEndDate", "buyingOptions", "itemAffiliateWebUrl")} if found else None),
-        })
-
-    try:
-        params = {} if (request.args.get("full") or "") == "1" else {"fieldgroups": "COMPACT"}
-        resp = requests.get(
-            EBAY_ITEM_URL.format(item_id=quote(rest_id, safe="")),
-            params=params,
-            headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
-            timeout=12,
-        )
-    except Exception as err:  # noqa: BLE001
-        return jsonify({"ok": False, "restId": rest_id, "error": str(err)})
-    body = {}
-    try:
-        body = resp.json() or {}
-    except Exception:  # noqa: BLE001
-        body = {}
-    full = (request.args.get("full") or "") == "1"
-    trimmed = {k: v for k, v in body.items() if k not in ("description", "additionalImages", "image", "thumbnailImages", "shortDescription", "subtitle")}
-    return jsonify({
-        "ok": True,
-        "restId": rest_id,
-        "status": resp.status_code,
-        "verdict": _liveness_verdict(resp)[0],
-        "itemEndDate": body.get("itemEndDate"),
-        "estimatedAvailabilities": body.get("estimatedAvailabilities"),
-        "buyingOptions": body.get("buyingOptions"),
-        "errors": (body.get("errors") or [])[:3],
-        "keys": sorted(body.keys()) if full else None,
-        "trimmed": trimmed if full else None,
-        "textHead": (str(getattr(resp, "text", "")) or "")[:300],
-    })
 
 
 @app.get("/api/pro-status")

@@ -76,13 +76,19 @@ class VerdictTests(unittest.TestCase):
     def test_live_listing_is_alive(self):
         verdict = server._liveness_verdict(FakeResponse(200, {"itemEndDate": iso(86400), "estimatedAvailabilities": [
             {"estimatedAvailabilityStatus": "IN_STOCK"}
-        ]}))
+        ], "seller": {"feedbackPercentage": "99.8", "feedbackScore": 82024}}))
         self.assertEqual(verdict[0], "alive")
         self.assertEqual(verdict[1], server.EBAY_LIVENESS_ALIVE_TTL)
 
+    def test_listing_without_seller_block_is_alive(self):
+        verdict = server._liveness_verdict(FakeResponse(200, {"itemEndDate": iso(86400)}))
+        self.assertEqual(verdict[0], "alive")
+
     def test_ended_listing_is_dead(self):
         payload = {"itemEndDate": iso(-3600), "estimatedAvailabilities": [{"estimatedAvailabilityStatus": "IN_STOCK"}]}
-        self.assertEqual(server._liveness_verdict(FakeResponse(200, payload))[0], "dead")
+        verdict = server._liveness_verdict(FakeResponse(200, payload))
+        self.assertEqual(verdict[0], "dead")
+        self.assertEqual(verdict[2], "ended or out of stock")
 
     def test_sold_out_listing_is_dead(self):
         payload = {"itemEndDate": iso(86400), "estimatedAvailabilities": [
@@ -91,6 +97,32 @@ class VerdictTests(unittest.TestCase):
         verdict = server._liveness_verdict(FakeResponse(200, payload))
         self.assertEqual(verdict[0], "dead")
         self.assertEqual(verdict[1], server.EBAY_LIVENESS_STOCK_TTL)
+
+    def test_stale_seller_feedback_is_dead(self):
+        # Search said 100.0% for item 227580637470; getItem said 88.9%.
+        payload = {
+            "itemEndDate": None,
+            "estimatedAvailabilities": [{"estimatedAvailabilityStatus": "IN_STOCK"}],
+            "seller": {"feedbackPercentage": "88.9", "feedbackScore": 140},
+        }
+        verdict = server._liveness_verdict(FakeResponse(200, payload))
+        self.assertEqual(verdict[0], "dead")
+        self.assertEqual(verdict[1], server.EBAY_LIVENESS_SELLER_TTL)
+        self.assertIn("88.9", verdict[2])
+
+    def test_seller_at_the_floor_stays(self):
+        payload = {
+            "estimatedAvailabilities": [{"estimatedAvailabilityStatus": "IN_STOCK"}],
+            "seller": {"feedbackPercentage": "98.0", "feedbackScore": 10},
+        }
+        self.assertEqual(server._liveness_verdict(FakeResponse(200, payload))[0], "alive")
+
+    def test_thin_seller_history_is_dead(self):
+        payload = {
+            "estimatedAvailabilities": [{"estimatedAvailabilityStatus": "IN_STOCK"}],
+            "seller": {"feedbackPercentage": "100.0", "feedbackScore": 4},
+        }
+        self.assertEqual(server._liveness_verdict(FakeResponse(200, payload))[0], "dead")
 
     def test_not_found_status_is_dead(self):
         self.assertEqual(server._liveness_verdict(FakeResponse(404))[0], "dead")
@@ -128,7 +160,7 @@ class LivenessCallTests(unittest.TestCase):
             return response_for(url)
         server.requests.get = fake_get
 
-    def test_item_id_is_url_encoded_and_compact(self):
+    def test_restful_id_is_url_encoded(self):
         seen = {}
 
         def fake_get(url, **kwargs):
@@ -139,7 +171,8 @@ class LivenessCallTests(unittest.TestCase):
         server.requests.get = fake_get
         server._ebay_item_liveness("token", deal())
         self.assertIn("%7C", seen["url"])
-        self.assertEqual(seen["params"], {"fieldgroups": "COMPACT"})
+        self.assertIn("buy/browse/v1/item/v1%7C", seen["url"])
+        self.assertFalse(seen["params"], msg="the full payload carries the seller feedback the floor needs")
 
     def test_dead_verdict_is_cached(self):
         self.stub(lambda url: FakeResponse(404))
@@ -187,7 +220,7 @@ class FilterTests(unittest.TestCase):
                     return FakeResponse(404)
             return FakeResponse(200, {"itemEndDate": iso(86400), "estimatedAvailabilities": [
                 {"estimatedAvailabilityStatus": "IN_STOCK"}
-            ]})
+            ], "seller": {"feedbackPercentage": "99.5", "feedbackScore": 1200}})
         server.requests.get = fake_get
 
     def test_dead_listings_are_dropped_and_order_kept(self):
@@ -216,14 +249,14 @@ class FilterTests(unittest.TestCase):
         self.assertEqual(len(kept), len(pool), msg="unchecked cards stay in the pool")
 
     def test_cached_dead_verdict_drops_the_card_without_a_call(self):
-        server._ebay_liveness_cache[DEAD_ID] = ("dead", time.time() + 600)
+        server._ebay_liveness_cache[DEAD_ID] = ("dead", time.time() + 600, "getItem 404")
         self.route(set())
         kept = server._filter_dead_listings("token", [deal(DEAD_ID)])
         self.assertEqual(kept, [])
         self.assertEqual(self.calls, [])
 
     def test_expired_verdict_is_checked_again(self):
-        server._ebay_liveness_cache[DEAD_ID] = ("dead", time.time() - 1)
+        server._ebay_liveness_cache[DEAD_ID] = ("dead", time.time() - 1, "getItem 404")
         self.route({DEAD_ID})
         kept = server._filter_dead_listings("token", [deal(DEAD_ID)])
         self.assertEqual(kept, [])
@@ -308,10 +341,13 @@ class BuildGreatDealsTests(unittest.TestCase):
                 return FakeResponse(200, {"itemSummaries": []})
             self.liveness_calls.append(url)
             if self.dead_id in url:
-                return FakeResponse(404)
+                return FakeResponse(200, {
+                    "estimatedAvailabilities": [{"estimatedAvailabilityStatus": "IN_STOCK"}],
+                    "seller": {"feedbackPercentage": "88.9", "feedbackScore": 140},
+                })
             return FakeResponse(200, {"itemEndDate": iso(86400), "estimatedAvailabilities": [
                 {"estimatedAvailabilityStatus": "IN_STOCK"}
-            ]})
+            ], "seller": {"feedbackPercentage": "99.5", "feedbackScore": 1200}})
 
         self.liveness_calls = []
         server.requests.get = fake_get
