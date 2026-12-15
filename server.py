@@ -2838,6 +2838,30 @@ def liveness_probe():
         return jsonify({"ok": False, "reason": "no item_id or no eBay credentials"}), 400
     rest_id = item_id if item_id.startswith("v1|") else f"v1|{_legacy_item_id(item_id)}|0"
     token = _ebay_access_token(client_id, client_secret)
+
+    want_search = (request.args.get("search") or "") == "1"
+    if want_search:
+        query = (request.args.get("q") or "").strip()
+        resp = requests.get(
+            EBAY_SEARCH_URL,
+            params={"q": query, "limit": "50", "filter": _ebay_price_filter(float(request.args.get("benchmark") or 5600))},
+            headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US", "Accept": "application/json"},
+            timeout=15,
+        )
+        body = resp.json() or {}
+        found = None
+        for summary in body.get("itemSummaries") or []:
+            if _legacy_item_id(summary.get("itemId")) == _legacy_item_id(item_id):
+                found = summary
+                break
+        return jsonify({
+            "ok": True,
+            "searchStatus": resp.status_code,
+            "summaryCount": len(body.get("itemSummaries") or []),
+            "found": bool(found),
+            "summary": ({k: found.get(k) for k in ("itemId", "legacyItemId", "title", "price", "seller", "condition", "itemEndDate", "buyingOptions", "itemAffiliateWebUrl")} if found else None),
+        })
+
     try:
         params = {} if (request.args.get("full") or "") == "1" else {"fieldgroups": "COMPACT"}
         resp = requests.get(
