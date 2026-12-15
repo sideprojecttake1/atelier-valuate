@@ -56,6 +56,18 @@ class QueryTextTests(unittest.TestCase):
         text = server._ebay_query_text(" ".join(f"word{i}" for i in range(30)))
         self.assertEqual(len(text.split()), 12)
 
+    def test_doubled_brand_from_a_saved_valuation_is_collapsed(self):
+        self.assertEqual(
+            server._ebay_query_text("Chanel Chanel Classic Flap Medium Lambskin"),
+            "Chanel Classic Flap Medium Lambskin",
+        )
+        self.assertEqual(
+            server._scoped_model_label("Balmain Balmain Jolie Madame Tote"),
+            "Balmain Jolie Madame Tote",
+        )
+        # A brand that merely starts the same way is left alone.
+        self.assertEqual(server._ebay_query_text("Louis Vuitton Neverfull MM"), "Louis Vuitton Neverfull MM")
+
     def test_empty_query(self):
         self.assertEqual(server._ebay_query_text(""), "")
         self.assertEqual(server._ebay_query_text(None), "")
@@ -298,6 +310,40 @@ class ScopedEndpointTests(unittest.TestCase):
         response = self.client.get("/api/great-deals?q=" + long_query.replace(" ", "+"))
         self.assertEqual(response.status_code, 200)
         self.assertLessEqual(len(response.get_json()["query"]), 120)
+
+
+class ScopedPaginationTests(unittest.TestCase):
+    """Paging walks the model's own pool, and the free tier keeps page 1."""
+
+    def pool(self, count=8):
+        deals = [
+            deal(f"Rolex Datejust 31mm listing {n}", "Rolex Datejust 31mm", 30 - n, 8000 + n, index=n)
+            for n in range(count)
+        ]
+        return server._deals_response(
+            "ebay_live", deals, "camp", "Rolex Datejust 31mm", 12200, "note",
+            scope_model="Rolex Datejust 31mm",
+        )
+
+    def test_pro_pages_through_that_models_deals(self):
+        payload = self.pool()
+        page_two = server._pro_deal_payload(payload, 2, 3)
+        self.assertEqual(page_two["totalPages"], 3)
+        self.assertEqual(page_two["page"], 2)
+        self.assertEqual(page_two["scopeModel"], "Rolex Datejust 31mm")
+        self.assertFalse(page_two["proLocked"])
+        self.assertEqual(
+            [d["title"] for d in page_two["deals"]],
+            [f"Rolex Datejust 31mm listing {n}" for n in (3, 4, 5)],
+        )
+
+    def test_free_tier_stays_on_page_one_of_the_model_pool(self):
+        payload = server._free_deal_payload(self.pool(), 3)
+        self.assertEqual(payload["page"], 1)
+        self.assertEqual(payload["totalPages"], 1)
+        self.assertTrue(payload["proLocked"])
+        self.assertEqual(payload["scopeModel"], "Rolex Datejust 31mm")
+        self.assertEqual(payload["deals"][0]["title"], "Rolex Datejust 31mm listing 0")
 
 
 class ScannedDealsUiTests(unittest.TestCase):

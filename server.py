@@ -2350,16 +2350,31 @@ def _scoped_rules_for_query(query):
 _EBAY_QUERY_STRIP = re.compile(r"[\"\u201c\u201d'\u2018\u2019()\[\]{}<>|\\^~*:;,!?$=+/]")
 
 
+def _drop_duplicated_brand(text):
+    """"Chanel Chanel Classic Flap" -> "Chanel Classic Flap".
+
+    Saved valuations store the brand and a model that sometimes already starts
+    with it, and the scan composes "<brand> <model>", so the brand can arrive
+    twice. One copy keeps the eBay search (and the section's label) clean.
+    """
+    words = str(text or "").split()
+    if len(words) >= 2 and _normalize_title(words[0]) == _normalize_title(words[1]):
+        return " ".join([words[0]] + words[2:])
+    return str(text or "")
+
+
 def _ebay_query_text(query, max_tokens=12):
     """A scanned brand/model string as plain eBay search text.
 
     Scans arrive as free text ("Louis Vuitton Speedy Bandouli\u00e8re 25 (Monogram)"),
-    so quotes, brackets and operator characters are dropped and the word count is
-    bounded before the string reaches the Browse API.
+    so quotes, brackets and operator characters are dropped, a doubled brand is
+    collapsed, and the word count is bounded before the string reaches the
+    Browse API.
     """
     text = unicodedata.normalize("NFKC", str(query or ""))
     text = _EBAY_QUERY_STRIP.sub(" ", text)
     text = re.sub(r"\s+", " ", text).strip()
+    text = _drop_duplicated_brand(text)
     tokens = text.split()
     if len(tokens) > max_tokens:
         text = " ".join(tokens[:max_tokens])
@@ -2420,7 +2435,7 @@ def _scoped_model_label(query, entry=None):
         entry = _curated_entry_for(query)
     if entry and _title_allowed(query, entry):
         return entry["model"]
-    return (query or "").strip()
+    return _drop_duplicated_brand((query or "").strip())
 
 
 def _model_benchmark_cap_deal(query, benchmark, campaign_id):
