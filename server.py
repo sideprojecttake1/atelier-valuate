@@ -2839,9 +2839,10 @@ def liveness_probe():
     rest_id = item_id if item_id.startswith("v1|") else f"v1|{_legacy_item_id(item_id)}|0"
     token = _ebay_access_token(client_id, client_secret)
     try:
+        params = {} if (request.args.get("full") or "") == "1" else {"fieldgroups": "COMPACT"}
         resp = requests.get(
             EBAY_ITEM_URL.format(item_id=quote(rest_id, safe="")),
-            params={"fieldgroups": "COMPACT"},
+            params=params,
             headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
             timeout=12,
         )
@@ -2852,6 +2853,8 @@ def liveness_probe():
         body = resp.json() or {}
     except Exception:  # noqa: BLE001
         body = {}
+    full = (request.args.get("full") or "") == "1"
+    trimmed = {k: v for k, v in body.items() if k not in ("description", "additionalImages", "image", "thumbnailImages", "shortDescription", "subtitle")}
     return jsonify({
         "ok": True,
         "restId": rest_id,
@@ -2861,6 +2864,8 @@ def liveness_probe():
         "estimatedAvailabilities": body.get("estimatedAvailabilities"),
         "buyingOptions": body.get("buyingOptions"),
         "errors": (body.get("errors") or [])[:3],
+        "keys": sorted(body.keys()) if full else None,
+        "trimmed": trimmed if full else None,
         "textHead": (str(getattr(resp, "text", "")) or "")[:300],
     })
 
