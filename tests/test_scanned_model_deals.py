@@ -433,6 +433,12 @@ class ScannedDealsUiTests(unittest.TestCase):
             hits = re.findall(r"\b%s:" % key, self.html)
             self.assertEqual(len(hits), 6, msg=f"{key} must exist in all six languages")
 
+    def test_history_pill_does_not_double_the_brand(self):
+        self.assertIn("function dedupeBrandLabel(brand, model)", self.html)
+        block = self.html[self.html.index("function renderHistory"):]
+        block = block[: block.index("dedupeBrandLabel(item.brand, item.model)") + 60]
+        self.assertIn("dedupeBrandLabel(item.brand, item.model)", block)
+
     def test_pro_gating_and_promo_badge_survive(self):
         for token in ('gdLockCard(payload, "page")', 'gdLockCard(payload, "vault")',
                       "PROMO.code", "gd-lock-cta", 'id="gdProBadge"'):

@@ -1878,6 +1878,16 @@ function saveScanHistory(data) {
   } catch {}
 }
 
+function dedupeBrandLabel(brand, model) {
+  // A saved valuation's model sometimes already starts with the brand.
+  const b = String(brand || "").trim();
+  const m = String(model || "").trim();
+  if (!b) return m;
+  if (!m) return b;
+  const first = m.split(/\s+/)[0].toLowerCase();
+  return first === b.toLowerCase() ? m : `${b} ${m}`;
+}
+
 function renderHistory() {
   if (sbUser) return;
   const bar = document.getElementById("historyBar");
@@ -1891,7 +1901,7 @@ function renderHistory() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "history-pill";
-    btn.textContent = `${item.brand || ""} ${item.model || ""} · ${fmtUsdRawOrConverted(item.recommended_sell_price)}`.trim();
+    btn.textContent = `${dedupeBrandLabel(item.brand, item.model)} · ${fmtUsdRawOrConverted(item.recommended_sell_price)}`.trim();
     btn.addEventListener("click", () => renderScanResult(item, false));
     list.appendChild(btn);
   });
