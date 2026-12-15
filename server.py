@@ -2881,10 +2881,24 @@ def _pro_deal_payload(full_payload, page, per_page, email="", source="free"):
 
 
 def _free_deal_payload(full_payload, per_page):
-    """Free view: page 1 only, nothing deeper than 40% below benchmark."""
+    """Free view: page 1 only, nothing deeper than 40% below benchmark.
+
+    A scanned-model feed is never left with an empty grid: when every card for
+    that model sits above the free ceiling, the card closest to market (the
+    smallest discount) is promoted into the free view and the rest stay locked
+    behind Atelier Pro, so the steepest Vault Deals remain the membership's
+    reason to exist. The full mixed deck keeps the plain 40% ceiling, because it
+    is never short of free cards and must not change.
+    """
     pool = list(full_payload.get("deals") or [])
     visible = [deal for deal in pool if deal_discount(deal) <= PRO_FREE_MAX_DISCOUNT]
+    promoted = None
+    if not visible and pool and full_payload.get("scoped"):
+        promoted = min(pool, key=deal_discount)
+        visible = [promoted]
     page_one = visible[:per_page]
+    shown = {id(deal) for deal in page_one}
+    locked = [deal for deal in pool if id(deal) not in shown]
     total = len(pool)
     total_pages_all = max(1, (total + per_page - 1) // per_page)
     payload = dict(full_payload)
@@ -2896,12 +2910,21 @@ def _free_deal_payload(full_payload, per_page):
         "totalPages": PRO_FREE_PAGE_LIMIT,
         "totalDeals": len(page_one),
         "proLocked": True,
-        "lockedCount": max(0, total - len(page_one)),
+        "lockedCount": len(locked),
         "lockedPages": max(0, total_pages_all - PRO_FREE_PAGE_LIMIT),
         "vaultLocked": True,
         "vaultDeals": [],
-        "lockedVaultCount": len([deal for deal in pool if is_vault_deal(deal)]),
+        "lockedVaultCount": len([deal for deal in locked if is_vault_deal(deal)]),
+        "freeCardPromoted": bool(promoted),
     })
+    if promoted:
+        label = payload.get("scopeModel") or "model"
+        payload["note"] = (
+            (payload.get("note") or "").rstrip()
+            + f" Every {label} card in this pool is more than {PRO_FREE_MAX_DISCOUNT}% below "
+            "benchmark, so the one closest to market is free to view; the rest unlock with "
+            "Atelier Pro."
+        )
     return payload
 
 
