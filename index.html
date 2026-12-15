@@ -6,6 +6,56 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+
+  /* Atelier conversion events — one call, two routes: the dataLayer push feeds
+     GTM triggers and the gtag call sends the same event to GA4 (G-KGMF5346YJ),
+     so a high-intent action is collected the moment it happens. Analytics never
+     throws into a page handler: every failure is swallowed. */
+  window.trackAtelierEvent = function (eventName, params) {
+    var name = eventName ? String(eventName) : "";
+    if (!name) return null;
+    var clean = {};
+    if (params) {
+      for (var key in params) {
+        if (!Object.prototype.hasOwnProperty.call(params, key)) continue;
+        var value = params[key];
+        if (value === undefined || value === null || value === "") continue;
+        clean[key] = value;
+      }
+    }
+    var payload = { event: name };
+    for (var k in clean) {
+      if (Object.prototype.hasOwnProperty.call(clean, k)) payload[k] = clean[k];
+    }
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(payload);
+    if (typeof window.gtag === "function") {
+      try { window.gtag("event", name, clean); } catch (e) {}
+    }
+    return payload;
+  };
+
+  /* Declarative hooks for server-rendered pages: any element (or ancestor) with
+     data-atelier-event fires that event; data-atelier-param-* becomes a param. */
+  document.addEventListener("click", function (ev) {
+    try {
+      var node = ev.target;
+      while (node && node !== document && !(node.getAttribute && node.getAttribute("data-atelier-event"))) {
+        node = node.parentNode;
+      }
+      if (!node || node === document || !node.getAttribute) return;
+      var name = node.getAttribute("data-atelier-event");
+      if (!name || typeof window.trackAtelierEvent !== "function") return;
+      var attrs = {};
+      for (var i = 0; i < node.attributes.length; i++) {
+        var attr = node.attributes[i];
+        if (attr.name.indexOf("data-atelier-param-") !== 0) continue;
+        var raw = attr.value;
+        attrs[attr.name.slice(19).replace(/-/g, "_")] = /^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : raw;
+      }
+      window.trackAtelierEvent(name, attrs);
+    } catch (e) {}
+  }, true);
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -897,6 +947,17 @@ const AFFILIATE_PARAMS = {
   chrono24: ""
 };
 
+/* GA4 conversion events. trackEvent() wraps the shared trackAtelierEvent
+   helper so a missing or broken helper can never break a click handler. */
+function trackEvent(name, params) {
+  try {
+    if (typeof window.trackAtelierEvent === "function") {
+      return window.trackAtelierEvent(name, params);
+    }
+  } catch (e) {}
+  return null;
+}
+
 /* EARLY75 early-bird promo — the defaults mirror the server constants; the
    public config refreshes them at load so the badge never drifts. */
 const PROMO = { code: "EARLY75", discount: "75%", proPrice: "$3/mo", guidePrice: "$4.75" };
@@ -1613,6 +1674,28 @@ async function initFieldGuide() {
 }
 initFieldGuide();
 
+/* Field Guide band CTA — only a real checkout link counts as a checkout click. */
+const fgCtaEl = document.getElementById("fgCta");
+if (fgCtaEl) {
+  fgCtaEl.addEventListener("click", () => {
+    const href = fgCtaEl.getAttribute("href") || "";
+    if (!/^https?:/i.test(href)) return;   // notify-me mailto is not a checkout
+    const priceEl = document.getElementById("fgPrice");
+    trackEvent("click_guide_checkout", {
+      source: "homepage_band",
+      product: "2027_resale_field_guide",
+      value: parseMoney(priceEl && priceEl.textContent) || 19,
+      currency: "USD"
+    });
+  });
+}
+
+/* Third-party authentication referrals in the inspection panel. */
+[["linkLegitGrails", "legitgrails"], ["linkRealAuth", "real_authentication"]].forEach(([id, partner]) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("click", () => trackEvent("click_auth_partner", { partner: partner, source: "inspection_panel" }));
+});
+
 async function initAuth() {
   try {
     const cfg = await fetch("/api/public-config").then(r => r.json());
@@ -2093,6 +2176,13 @@ scanBtn.addEventListener("click", async () => {
 
     data.thumb = thumb;
     renderScanResult(data);
+    trackEvent("run_valuation", {
+      brand: data.brand || "unknown",
+      model: data.model || "unknown",
+      likely_year: data.likely_year || "",
+      avg_resale_price: data.avg_resale_price || "",
+      demo: !!data.demo
+    });
     statusEl.textContent = data.demo ? "Demo mode (set OPENAI_API_KEY on server)." : I18N[currentLang].done;
   } catch (err) {
     statusEl.textContent = err.message;
@@ -2270,6 +2360,16 @@ function buildGdCard(deal) {
   cta.target = "_blank";
   cta.rel = "noopener sponsored";
   cta.textContent = d.gdView || "View Listing →";
+  cta.addEventListener("click", () => {
+    trackEvent("click_ebay_deal", {
+      model: deal.dealModel || deal.model || gdState.q || "unknown",
+      price: (typeof deal.priceUsd === "number") ? deal.priceUsd : (deal.price || ""),
+      discount_pct: (typeof deal.discountPct === "number") ? deal.discountPct : "",
+      benchmark: (typeof deal.benchmark === "number") ? deal.benchmark : "",
+      currency: deal.currency || "USD",
+      source: deal.source || ""
+    });
+  });
 
   body.append(price, title, why, cta);
   card.append(media, body);
@@ -2334,6 +2434,15 @@ function gdLockCard(payload, variant) {
   cta.href = gdProCtaHref();
   cta.textContent = d.gdLockCta || "Unlock Atelier Pro — $12/mo";
   if (/^https?:/i.test(cta.href)) { cta.target = "_blank"; cta.rel = "noopener"; }
+  cta.addEventListener("click", () => {
+    if (!gdPro.checkoutUrl) return;   // the mailto early-access fallback is not a checkout
+    trackEvent("click_pro_checkout", {
+      source: isVault ? "vault_lock_card" : "lock_card",
+      plan: "atelier_pro_monthly",
+      value: 12,
+      currency: "USD"
+    });
+  });
   card.appendChild(cta);
 
   const fine = document.createElement("p");

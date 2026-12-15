@@ -25,6 +25,7 @@ ADSENSE_CLIENT = "ca-pub-4668136611895706"
 # button, so the page ships safely before the checkout exists.
 # ---------------------------------------------------------------------------
 GUIDE_PRICE = "$19"
+GUIDE_PRICE_NUMBER = GUIDE_PRICE.lstrip("$")   # numeric side of the price, for analytics
 GUIDE_TITLE = "The 2027 Luxury Resale Pricing & Inspection Field Guide"
 GUIDE_COVER = "/static/guides/field-guide-cover.jpg"
 GUIDE_NOTIFY_EMAIL = "hello@ateliervaluate.com"
@@ -75,14 +76,64 @@ def promo_line(price, first_month=False):
             f'{esc(PROMO_DISCOUNT)} off ({esc(price)}{suffix})')
 
 
-GOOGLE_TAG_SNIPPET = (
-    '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-565BJ8TZ"></script>\n'
-    "<script>\n"
-    "  window.dataLayer = window.dataLayer || [];\n"
-    "  function gtag(){dataLayer.push(arguments);}\n"
-    "  gtag('js', new Date());\n"
-    "</script>\n"
-)
+# Google Tag Manager (GTM-565BJ8TZ, GA4 G-KGMF5346YJ) plus the conversion-event
+# helper every page shares. trackAtelierEvent pushes {event, ...params} to the
+# dataLayer for GTM triggers and calls gtag('event', ...) so the same event
+# reaches GA4 even before a GTM trigger exists. Analytics never throws into a
+# page handler: every failure is swallowed.
+GOOGLE_TAG_SNIPPET = """<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-565BJ8TZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  window.trackAtelierEvent = function (eventName, params) {
+    var name = eventName ? String(eventName) : "";
+    if (!name) return null;
+    var clean = {};
+    if (params) {
+      for (var key in params) {
+        if (!Object.prototype.hasOwnProperty.call(params, key)) continue;
+        var value = params[key];
+        if (value === undefined || value === null || value === "") continue;
+        clean[key] = value;
+      }
+    }
+    var payload = { event: name };
+    for (var k in clean) {
+      if (Object.prototype.hasOwnProperty.call(clean, k)) payload[k] = clean[k];
+    }
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(payload);
+    if (typeof window.gtag === "function") {
+      try { window.gtag("event", name, clean); } catch (e) {}
+    }
+    return payload;
+  };
+
+  /* Declarative hooks for server-rendered pages: any element (or ancestor) with
+     data-atelier-event fires that event; data-atelier-param-* becomes a param. */
+  document.addEventListener("click", function (ev) {
+    try {
+      var node = ev.target;
+      while (node && node !== document && !(node.getAttribute && node.getAttribute("data-atelier-event"))) {
+        node = node.parentNode;
+      }
+      if (!node || node === document || !node.getAttribute) return;
+      var name = node.getAttribute("data-atelier-event");
+      if (!name || typeof window.trackAtelierEvent !== "function") return;
+      var attrs = {};
+      for (var i = 0; i < node.attributes.length; i++) {
+        var attr = node.attributes[i];
+        if (attr.name.indexOf("data-atelier-param-") !== 0) continue;
+        var raw = attr.value;
+        attrs[attr.name.slice(19).replace(/-/g, "_")] = /^-?\\d+(\\.\\d+)?$/.test(raw) ? Number(raw) : raw;
+      }
+      window.trackAtelierEvent(name, attrs);
+    } catch (e) {}
+  }, true);
+</script>
+"""
 
 PROMPT = """You are a senior luxury resale appraiser (watches, handbags, fine jewelry).
 Carefully inspect every visual cue in the photo BEFORE naming the model:
@@ -1249,6 +1300,17 @@ FIELD_GUIDE_CSS = """
 
 def _field_guide_body():
     cta = guide_cta()
+    # Conversion-click hook: only a live checkout link is a checkout click, so
+    # the notify-me mailto carries no data-atelier-event attribute.
+    cta_event_attrs = ""
+    if cta["ready"]:
+        cta_event_attrs = (
+            ' data-atelier-event="click_guide_checkout"'
+            ' data-atelier-param-source="field_guide_page"'
+            ' data-atelier-param-product="2027_resale_field_guide"'
+            f' data-atelier-param-value="{esc(GUIDE_PRICE_NUMBER)}"'
+            ' data-atelier-param-currency="USD"'
+        )
     return f"""
   <section class="fg-hero">
     <div>
@@ -1262,7 +1324,7 @@ def _field_guide_body():
         <span class="fg-price-meta">One-time · PDF · 22 pages · 2026–2027 edition</span>
       </div>
       <p class="promo-pill">{promo_line(PROMO_GUIDE_PRICE)}</p>
-      <a class="fg-cta" id="fgBuyTop" href="{esc(cta["href"])}"{" target=\"_blank\" rel=\"noopener\"" if cta["ready"] else ""}>{esc(cta["label"])}</a>
+      <a class="fg-cta" id="fgBuyTop" href="{esc(cta["href"])}"{" target=\"_blank\" rel=\"noopener\"" if cta["ready"] else ""}{cta_event_attrs}>{esc(cta["label"])}</a>
       <p class="fg-cta-note" id="fgBuyTopNote">{esc(cta["note"])}</p>
     </div>
     <div class="fg-cover">
