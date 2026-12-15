@@ -70,6 +70,24 @@ class ScopedRulesTests(unittest.TestCase):
         self.assertFalse(server._title_allowed("Omega Speedmaster black dial 3861", rules))
         self.assertFalse(server._title_allowed("Rolex Submariner 41mm empty box only", rules))
 
+    def test_size_in_the_query_is_required(self):
+        rules = server._scoped_rules_for_query("Hermes Birkin 25")
+        self.assertTrue(server._title_allowed("Hermes Birkin 25 Togo Gold Hardware 2023", rules))
+        self.assertTrue(server._title_allowed("Hermès Birkin 25cm Swift Biscuit Gold HW", rules))
+        self.assertFalse(server._title_allowed("AUTH Hermes Birkin 30 Black Epsom Gold Hardware", rules))
+        self.assertFalse(server._title_allowed("Hermes Birkin 35 Togo", rules))
+
+    def test_year_and_karat_are_not_sizes(self):
+        self.assertEqual(server._size_tokens("Chanel Classic Flap 2021"), [])
+        self.assertEqual(server._size_tokens("Cartier Love Bracelet 18k Yellow Gold"), [])
+        self.assertEqual(server._size_tokens("Cartier Love Bracelet size 17"), ["17"])
+        self.assertEqual(server._size_tokens("Rolex Datejust 31mm"), ["31"])
+        self.assertEqual(server._size_tokens("Dior Lady Dior Small"), [])
+
+    def test_size_only_widens_the_strict_rules(self):
+        loose = server._scoped_rules_for_query("Birkin")
+        self.assertEqual(loose["must_all"], [])
+
     def test_brand_only_query_keeps_the_loose_rules(self):
         self.assertEqual(
             server._scoped_rules_for_query("Goyard"),

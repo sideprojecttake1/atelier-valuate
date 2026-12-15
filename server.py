@@ -2303,13 +2303,36 @@ def _generic_rules_for_query(query):
     return {"must_all": [], "must_any": tokens, "exclude": []}
 
 
+def _size_tokens(query):
+    """Standalone size numbers in a scanned model: "Birkin 25", "Datejust 31mm".
+
+    Only numbers that read as a size are kept (15–45 covers bags, watch cases and
+    bracelet sizes). A karat or carat weight ("18k", "1.5ct") is not a size, and
+    a four-digit year never matches, so a query never demands a number that a
+    real listing would not carry.
+    """
+    text = unicodedata.normalize("NFKC", str(query or "")).lower()
+    sizes = []
+    for match in re.finditer(r"(?<![0-9.])(\d{1,2})(?![0-9])", text):
+        if match.group(1)[0] == "0":
+            continue
+        if re.match(r"\s*(k|kt|ct|karat|carat)\b", text[match.end():match.end() + 8]):
+            continue
+        value = int(match.group(1))
+        if 15 <= value <= 45 and str(value) not in sizes:
+            sizes.append(str(value))
+    return sizes
+
+
 def _scoped_rules_for_query(query):
     """Strict title rules for a scanned model: the brand has to be named.
 
     The scanner sends `q` as "<brand> <model>", so the first meaningful word is
     the brand. Requiring it keeps a listing from another maker from riding in on
     a descriptive word such as "black" or "dial", while the model words stay a
-    best-any match so unusual titles ("St Louis PM Navy Tote") still pass.
+    best-any match so unusual titles ("St Louis PM Navy Tote") still pass. A size
+    in the query ("Birkin 25") is required too, so a Birkin 30 cannot stand in
+    for the piece the user scanned.
     """
     rules = _generic_rules_for_query(query)
     if not rules:
@@ -2317,7 +2340,11 @@ def _scoped_rules_for_query(query):
     tokens = _query_terms(query)
     if len(tokens) < 2:
         return rules
-    return {"must_all": [[tokens[0]]], "must_any": tokens, "exclude": []}
+    must_all = [[tokens[0]]]
+    sizes = _size_tokens(query)
+    if sizes:
+        must_all.append(sizes)
+    return {"must_all": must_all, "must_any": tokens, "exclude": []}
 
 
 _EBAY_QUERY_STRIP = re.compile(r"[\"\u201c\u201d'\u2018\u2019()\[\]{}<>|\\^~*:;,!?$=+/]")
