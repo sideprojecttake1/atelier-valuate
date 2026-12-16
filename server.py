@@ -353,6 +353,11 @@ def ads_txt():
     return Response(f"google.com, {pub_id}, DIRECT, f08c47fec0942fa0\n", mimetype="text/plain")
 
 
+@app.get("/google5559928f7a13afe2.html")
+def google_site_verification():
+    return Response("google-site-verification: google5559928f7a13afe2.html\n", mimetype="text/html")
+
+
 @app.get("/silk-flow-privacy")
 def silk_flow_privacy():
     return Response(
