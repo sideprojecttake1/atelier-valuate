@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import hmac
 import ipaddress
 import json
 import math
@@ -1613,6 +1614,239 @@ def field_guide():
         og_type="product",
         extra_head=f"<style>{FIELD_GUIDE_CSS}</style>",
     )
+
+
+def _guide_signing_secret():
+    return (
+        _env_clean("GUIDE_DOWNLOAD_SECRET")
+        or _env_clean("STRIPE_WEBHOOK_SECRET")
+        or _env_clean("STRIPE_SECRET_KEY")
+        or "atelier-guide-fallback-secret"
+    )
+
+
+def _mint_guide_token(session_id, ttl_seconds=7 * 86400):
+    exp = int(time.time()) + ttl_seconds
+    msg = f"{session_id}:{exp}".encode("utf-8")
+    sig = hmac.new(_guide_signing_secret().encode("utf-8"), msg, hashlib.sha256).hexdigest()
+    return f"{exp}.{sig}"
+
+
+def _verify_guide_token(token):
+    parts = (token or "").split(".", 1)
+    if len(parts) != 2:
+        return False
+    try:
+        exp = int(parts[0])
+    except ValueError:
+        return False
+    if exp < int(time.time()):
+        return False
+    # Token binds to expiry only when issued via verified checkout
+    expected = hmac.new(
+        _guide_signing_secret().encode("utf-8"),
+        f"verified:{exp}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return hmac.compare_digest(parts[1], expected)
+
+
+def _mint_verified_guide_token(ttl_seconds=7 * 86400):
+    exp = int(time.time()) + ttl_seconds
+    sig = hmac.new(
+        _guide_signing_secret().encode("utf-8"),
+        f"verified:{exp}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return f"{exp}.{sig}"
+
+
+def _verify_stripe_checkout_session(session_id):
+    secret = _env_clean("STRIPE_SECRET_KEY")
+    if not secret or not session_id:
+        return False
+    try:
+        resp = requests.get(
+            f"https://api.stripe.com/v1/checkout/sessions/{session_id}",
+            auth=(secret, ""),
+            timeout=10,
+        )
+    except requests.RequestException:
+        return False
+    if resp.status_code != 200:
+        return False
+    data = resp.json() or {}
+    return data.get("payment_status") == "paid"
+
+
+@app.get("/field-guide/success")
+def field_guide_success():
+    session_id = (request.args.get("session_id") or "").strip()
+    token = (request.args.get("token") or "").strip()
+    verified = False
+    if token and _verify_guide_token(token):
+        verified = True
+    elif session_id and _verify_stripe_checkout_session(session_id):
+        token = _mint_verified_guide_token()
+        verified = True
+
+    if verified:
+        dl_url = f"/field-guide/download?token={token}"
+        body = f"""
+        <div class="guide-shell" style="max-width:640px;margin:48px auto;padding:28px;border:1px solid var(--border,#ded7ca);border-radius:16px">
+          <p class="eyebrow">2027 RESALE FIELD GUIDE · ORDER CONFIRMED</p>
+          <h1 style="margin:8px 0 12px">Your Field Guide is ready.</h1>
+          <p>Thank you for supporting Atelier Valuate. Your 20-page PDF includes all 18 brand playbooks, 2026–2027 retail benchmarks, and condition checklists.</p>
+          <p style="margin:22px 0">
+            <a class="btn btn-primary" href="{dl_url}" download="Atelier-Valuate-2027-Field-Guide.pdf">Download 2027 Field Guide (PDF)</a>
+          </p>
+          <p class="muted" style="font-size:13px">This download link stays active for 7 days. Need another copy? Email {PRO_NOTIFY_EMAIL} with your Stripe receipt.</p>
+        </div>
+        """
+    else:
+        body = f"""
+        <div class="guide-shell" style="max-width:640px;margin:48px auto;padding:28px;border:1px solid var(--border,#ded7ca);border-radius:16px">
+          <p class="eyebrow">2027 RESALE FIELD GUIDE</p>
+          <h1 style="margin:8px 0 12px">Verify your purchase to download</h1>
+          <p>We could not verify a completed Stripe checkout session on this link yet. If you just completed payment, email <a href="mailto:{PRO_NOTIFY_EMAIL}">{PRO_NOTIFY_EMAIL}</a> with your receipt and we will send the PDF right away.</p>
+          <p style="margin-top:20px"><a class="btn btn-ghost" href="/field-guide">Back to Field Guide</a></p>
+        </div>
+        """
+    return render_page(
+        title=f"Download {GUIDE_TITLE}",
+        description="Download your 2027 Luxury Resale Field Guide PDF.",
+        body=body,
+        canonical=f"{SITE_URL}/field-guide/success",
+    )
+
+
+@app.get("/field-guide/download")
+def field_guide_download():
+    token = (request.args.get("token") or "").strip()
+    if not _verify_guide_token(token):
+        return jsonify(error="Invalid or expired download token"), 403
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    pdf_path = os.path.join(base_dir, "private", "atelier-valuate-2027-field-guide.pdf")
+    if not os.path.exists(pdf_path):
+        return jsonify(error="Field Guide PDF not found"), 404
+    return send_from_directory(
+        os.path.join(base_dir, "private"),
+        "atelier-valuate-2027-field-guide.pdf",
+        as_attachment=True,
+        download_name="Atelier-Valuate-2027-Field-Guide.pdf",
+        mimetype="application/pdf",
+    )
+
+
+def _verify_stripe_signature(raw_body, sig_header, secret, tolerance=300):
+    if not secret or not sig_header:
+        return False
+    parts = {}
+    for item in sig_header.split(","):
+        if "=" in item:
+            k, v = item.split("=", 1)
+            parts.setdefault(k.strip(), []).append(v.strip())
+    ts_list = parts.get("t") or []
+    sigs = parts.get("v1") or []
+    if not ts_list or not sigs:
+        return False
+    try:
+        ts = int(ts_list[0])
+    except ValueError:
+        return False
+    if abs(int(time.time()) - ts) > tolerance:
+        return False
+    signed_payload = f"{ts}.".encode("utf-8") + raw_body
+    expected = hmac.new(secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
+    return any(hmac.compare_digest(expected, s) for s in sigs)
+
+
+def _set_supabase_user_pro(email, is_pro_flag):
+    email = (email or "").strip().lower()
+    base = _env_clean("SUPABASE_URL").rstrip("/")
+    service_key = _env_clean("SUPABASE_SERVICE_ROLE_KEY")
+    if not email or not base or not service_key:
+        return False
+    headers = {
+        "apikey": service_key,
+        "Authorization": f"Bearer {service_key}",
+        "Content-Type": "application/json",
+    }
+    try:
+        resp = requests.get(
+            f"{base}/auth/v1/admin/users",
+            headers=headers,
+            params={"filter": email},
+            timeout=10,
+        )
+        if resp.status_code != 200:
+            return False
+        users = (resp.json() or {}).get("users") or []
+        target = next((u for u in users if (u.get("email") or "").strip().lower() == email), None)
+        if not target:
+            return False
+        uid = target.get("id")
+        app_meta = dict(target.get("app_metadata") or {})
+        app_meta["is_pro"] = bool(is_pro_flag)
+        app_meta["plan"] = "pro" if is_pro_flag else "free"
+        put = requests.put(
+            f"{base}/auth/v1/admin/users/{uid}",
+            headers=headers,
+            json={"app_metadata": app_meta},
+            timeout=10,
+        )
+        _pro_user_cache.clear()
+        return put.status_code == 200
+    except requests.RequestException:
+        return False
+
+
+@app.post("/api/stripe/webhook")
+def stripe_webhook():
+    secret = _env_clean("STRIPE_WEBHOOK_SECRET")
+    if not secret:
+        return jsonify(error="STRIPE_WEBHOOK_SECRET not configured"), 503
+    raw = request.get_data()
+    sig = request.headers.get("Stripe-Signature", "")
+    if not _verify_stripe_signature(raw, sig, secret):
+        return jsonify(error="Invalid Stripe signature"), 400
+    try:
+        event = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return jsonify(error="Invalid JSON payload"), 400
+
+    etype = event.get("type") or ""
+    obj = (event.get("data") or {}).get("object") or {}
+    email = (
+        (obj.get("customer_details") or {}).get("email")
+        or obj.get("customer_email")
+        or ""
+    ).strip().lower()
+    if not email and obj.get("customer") and _env_clean("STRIPE_SECRET_KEY"):
+        try:
+            cr = requests.get(
+                f"https://api.stripe.com/v1/customers/{obj['customer']}",
+                auth=(_env_clean("STRIPE_SECRET_KEY"), ""),
+                timeout=8,
+            )
+            if cr.status_code == 200:
+                email = (cr.json().get("email") or "").strip().lower()
+        except requests.RequestException:
+            pass
+
+    updated = False
+    if etype == "checkout.session.completed":
+        if obj.get("mode") == "subscription" and email:
+            updated = _set_supabase_user_pro(email, True)
+    elif etype in {"customer.subscription.updated", "customer.subscription.created"}:
+        active = obj.get("status") in {"active", "trialing"}
+        if email:
+            updated = _set_supabase_user_pro(email, active)
+    elif etype == "customer.subscription.deleted":
+        if email:
+            updated = _set_supabase_user_pro(email, False)
+
+    return jsonify(received=True, event=etype, updated=updated)
 
 
 @app.get("/robots.txt")
