@@ -338,8 +338,9 @@ def home():
 
 
 @app.get("/ads.txt")
+@app.get("/app-ads.txt")
 def ads_txt():
-    """ads.txt for an authorised-seller list.
+    """ads.txt / app-ads.txt for an authorised-seller list.
 
     The publisher id is env-driven, so it goes through _env_clean (no newlines)
     and is held to AdSense's own shape: a stray line break would otherwise let a
@@ -350,6 +351,32 @@ def ads_txt():
     if not re.fullmatch(r"pub-\d{16}", pub_id):
         pub_id = default_pub_id
     return Response(f"google.com, {pub_id}, DIRECT, f08c47fec0942fa0\n", mimetype="text/plain")
+
+
+@app.get("/silk-flow-privacy")
+def silk_flow_privacy():
+    return Response(
+        """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Privacy Policy — Silk Flow</title></head>
+        <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;color:#2c2520;">
+        <h1>Silk Flow — Privacy Policy</h1>
+        <p><strong>Last updated:</strong> December 15, 2026</p>
+        <p>Silk Flow is a single-player weaving puzzle published on Google Play by Elaine Park. No personal data leaves your device except what Google's advertising and billing services collect when you choose to watch a rewarded ad or make an in-app purchase.</p>
+        <h2>What the game stores locally</h2>
+        <p>Silk Flow stores your current mosaic level, point balance, Needle count, best combo, streak, theme, and Ad-Free flag on your device only (WebView <code>localStorage</code>). These values are never transmitted to us and are deleted when you uninstall the app. The game has no login, profile, or cloud save.</p>
+        <h2>What the game does not collect</h2>
+        <p>We do not collect your name, email address, phone number, contacts, location, photos, camera, microphone, or files.</p>
+        <h2>Advertising (Google AdMob)</h2>
+        <p>Silk Flow shows opt-in rewarded video ads only when you choose to watch one for an extra tray slot or bonus points. There are no forced or interstitial ads. Ads are served by Google AdMob, which may collect device identifiers (such as your Android Advertising ID) and coarse IP-derived location under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. Purchasing the 5,000 Points + Ad-Free pack stops all rewarded ads.</p>
+        <h2>In-App Purchases (Google Play Billing)</h2>
+        <p>Optional purchases (500 Points + 1 Needle, Atelier Starter Pack, 2,000 Points + 3 Needles, and 5,000 Points + 5 Needles + Ad-Free) are processed solely by Google Play. We never see your payment details.</p>
+        <h2>Children</h2>
+        <p>Silk Flow is a general-audience puzzle game not directed at children under 13.</p>
+        <h2>Contact</h2>
+        <p>Questions about this policy or Silk Flow: <a href="mailto:sideproject.take1@gmail.com">sideproject.take1@gmail.com</a></p>
+        </body></html>""",
+        mimetype="text/html",
+    )
 
 
 @app.get("/privacy")
