@@ -849,8 +849,8 @@
         </div>
       </div>
       <button class="btn" id="scanBtn" disabled data-i18n="analyzeBtn">Analyze &amp; Price Piece</button>
-      <button type="button" class="sample-btn" id="sampleBtn">✨ Try Sample Piece (Rolex Datejust)</button>
-      <button type="button" class="reset-link" id="resetBtn" style="display:none;">↺ Scan another piece</button>
+      <button type="button" class="sample-btn" id="sampleBtn" data-i18n="sampleBtn">✨ Try Sample Piece (Rolex Datejust)</button>
+      <button type="button" class="reset-link" id="resetBtn" style="display:none;" data-i18n="resetBtn">↺ Scan another piece</button>
       <div class="status" id="status"></div>
     </section>
 
@@ -877,23 +877,23 @@
       </div>
 
       <div class="adj-box" id="adjBox" style="display:none;">
-        <div class="alt-title" style="margin-bottom:2px;">Condition &amp; Inclusions</div>
+        <div class="alt-title" style="margin-bottom:2px;" data-i18n="adjTitle">Condition &amp; Inclusions</div>
         <div class="adj-row">
-          <span class="adj-lbl">Condition</span>
+          <span class="adj-lbl" data-i18n="lblCondition">Condition</span>
           <div class="adj-pills" id="condPills" role="group" aria-label="Condition">
-            <button type="button" class="adj-pill" data-cond="excellent">Excellent <em>+5%</em></button>
-            <button type="button" class="adj-pill" data-cond="verygood" title="Baseline">Very Good</button>
-            <button type="button" class="adj-pill" data-cond="good">Good <em>−12%</em></button>
+            <button type="button" class="adj-pill" data-cond="excellent"><span data-i18n="condExcellent">Excellent</span> <em>+5%</em></button>
+            <button type="button" class="adj-pill" data-cond="verygood" title="Baseline" data-i18n="condVeryGood">Very Good</button>
+            <button type="button" class="adj-pill" data-cond="good"><span data-i18n="condGood">Good</span> <em>−12%</em></button>
           </div>
         </div>
         <div class="adj-row">
-          <span class="adj-lbl">Inclusions</span>
+          <span class="adj-lbl" data-i18n="lblInclusions">Inclusions</span>
           <div class="adj-pills" id="setPills" role="group" aria-label="Inclusions">
-            <button type="button" class="adj-pill" data-set="full">Full Set · Box &amp; Papers <em>+8%</em></button>
-            <button type="button" class="adj-pill" data-set="piece" title="Baseline">Piece Only</button>
+            <button type="button" class="adj-pill" data-set="full"><span data-i18n="setFull">Full Set · Box &amp; Papers</span> <em>+8%</em></button>
+            <button type="button" class="adj-pill" data-set="piece" title="Baseline" data-i18n="setPiece">Piece Only</button>
           </div>
         </div>
-        <div class="adj-hint">Resale, recommended price and every payout below adjust live — the base benchmark never changes.</div>
+        <div class="adj-hint" data-i18n="adjHint">Resale, recommended price and every payout below adjust live — the base benchmark never changes.</div>
       </div>
 
       <p class="note" id="resNote" data-i18n="defaultNote">
@@ -901,26 +901,26 @@
       </p>
 
       <div class="deal-box" id="dealBox" style="display:none;">
-        <div class="alt-title" style="margin-bottom:6px;">Buy or Pass? Deal Checker</div>
+        <div class="alt-title" style="margin-bottom:6px;" data-i18n="dealTitle">Buy or Pass? Deal Checker</div>
         <div class="deal-row">
-          <input type="number" inputmode="decimal" class="deal-input" id="askingInput" placeholder="Enter seller asking price (in USD $)...">
+          <input type="number" inputmode="decimal" class="deal-input" id="askingInput" placeholder="Enter seller asking price (in USD $)..." data-i18n-placeholder="dealPlaceholder">
         </div>
         <div class="deal-verdict" id="dealVerdict"></div>
       </div>
 
       <div class="payout-box" id="payoutBox" style="display:none;">
-        <div class="alt-title" style="margin-bottom:4px;">Estimated Net Payout (After Platform Fees)</div>
+        <div class="alt-title" style="margin-bottom:4px;" data-i18n="payoutTitle">Estimated Net Payout (After Platform Fees)</div>
         <div class="payout-grid">
           <div class="payout-cell"><div class="pf">Vestiaire (~12%)</div><div class="pv" id="payVestiaire">—</div></div>
           <div class="payout-cell"><div class="pf">eBay (~13.25%)</div><div class="pv" id="payEbay">—</div></div>
           <div class="payout-cell"><div class="pf">Poshmark (20%)</div><div class="pv" id="payPosh">—</div></div>
           <div class="payout-cell"><div class="pf">The RealReal (~30%)</div><div class="pv" id="payRealReal">—</div></div>
-          <div class="payout-cell"><div class="pf">Direct (0%)</div><div class="pv" id="payDirect">—</div></div>
+          <div class="payout-cell"><div class="pf" data-i18n="payDirect">Direct (0%)</div><div class="pv" id="payDirect">—</div></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-          <button type="button" class="share-btn" style="margin-top:0;" id="shareCardBtn">📸 Download Shareable Valuation Card</button>
-          <button type="button" class="share-btn" style="margin-top:0;background:var(--surface);" id="copyListingBtn">📋 Copy Listing Description</button>
-          <button type="button" class="share-btn" style="margin-top:0;background:var(--surface);" id="copyOfferBtn">💬 Copy Offer Script</button>
+          <button type="button" class="share-btn" style="margin-top:0;" id="shareCardBtn" data-i18n="shareCard">📸 Download Shareable Valuation Card</button>
+          <button type="button" class="share-btn" style="margin-top:0;background:var(--surface);" id="copyListingBtn" data-i18n="copyListing">📋 Copy Listing Description</button>
+          <button type="button" class="share-btn" style="margin-top:0;background:var(--surface);" id="copyOfferBtn" data-i18n="copyOffer">💬 Copy Offer Script</button>
         </div>
       </div>
 
@@ -1034,29 +1034,29 @@
   <section class="field-guide" id="fieldGuide" aria-labelledby="fgTitle">
     <div class="fg-inner">
       <div>
-        <p class="fg-eyebrow">Atelier Valuate · Digital edition</p>
-        <h2 class="fg-title" id="fgTitle">The 2027 Luxury Resale Pricing &amp; Inspection Field Guide</h2>
-        <p class="fg-sub">Instant PDF download · 2026–2027 benchmarks, net-payout math &amp; inspection checklists</p>
+        <p class="fg-eyebrow" data-i18n="fgEyebrow">Atelier Valuate · Digital edition</p>
+        <h2 class="fg-title" id="fgTitle" data-i18n="fgTitle">The 2027 Luxury Resale Pricing &amp; Inspection Field Guide</h2>
+        <p class="fg-sub" data-i18n="fgSub">Instant PDF download · 2026–2027 benchmarks, net-payout math &amp; inspection checklists</p>
         <ul class="fg-points">
-          <li>Nineteen pieces ranked by what the market pays against the boutique price</li>
-          <li>Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef benchmarks</li>
-          <li>What eBay, Vestiaire, Whatnot, The RealReal and a dealer really leave you</li>
-          <li>Bag, watch and jewelry checklists — what to look at and what it costs when it fails</li>
-          <li>The Buy or Pass formula and a printable live-auction worksheet</li>
+          <li data-i18n="fgPoint1">Nineteen pieces ranked by what the market pays against the boutique price</li>
+          <li data-i18n="fgPoint2">Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef benchmarks</li>
+          <li data-i18n="fgPoint3">What eBay, Vestiaire, Whatnot, The RealReal and a dealer really leave you</li>
+          <li data-i18n="fgPoint4">Bag, watch and jewelry checklists — what to look at and what it costs when it fails</li>
+          <li data-i18n="fgPoint5">The Buy or Pass formula and a printable live-auction worksheet</li>
         </ul>
         <div class="fg-price-row">
           <span class="fg-price" id="fgPrice">$19</span>
-          <span class="fg-price-meta">One-time · PDF · 22 pages</span>
+          <span class="fg-price-meta" data-i18n="fgMeta">One-time · PDF · 22 pages</span>
         </div>
         <p class="promo-pill fg-promo" id="fgPromo">Use code <strong>EARLY75</strong> for 75% off ($4.75)</p>
         <a class="fg-btn" id="fgCta" href="mailto:hello@ateliervaluate.com?subject=2027%20Resale%20Field%20Guide">Notify me when it&#39;s live</a>
         <p class="fg-note" id="fgNote">Coming soon — or email hello@ateliervaluate.com and we will send it the day it opens.</p>
-        <p class="fg-fine">Informational only: not an authentication service, appraisal, or affiliated with any brand named.</p>
+        <p class="fg-fine" data-i18n="fgFine">Informational only: not an authentication service, appraisal, or affiliated with any brand named.</p>
       </div>
       <figure class="fg-cover" style="margin:0;">
         <img src="/static/guides/field-guide-cover.jpg" width="910" height="1287" loading="lazy"
              alt="The 2027 Luxury Resale Pricing and Inspection Field Guide cover">
-        <figcaption>2026–2027 edition · December 2026 benchmarks</figcaption>
+        <figcaption data-i18n="fgFigcaption">2026–2027 edition · December 2026 benchmarks</figcaption>
       </figure>
     </div>
   </section>
@@ -1079,7 +1079,7 @@
       <li data-i18n="ver3"><strong>Disclaimer:</strong> Atelier Valuate provides automated market price benchmarks only and does not authenticate items. For physical authentication, use specialist platforms such as Fashionphile, Vestiaire Collective, or Chrono24 Escrow.</li>
     </ul>
     <div class="guides-links">
-      <a class="guide-pill" href="/guides">All Price Guides (18)</a>
+      <a class="guide-pill" href="/guides" data-i18n="guidesPill">All Price Guides (18)</a>
       <a class="guide-pill" href="/guides/rolex-datejust-26mm-vs-31mm">Rolex 26mm vs. 31mm</a>
       <a class="guide-pill" href="/guides/hermes-birkin-vs-kelly-resale">Birkin vs. Kelly Price</a>
       <a class="guide-pill" href="/guides/chanel-classic-flap-sizes">Chanel Classic Flap</a>
@@ -1103,7 +1103,7 @@
   <footer>
     <div>© 2026 Atelier Valuate · Independent tool; all trademarks belong to their respective owners. As an eBay Partner and affiliate publisher, Atelier Valuate may earn a commission from qualifying purchases.</div>
     <div>
-      <a href="https://sovrn.co/zcidgw0" target="_blank" rel="sponsored noopener">Browse Comps on The RealReal (Affiliate)</a>
+      <a href="https://sovrn.co/zcidgw0" target="_blank" rel="sponsored noopener" data-i18n="footCompsRealReal">Browse Comps on The RealReal (Affiliate)</a>
       <a href="/about" data-i18n="footAbout">About</a>
       <a href="/field-guide">Field Guide</a>
       <a href="/contact">Contact</a>
@@ -1227,7 +1227,60 @@ const I18N = {
     u1kLockedSub: "Unlock with Early Bird",
     u1kFoot: "Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you. Listing details are not an authentication.",
     u1kEmpty: "Under-$1,000 deals are unavailable right now — refresh in a moment.",
-    u1kPageWord: "Page"
+    u1kPageWord: "Page",
+    sampleBtn: "✨ Try Sample Piece (Rolex Datejust)",
+    resetBtn: "↺ Scan another piece",
+    adjTitle: "Condition & Inclusions",
+    lblCondition: "Condition",
+    condExcellent: "Excellent",
+    condVeryGood: "Very Good",
+    condGood: "Good",
+    lblInclusions: "Inclusions",
+    setFull: "Full Set · Box & Papers",
+    setPiece: "Piece Only",
+    adjHint: "Resale, recommended price and every payout below adjust live — the base benchmark never changes.",
+    dealTitle: "Buy or Pass? Deal Checker",
+    dealPlaceholder: "Enter seller asking price (in USD $)...",
+    payoutTitle: "Estimated Net Payout (After Platform Fees)",
+    payDirect: "Direct (0%)",
+    shareCard: "📸 Download Shareable Valuation Card",
+    copyListing: "📋 Copy Listing Description",
+    copyOffer: "💬 Copy Offer Script",
+    historyLocal: "Recent Valuations (Saved Locally)",
+    historyCloud: "Saved Cloud History (Synced)",
+    signInGoogle: "Sign in with Google",
+    signOut: "Sign out",
+    guidesPill: "All Price Guides (18)",
+    footCompsRealReal: "Browse Comps on The RealReal (Affiliate)",
+    verdictGreat: "🔥 Great Deal — {pct}% ({amount}) below avg resale",
+    verdictFair: "👍 Fair Market — within {pct}% of avg resale ({amount})",
+    verdictHigh: "⚠️ Overpriced — {pct}% ({amount}) above avg resale",
+    scanningNow: "⏳ Analyzing piece...",
+    sampleLoaded: "Sample loaded — upload your own photo above anytime.",
+    archRetail: "{pct}% of retail",
+    archVaultLabel: "Vault Worthy",
+    archVaultBlurb: "Trades at or above retail — the market treats it like an asset, not a purchase.",
+    archBlueLabel: "Blue-Chip Classic",
+    archBlueBlurb: "A proven classic that keeps most of its value, year after year.",
+    archLiquidLabel: "Liquid Favorite",
+    archLiquidBlurb: "Steady demand and a deep buyer pool — this one moves quickly.",
+    archPrelovedLabel: "Smart Preloved Find",
+    archPrelovedBlurb: "A big retail-to-resale gap — the value is in buying it preloved.",
+    fgEyebrow: "Atelier Valuate · Digital edition",
+    fgTitle: "The 2027 Luxury Resale Pricing & Inspection Field Guide",
+    fgSub: "Instant PDF download · 2026–2027 benchmarks, net-payout math & inspection checklists",
+    fgPoint1: "Nineteen pieces ranked by what the market pays against the boutique price",
+    fgPoint2: "Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef benchmarks",
+    fgPoint3: "What eBay, Vestiaire, Whatnot, The RealReal and a dealer really leave you",
+    fgPoint4: "Bag, watch and jewelry checklists — what to look at and what it costs when it fails",
+    fgPoint5: "The Buy or Pass formula and a printable live-auction worksheet",
+    fgMeta: "One-time · PDF · 22 pages",
+    fgFigcaption: "2026–2027 edition · December 2026 benchmarks",
+    fgFine: "Informational only: not an authentication service, appraisal, or affiliated with any brand named.",
+    fgCtaNotify: "Notify me when it's live",
+    fgNoteNotify: "Coming soon — or email hello@ateliervaluate.com and we will send it the day it opens.",
+    fgCtaBuy: "Get the guide — {price}",
+    fgNoteBuy: "Instant download after checkout · secure payment"
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -1497,7 +1550,60 @@ const I18N = {
     u1kLockedSub: "Débloquez avec Early Bird",
     u1kFoot: "Les prix sont mis à jour depuis les annonces eBay. Atelier Valuate peut percevoir une commission sur les achats éligibles, sans surcoût pour vous. Les détails d'une annonce ne constituent pas une authentification.",
     u1kEmpty: "Les offres à moins de 1 000 $ sont indisponibles pour le moment — actualisez dans un instant.",
-    u1kPageWord: "Page"
+    u1kPageWord: "Page",
+    sampleBtn: "✨ Essayer un exemple (Rolex Datejust)",
+    resetBtn: "↺ Scanner une autre pièce",
+    adjTitle: "État et éléments fournis",
+    lblCondition: "État",
+    condExcellent: "Excellent",
+    condVeryGood: "Très bon état",
+    condGood: "Bon état",
+    lblInclusions: "Éléments fournis",
+    setFull: "Ensemble complet · Boîte et papiers",
+    setPiece: "Pièce seule",
+    adjHint: "Cote de revente, prix conseillé et chaque reversement s'ajustent en direct — la référence de base, elle, ne change jamais.",
+    dealTitle: "Acheter ou passer ? Analyse de l'offre",
+    dealPlaceholder: "Saisissez le prix demandé par le vendeur (en USD $)...",
+    payoutTitle: "Reversement net estimé (après commissions)",
+    payDirect: "En direct (0 %)",
+    shareCard: "📸 Télécharger la fiche d'estimation",
+    copyListing: "📋 Copier le texte de l'annonce",
+    copyOffer: "💬 Copier le script d'offre",
+    historyLocal: "Estimations récentes (enregistrées localement)",
+    historyCloud: "Historique cloud (synchronisé)",
+    signInGoogle: "Se connecter avec Google",
+    signOut: "Se déconnecter",
+    guidesPill: "Tous les guides de prix (18)",
+    footCompsRealReal: "Voir les comparables sur The RealReal (affiliation)",
+    verdictGreat: "🔥 Excellente affaire — {pct} % ({amount}) sous la cote moyenne",
+    verdictFair: "👍 Prix de marché — à {pct} % de la cote moyenne ({amount})",
+    verdictHigh: "⚠️ Trop cher — {pct} % ({amount}) au-dessus de la cote moyenne",
+    scanningNow: "⏳ Analyse de la pièce...",
+    sampleLoaded: "Exemple chargé — vous pouvez importer votre propre photo à tout moment.",
+    archRetail: "{pct} % du prix boutique",
+    archVaultLabel: "Digne du coffre",
+    archVaultBlurb: "Se négocie au prix boutique ou au-dessus — le marché le traite comme un actif, pas comme un achat.",
+    archBlueLabel: "Classique blue-chip",
+    archBlueBlurb: "Un classique éprouvé qui conserve l'essentiel de sa valeur, année après année.",
+    archLiquidLabel: "Valeur sûre liquide",
+    archLiquidBlurb: "Une demande régulière et un large vivier d'acheteurs — cette pièce tourne vite.",
+    archPrelovedLabel: "Belle trouvaille d'occasion",
+    archPrelovedBlurb: "Un écart important entre prix boutique et revente — la valeur est dans l'achat d'occasion.",
+    fgEyebrow: "Atelier Valuate · Édition numérique",
+    fgTitle: "Guide 2027 des prix de la revente de luxe et de l'inspection",
+    fgSub: "Téléchargement PDF immédiat · repères 2026–2027, calcul du net et listes de contrôle",
+    fgPoint1: "Dix-neuf pièces classées selon ce que le marché paie face au prix boutique",
+    fgPoint2: "Repères Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier et Van Cleef",
+    fgPoint3: "Ce qu'eBay, Vestiaire, Whatnot, The RealReal et un professionnel vous laissent vraiment",
+    fgPoint4: "Listes de contrôle sacs, montres et bijoux — quoi regarder et ce que coûte un défaut",
+    fgPoint5: "La formule Acheter ou passer et une fiche imprimable pour les ventes en direct",
+    fgMeta: "Paiement unique · PDF · 22 pages",
+    fgFigcaption: "Édition 2026–2027 · repères de décembre 2026",
+    fgFine: "À titre informatif : ni service d'authentification, ni expertise, sans affiliation avec les marques citées.",
+    fgCtaNotify: "Prévenez-moi à la sortie",
+    fgNoteNotify: "Bientôt disponible — ou écrivez à hello@ateliervaluate.com et nous vous l'enverrons dès l'ouverture.",
+    fgCtaBuy: "Obtenir le guide — {price}",
+    fgNoteBuy: "Téléchargement immédiat après paiement · paiement sécurisé"
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",
@@ -1702,6 +1808,11 @@ function applyLang(lang) {
     const k = el.dataset.i18n;
     if (dict[k]) el.textContent = dict[k];
   });
+  // Placeholders carry copy too (the asking-price field).
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    const k = el.dataset.i18nPlaceholder;
+    if (dict[k]) el.placeholder = dict[k];
+  });
   // The checklist falls back to localized copy until a scan supplies its own bullets.
   var insBoxEl = document.getElementById("inspectBox");
   if (insBoxEl && insBoxEl.style.display !== "none") renderInspectPoints(activeInspectPoints);
@@ -1716,9 +1827,54 @@ function applyLang(lang) {
       window.history.replaceState({}, "", url);
     }
   } catch (e) {}
+  refreshLocalizedChrome();
 }
 document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
 applyLang(I18N[langFromUrl()] ? langFromUrl() : currentLang);
+
+/* Copy that a scan or the auth state rewrites lives here, so switching language
+   retranslates it instead of leaving the previous language's words on screen. */
+var fgCheckoutReady = false;
+function fillCopy(tpl, fallback, vars) {
+  let out = tpl || fallback || "";
+  Object.keys(vars).forEach(k => { out = out.split("{" + k + "}").join(vars[k]); });
+  return out;
+}
+function renderFgCta() {
+  const cta = document.getElementById("fgCta");
+  if (!cta) return;
+  const d = I18N[currentLang] || I18N.en;
+  const note = document.getElementById("fgNote");
+  const priceEl = document.getElementById("fgPrice");
+  const price = (priceEl && priceEl.textContent.trim()) || "$19";
+  if (fgCheckoutReady) {
+    cta.textContent = fillCopy(d.fgCtaBuy, "Get the guide — {price}", { price });
+    if (note) note.textContent = d.fgNoteBuy || "Instant download after checkout · secure payment";
+  } else {
+    cta.textContent = d.fgCtaNotify || "Notify me when it's live";
+    if (note) note.textContent = d.fgNoteNotify || "Coming soon — or email hello@ateliervaluate.com and we will send it the day it opens.";
+  }
+}
+function refreshLocalizedChrome() {
+  const d = I18N[currentLang] || I18N.en;
+  const historyTitle = document.getElementById("historyTitle");
+  if (historyTitle) {
+    historyTitle.textContent = sbUser
+      ? (d.historyCloud || "Saved Cloud History (Synced)")
+      : (d.historyLocal || "Recent Valuations (Saved Locally)");
+  }
+  const authBtn = document.getElementById("authBtn");
+  if (authBtn && authBtn.style.display !== "none") {
+    authBtn.textContent = sbUser
+      ? `${(sbUser.email || "Account").split("@")[0]} · ${d.signOut || "Sign out"}`
+      : (d.signInGoogle || "Sign in with Google");
+  }
+  renderFgCta();
+  if (activeCardData) {
+    renderArchetype(adjustedResaleUsd(), activeCardData.baseRetail);
+    updateDealVerdict();
+  }
+}
 
 /* ── Atelier Noir theme ── */
 const themeBtn = document.getElementById("themeBtn");
@@ -1823,7 +1979,7 @@ function makeThumbnailDataUrl(file, maxDim = 260) {
   });
 }
 
-let activeCardData = null;
+var activeCardData = null;
 let currentCurrency = localStorage.getItem("av-cur") || "USD";
 const CURRENCIES = {
   USD: { sym: "$", rate: 1 },
@@ -1858,14 +2014,15 @@ function updateDealVerdict() {
   if (!avgResale) return;
   const diff = avgResale - askUsd;
   const pct = Math.round((diff / avgResale) * 100);
+  const d = I18N[currentLang] || I18N.en;
   if (pct >= 10) {
-    verdictEl.textContent = `🔥 Great Deal — ${pct}% (${fmtMoney(diff)}) below avg resale`;
+    verdictEl.textContent = fillCopy(d.verdictGreat, "🔥 Great Deal — {pct}% ({amount}) below avg resale", { pct, amount: fmtMoney(diff) });
     verdictEl.className = "deal-verdict deal-great";
   } else if (pct >= -5) {
-    verdictEl.textContent = `👍 Fair Market — within ${Math.abs(pct)}% of avg resale (${fmtMoney(avgResale)})`;
+    verdictEl.textContent = fillCopy(d.verdictFair, "👍 Fair Market — within {pct}% of avg resale ({amount})", { pct: Math.abs(pct), amount: fmtMoney(avgResale) });
     verdictEl.className = "deal-verdict deal-fair";
   } else {
-    verdictEl.textContent = `⚠️ Overpriced — ${Math.abs(pct)}% (${fmtMoney(Math.abs(diff))}) above avg resale`;
+    verdictEl.textContent = fillCopy(d.verdictHigh, "⚠️ Overpriced — {pct}% ({amount}) above avg resale", { pct: Math.abs(pct), amount: fmtMoney(Math.abs(diff)) });
     verdictEl.className = "deal-verdict deal-high";
   }
 }
@@ -1930,11 +2087,12 @@ function renderArchetype(resaleUsd, retailUsd) {
   badge.innerHTML = "";
   const labelEl = document.createElement("span");
   labelEl.className = "arch-label";
-  labelEl.textContent = `${arch.icon} ${arch.label}`;
+  const d = I18N[currentLang] || I18N.en;
+  labelEl.textContent = `${arch.icon} ${d["arch" + arch.tier + "Label"] || arch.label}`;
   const retEl = document.createElement("span");
   retEl.className = "arch-ret";
-  retEl.textContent = `${arch.retention}% of retail`;
-  badge.title = arch.blurb;
+  retEl.textContent = fillCopy(d.archRetail, "{pct}% of retail", { pct: arch.retention });
+  badge.title = d["arch" + arch.tier + "Blurb"] || arch.blurb;
   badge.append(labelEl, retEl);
   badge.style.display = "inline-flex";
 }
@@ -1973,9 +2131,9 @@ document.querySelectorAll(".cur-btn").forEach(b => {
   });
 });
 
-let sbClient = null;
-let sbUser = null;
-let sbSession = null;
+var sbClient = null;
+var sbUser = null;
+var sbSession = null;
 var gdLastSignedIn = false;
 
 function gdAuthHeaders(extra) {
@@ -2009,10 +2167,9 @@ async function initFieldGuide() {
       cta.href = cfg.guideCheckoutUrl;
       cta.target = "_blank";
       cta.rel = "noopener";
-      cta.textContent = "Get the guide — " + (cfg.guidePrice || "$19");
-      document.getElementById("fgNote").textContent =
-        "Instant download after checkout · secure payment";
+      fgCheckoutReady = true;
     }
+    renderFgCta();
   } catch (e) {}
 }
 initFieldGuide();
@@ -2063,15 +2220,11 @@ async function initAuth() {
         refreshUnder1kForTier();     // ...and unlocks all 15 Deals Under $1K
       }
       if (sbUser) {
-        const label = (sbUser.email || "Account").split("@")[0];
-        authBtn.textContent = `${label} · Sign out`;
-        document.getElementById("historyTitle").textContent = "Saved Cloud History (Synced)";
         await loadCloudHistory();
       } else {
-        authBtn.textContent = "Sign in with Google";
-        document.getElementById("historyTitle").textContent = "Recent Valuations (Saved Locally)";
         renderHistory();
       }
+      refreshLocalizedChrome();
     };
 
     authBtn.addEventListener("click", async () => {
@@ -2205,21 +2358,21 @@ function computeArchetype(item) {
   const resale = parseMoney(item.avg_resale_price);
   if (!retail || !resale || retail <= 0) return null;
   const retention = Math.round((resale / retail) * 100);
-  let icon, label, blurb;
+  let icon, tier, label, blurb;
   if (retention >= 90) {
-    icon = "🏛️"; label = "Vault Worthy";
+    icon = "🏛️"; tier = "Vault"; label = "Vault Worthy";
     blurb = "Trades at or above retail — the market treats it like an asset, not a purchase.";
   } else if (retention >= 75) {
-    icon = "💎"; label = "Blue-Chip Classic";
+    icon = "💎"; tier = "Blue"; label = "Blue-Chip Classic";
     blurb = "A proven classic that keeps most of its value, year after year.";
   } else if (retention >= 55) {
-    icon = "⚡"; label = "Liquid Favorite";
+    icon = "⚡"; tier = "Liquid"; label = "Liquid Favorite";
     blurb = "Steady demand and a deep buyer pool — this one moves quickly.";
   } else {
-    icon = "✨"; label = "Smart Preloved Find";
+    icon = "✨"; tier = "Preloved"; label = "Smart Preloved Find";
     blurb = "A big retail-to-resale gap — the value is in buying it preloved.";
   }
-  return { retention, icon, label, blurb };
+  return { retention, icon, tier, label, blurb };
 }
 
 /* ── Authentication & Inspection panel ──
@@ -2473,7 +2626,7 @@ document.getElementById("sampleBtn").addEventListener("click", () => {
       { model: "Rolex Datejust 36mm (Steel / Fluted)", likely_year: "2018–2023", avg_retail_price: "$9,900", avg_resale_price: "$12,100", recommended_sell_price: "$12,400", why_it_differs: "Larger 36mm case; the deepest buyer pool of the three." }
     ]
   });
-  statusEl.textContent = "Sample loaded — upload your own photo above anytime.";
+  statusEl.textContent = (I18N[currentLang] || I18N.en).sampleLoaded || "Sample loaded — upload your own photo above anytime.";
 });
 
 document.getElementById("resetBtn").addEventListener("click", () => {
@@ -2507,7 +2660,7 @@ scanBtn.addEventListener("click", async () => {
   if (!selectedFile) return;
   scanBtn.disabled = true;
   const origBtnText = scanBtn.textContent;
-  scanBtn.textContent = "⏳ Analyzing piece...";
+  scanBtn.textContent = (I18N[currentLang] || I18N.en).scanningNow || "⏳ Analyzing piece...";
   const metricCards = document.querySelectorAll(".metric");
   metricCards.forEach(m => m.classList.add("loading"));
   const prog = document.getElementById("scanProgress");

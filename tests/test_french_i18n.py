@@ -25,9 +25,9 @@ import server  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Values that are legitimately identical in French and English: a brand name and
-# the word "Page".
-SAME_AS_ENGLISH_OK = {"gdProBadge", "u1kPageWord"}
+# Values that are legitimately identical in French and English: a brand name,
+# the word "Page", and the condition grade "Excellent".
+SAME_AS_ENGLISH_OK = {"gdProBadge", "u1kPageWord", "condExcellent"}
 
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 ENTRY = re.compile(r'([A-Za-z0-9_]+):\s*"((?:[^"\\]|\\.)*)"')
@@ -86,9 +86,11 @@ class FrenchDictionaryTests(unittest.TestCase):
         ]
         self.assertEqual(leaked, [], msg="untranslated French entries")
 
-    def test_every_language_keeps_the_same_keys(self):
-        for lang, dictionary in self.dictionaries.items():
-            self.assertEqual(sorted(dictionary), sorted(self.en), msg=f"{lang} drifted from en")
+    def test_other_languages_never_invent_keys(self):
+        # French and English are the complete editions; the other four still fall
+        # back to English for the newer chrome keys instead of carrying half copy.
+        for lang in ("es", "zh", "ja", "ko"):
+            self.assertEqual(sorted(set(self.dictionaries[lang]) - set(self.en)), [], msg=lang)
 
     def test_every_i18n_hook_in_the_page_has_french_copy(self):
         used = set(re.findall(r'data-i18n="([^"]+)"', self.html))
@@ -129,6 +131,69 @@ class FrenchEditorialCopyTests(unittest.TestCase):
                     "gdLockCopy", "gdLockCta", "gdVaultLockCopy", "fgPromo"):
             self.assertIn(key, self.fr)
             self.assertNotEqual(self.fr[key], parse_i18n()["en"][key], msg=key)
+
+
+class FrenchScannerAndChromeTests(unittest.TestCase):
+    """The scanner's own labels and the sections a scan rewrites are French too."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = read_index()
+        cls.dictionaries = parse_i18n(cls.html)
+        cls.fr = cls.dictionaries["fr"]
+        cls.en = cls.dictionaries["en"]
+
+    def test_scanner_labels_are_french(self):
+        for key in ("sampleBtn", "resetBtn", "adjTitle", "lblCondition", "condVeryGood",
+                    "condGood", "lblInclusions", "setFull", "setPiece", "adjHint",
+                    "dealTitle", "dealPlaceholder", "payoutTitle", "payDirect",
+                    "shareCard", "copyListing", "copyOffer"):
+            self.assertIn(key, self.fr, msg=key)
+            self.assertNotEqual(self.fr[key], self.en[key], msg=key)
+
+    def test_deal_verdicts_and_payout_share_are_french(self):
+        for key in ("verdictGreat", "verdictFair", "verdictHigh", "archRetail"):
+            self.assertIn(key, self.fr, msg=key)
+            self.assertNotEqual(self.fr[key], self.en[key], msg=key)
+        self.assertNotEqual(self.fr["verdictGreat"], self.en["verdictGreat"])
+        self.assertIn("%", self.fr["verdictGreat"])
+
+    def test_resale_personality_badges_are_french(self):
+        for tier in ("Vault", "Blue", "Liquid", "Preloved"):
+            for part in ("Label", "Blurb"):
+                key = "arch" + tier + part
+                self.assertIn(key, self.fr, msg=key)
+                self.assertNotEqual(self.fr[key], self.en[key], msg=key)
+
+    def test_history_and_sign_in_copy_are_french(self):
+        for key in ("historyLocal", "historyCloud", "signInGoogle", "signOut"):
+            self.assertIn(key, self.fr, msg=key)
+            self.assertNotEqual(self.fr[key], self.en[key], msg=key)
+
+    def test_field_guide_band_is_french(self):
+        for key in ("fgEyebrow", "fgTitle", "fgSub", "fgPoint1", "fgPoint2", "fgPoint3",
+                    "fgPoint4", "fgPoint5", "fgMeta", "fgFigcaption", "fgFine",
+                    "fgCtaNotify", "fgNoteNotify", "fgCtaBuy", "fgNoteBuy"):
+            self.assertIn(key, self.fr, msg=key)
+            self.assertNotEqual(self.fr[key], self.en[key], msg=key)
+
+    def test_the_page_hooks_every_translated_section(self):
+        for attr in ('data-i18n="sampleBtn"', 'data-i18n="adjTitle"', 'data-i18n="dealTitle"',
+                     'data-i18n="payoutTitle"', 'data-i18n="shareCard"', 'data-i18n="fgTitle"',
+                     'data-i18n="fgPoint1"', 'data-i18n="fgFigcaption"', 'data-i18n="guidesPill"',
+                     'data-i18n-placeholder="dealPlaceholder"'):
+            self.assertIn(attr, self.html, msg=attr)
+
+    def test_switching_language_retranslates_what_a_scan_wrote(self):
+        self.assertIn("function refreshLocalizedChrome()", self.html)
+        block = self.html[self.html.index("function refreshLocalizedChrome()"):]
+        block = block[: block.index("\n}")]
+        self.assertIn("renderFgCta()", block)
+        self.assertIn("updateDealVerdict()", block)
+        apply_block = self.html[self.html.index("function applyLang(lang)"):]
+        apply_block = apply_block[: apply_block.index("\n}")]
+        self.assertIn("refreshLocalizedChrome()", apply_block)
+        self.assertIn("data-i18n-placeholder", apply_block)
 
 
 class FrenchSwitcherTests(unittest.TestCase):
