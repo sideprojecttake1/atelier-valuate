@@ -192,11 +192,12 @@ class FrenchScannerAndChromeTests(unittest.TestCase):
         self.assertIn("d.sampleNotes ||", self.html)
 
     def test_primary_match_chip_and_preview_alt_are_french(self):
-        for key in ("primaryMatch", "previewAlt"):
+        for key in ("primaryMatch", "previewAlt", "footLegal"):
             self.assertIn(key, self.fr, msg=key)
             self.assertNotEqual(self.fr[key], self.en[key], msg=key)
         self.assertIn('data-i18n-alt="previewAlt"', self.html)
         self.assertIn("[data-i18n-alt]", self.html)
+        self.assertIn('data-i18n="footLegal"', self.html)
 
     def test_a_language_without_a_new_key_falls_back_to_english_not_stale_copy(self):
         block = self.html[self.html.index("function applyLang(lang)"):]
