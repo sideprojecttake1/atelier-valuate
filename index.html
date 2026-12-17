@@ -1280,7 +1280,15 @@ const I18N = {
     fgCtaNotify: "Notify me when it's live",
     fgNoteNotify: "Coming soon — or email hello@ateliervaluate.com and we will send it the day it opens.",
     fgCtaBuy: "Get the guide — {price}",
-    fgNoteBuy: "Instant download after checkout · secure payment"
+    fgNoteBuy: "Instant download after checkout · secure payment",
+    sampleConfidence: "Sample Demo",
+    sampleNotes: "Sample benchmark: a current 31mm fluted/Jubilee Datejust trades above its $9,550 boutique price because allocation is short, especially as a full set with box and warranty card.",
+    samplePoint1: "Check the rehaut engraving — “ROLEX ROLEX ROLEX” should repeat evenly, with sharp edges and clean alignment to the minute track.",
+    samplePoint2: "Look at the fluted bezel: uniform ridges and crisp corners, with no softening or polish build-up between the flutes.",
+    samplePoint3: "Confirm the model reference and serial between the lugs with a loupe and match them to the warranty card date.",
+    samplePoint4: "Inspect the Jubilee bracelet — five-piece semi-circular links, polished centre links, and no lateral stretch at the clasp.",
+    sampleAlt26: "Petite 26mm case, now discontinued; trades below its last list price.",
+    sampleAlt36: "Larger 36mm case; the deepest buyer pool of the three."
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -1603,7 +1611,15 @@ const I18N = {
     fgCtaNotify: "Prévenez-moi à la sortie",
     fgNoteNotify: "Bientôt disponible — ou écrivez à hello@ateliervaluate.com et nous vous l'enverrons dès l'ouverture.",
     fgCtaBuy: "Obtenir le guide — {price}",
-    fgNoteBuy: "Téléchargement immédiat après paiement · paiement sécurisé"
+    fgNoteBuy: "Téléchargement immédiat après paiement · paiement sécurisé",
+    sampleConfidence: "Exemple de démonstration",
+    sampleNotes: "Repères indicatifs : une Datejust 31 mm à lunette cannelée et bracelet Jubilé se négocie au-dessus de son prix boutique de 9 550 $, car les allocations sont rares — surtout en ensemble complet avec boîte et carte de garantie.",
+    samplePoint1: "Vérifiez la gravure du rehaut — « ROLEX ROLEX ROLEX » doit se répéter régulièrement, avec des arêtes nettes et un alignement propre sur la piste des minutes.",
+    samplePoint2: "Observez la lunette cannelée : cannelures régulières et arêtes vives, sans affaissement ni accumulation de polish entre les rainures.",
+    samplePoint3: "Confirmez la référence et le numéro de série entre les cornes à la loupe, puis recoupez-les avec la date de la carte de garantie.",
+    samplePoint4: "Inspectez le bracelet Jubilé — maillons semi-circulaires en cinq pièces, maillons centraux polis, sans allongement latéral au fermoir.",
+    sampleAlt26: "Boîtier de 26 mm, aujourd'hui arrêté ; se négocie sous son dernier prix catalogue.",
+    sampleAlt36: "Boîtier de 36 mm plus grand ; le vivier d'acheteurs le plus profond des trois."
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",
@@ -2603,6 +2619,7 @@ function renderScanResult(data, saveToHistory = true) {
 }
 
 document.getElementById("sampleBtn").addEventListener("click", () => {
+  const d = I18N[currentLang] || I18N.en;
   preview.src = "/static/guides/rolex-datejust-26mm-vs-31mm.png";
   preview.style.display = "block";
   dropText.style.display = "none";
@@ -2610,23 +2627,23 @@ document.getElementById("sampleBtn").addEventListener("click", () => {
     brand: "Rolex",
     model: "Datejust 31mm (Fluted Bezel · Jubilee)",
     likely_year: "2019–2023",
-    confidence: "Sample Demo",
+    confidence: d.sampleConfidence || "Sample Demo",
     avg_retail_price: "$9,550",
     avg_resale_price: "$12,200",
     recommended_sell_price: "$12,500",
-    resale_notes: "Sample benchmark: a current 31mm fluted/Jubilee Datejust trades above its $9,550 boutique price because allocation is short, especially as a full set with box and warranty card.",
+    resale_notes: d.sampleNotes || "Sample benchmark: a current 31mm fluted/Jubilee Datejust trades above its $9,550 boutique price because allocation is short, especially as a full set with box and warranty card.",
     inspectPoints: [
-      "Check the rehaut engraving — “ROLEX ROLEX ROLEX” should repeat evenly, with sharp edges and clean alignment to the minute track.",
-      "Look at the fluted bezel: uniform ridges and crisp corners, with no softening or polish build-up between the flutes.",
-      "Confirm the model reference and serial between the lugs with a loupe and match them to the warranty card date.",
-      "Inspect the Jubilee bracelet — five-piece semi-circular links, polished centre links, and no lateral stretch at the clasp."
+      d.samplePoint1 || "Check the rehaut engraving — “ROLEX ROLEX ROLEX” should repeat evenly, with sharp edges and clean alignment to the minute track.",
+      d.samplePoint2 || "Look at the fluted bezel: uniform ridges and crisp corners, with no softening or polish build-up between the flutes.",
+      d.samplePoint3 || "Confirm the model reference and serial between the lugs with a loupe and match them to the warranty card date.",
+      d.samplePoint4 || "Inspect the Jubilee bracelet — five-piece semi-circular links, polished centre links, and no lateral stretch at the clasp."
     ],
     alternatives: [
-      { model: "Rolex Datejust 26mm (Classic Vintage)", likely_year: "1998–2010", avg_retail_price: "$8,200", avg_resale_price: "$7,100", recommended_sell_price: "$7,300", why_it_differs: "Petite 26mm case, now discontinued; trades below its last list price." },
-      { model: "Rolex Datejust 36mm (Steel / Fluted)", likely_year: "2018–2023", avg_retail_price: "$9,900", avg_resale_price: "$12,100", recommended_sell_price: "$12,400", why_it_differs: "Larger 36mm case; the deepest buyer pool of the three." }
+      { model: "Rolex Datejust 26mm (Classic Vintage)", likely_year: "1998–2010", avg_retail_price: "$8,200", avg_resale_price: "$7,100", recommended_sell_price: "$7,300", why_it_differs: d.sampleAlt26 || "Petite 26mm case, now discontinued; trades below its last list price." },
+      { model: "Rolex Datejust 36mm (Steel / Fluted)", likely_year: "2018–2023", avg_retail_price: "$9,900", avg_resale_price: "$12,100", recommended_sell_price: "$12,400", why_it_differs: d.sampleAlt36 || "Larger 36mm case; the deepest buyer pool of the three." }
     ]
   });
-  statusEl.textContent = (I18N[currentLang] || I18N.en).sampleLoaded || "Sample loaded — upload your own photo above anytime.";
+  statusEl.textContent = d.sampleLoaded || "Sample loaded — upload your own photo above anytime.";
 });
 
 document.getElementById("resetBtn").addEventListener("click", () => {

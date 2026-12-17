@@ -184,6 +184,13 @@ class FrenchScannerAndChromeTests(unittest.TestCase):
                      'data-i18n-placeholder="dealPlaceholder"'):
             self.assertIn(attr, self.html, msg=attr)
 
+    def test_the_sample_piece_reads_in_french(self):
+        for key in ("sampleConfidence", "sampleNotes", "samplePoint1", "samplePoint2",
+                    "samplePoint3", "samplePoint4", "sampleAlt26", "sampleAlt36"):
+            self.assertIn(key, self.fr, msg=key)
+            self.assertNotEqual(self.fr[key], self.en[key], msg=key)
+        self.assertIn("d.sampleNotes ||", self.html)
+
     def test_switching_language_retranslates_what_a_scan_wrote(self):
         self.assertIn("function refreshLocalizedChrome()", self.html)
         block = self.html[self.html.index("function refreshLocalizedChrome()"):]
