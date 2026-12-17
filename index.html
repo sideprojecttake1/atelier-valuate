@@ -812,12 +812,12 @@
         <button type="button" class="cur-btn" data-cur="KRW">₩</button>
       </div>
       <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" class="lang-btn active" data-lang="en">EN</button>
-        <button type="button" class="lang-btn" data-lang="es">ES</button>
-        <button type="button" class="lang-btn" data-lang="zh">中文</button>
-        <button type="button" class="lang-btn" data-lang="fr">FR</button>
-        <button type="button" class="lang-btn" data-lang="ja">日本語</button>
-        <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+        <button type="button" class="lang-btn active" data-lang="en" lang="en" title="English">EN</button>
+        <button type="button" class="lang-btn" data-lang="es" lang="es" title="Español">ES</button>
+        <button type="button" class="lang-btn" data-lang="zh" lang="zh-Hans" title="简体中文">中文</button>
+        <button type="button" class="lang-btn" data-lang="fr" lang="fr" title="Français">FR</button>
+        <button type="button" class="lang-btn" data-lang="ja" lang="ja" title="日本語">日本語</button>
+        <button type="button" class="lang-btn" data-lang="ko" lang="ko" title="한국어">한국어</button>
       </div>
       <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to Atelier Noir dark mode" title="Atelier Noir">🌙</button>
       <button type="button" class="auth-btn" id="authBtn" style="display:none;">Sign in with Google</button>
@@ -1410,29 +1410,29 @@ const I18N = {
     u1kPageWord: "页"
   },
   fr: {
-    tagline: "Intelligence Revente de Luxe",
-    heroTitle: "Estimation instantanée de pièces de luxe.",
+    tagline: "L'intelligence de la revente de luxe",
+    heroTitle: "Estimation instantanée de vos pièces de luxe.",
     heroSub: "Importez ou photographiez un sac, une montre ou un accessoire. L'IA identifie le modèle et l'année probable, puis compare prix boutique, cote d'occasion et prix de vente conseillé.",
     dropTitle: "Photographier ou importer votre pièce",
     dropSub: "Sacs · Montres · Joaillerie · Prêt-à-porter",
-    takePhoto: "Prendre Photo",
-    chooseGallery: "Choisir dans la Galerie",
-    analyzeBtn: "Analyser et Estimer",
-    awaiting: "En attente de photo",
+    takePhoto: "Prendre une photo",
+    chooseGallery: "Choisir dans la galerie",
+    analyzeBtn: "Analyser et estimer",
+    awaiting: "En attente d'une photo",
     uploadBegin: "Importez une pièce pour commencer",
     yearHint: "L'année de production probable apparaîtra ici.",
     lblRetail: "Prix Boutique Moy.",
     lblResale: "Cote Revente Moy.",
     lblRec: "Prix Conseillé",
-    defaultNote: "Conçu pour acheteurs et revendeurs : privilégiez une lumière naturelle nette pour affiner la taille et le modèle.",
+    defaultNote: "Pensé pour les acheteurs et revendeurs de luxe : privilégiez des photos nettes en lumière naturelle (face, quincaillerie, marquage ou numéro de série bien visible) pour un modèle et une année au plus juste.",
     compsLabel: "Comparer en direct :",
     altTitle: "Tailles / modèles / années proches (touchez pour changer)",
     adLabel: "Publicité",
-    edTitle: "Comment fonctionne la cote de revente",
-    edP1: "La valeur dépend de la marque, de la taille (montre 26mm vs 31mm, sac Mini vs Medium), de l'année et des accessoires (boîte, papiers). Les classiques Hermès, Chanel, Cartier et Rolex conservent souvent 75%–110% du prix neuf.",
-    verTitle: "Points de contrôle avant achat (Hors authentification)",
-    ver1: "Montres : vérifiez le numéro de référence/série et la carte de garantie d'origine.",
-    ver2: "Sacs : contrôlez marquage, bijouterie et code date ou puce avant toute transaction.",
+    edTitle: "Comment fonctionne la cote de revente de luxe",
+    edP1: "La valeur sur le marché secondaire dépend de la marque, de la taille du boîtier ou du sac (montre 26 mm vs 31 mm, sac Mini vs Medium), de l'année de production et des éléments fournis (boîte, pochon, facture ou papiers). Les classiques Hermès, Chanel, Cartier et Rolex se négocient souvent entre 75 % et 110 % du prix neuf, tandis que les pièces saisonnières se stabilisent généralement entre 45 % et 65 %.",
+    verTitle: "Points de contrôle avant achat (et non un service d'authentification)",
+    ver1: "Montres : vérifiez la référence et la gravure du numéro de série entre les cornes ou sur le rehaut, ainsi que la carte de garantie d'origine correspondant à la taille du boîtier.",
+    ver2: "Sacs : contrôlez les marquages à chaud, les gravures de la quincaillerie et les codes date ou puces (Chanel/LV récents) avant de finaliser une offre de revente.",
     ver3: "Avertissement : Atelier Valuate fournit des estimations de marché et n'authentifie pas les articles. Passez par Fashionphile, Vestiaire Collective ou Chrono24 pour l'authentification.",
     insTitle: "Authentification et inspection",
     insWhat: "Points à vérifier — à titre informatif",
@@ -1441,11 +1441,11 @@ const I18N = {
     insDisc: "Liste à titre informatif uniquement — ni certificat d'authenticité, ni avis d'expertise, ni garantie. L'authentification indépendante est assurée uniquement par des prestataires tiers ; Atelier Valuate n'est affilié à aucune marque de luxe.",
     insFb1: "Vérifiez la référence, le numéro de série ou le code date et comparez-les aux papiers ou à la carte.",
     insFb2: "Examinez le marquage, le poinçon ou la gravure à la lumière : espacement, profondeur et netteté.",
-    insFb3: "Contrôlez la gravure de la bijouterie, le fermoir, la couture, le tranchefil et l'usure générale.",
-    footAbout: "À propos", footPrivacy: "Confidentialité", footTerms: "Conditions",
+    insFb3: "Contrôlez la gravure de la quincaillerie, le jeu du fermoir ou du tourniquet, la couture, la finition des bords et la cohérence de l'usure.",
+    footAbout: "À propos", footPrivacy: "Confidentialité", footTerms: "Conditions et avertissement",
     scanning: "Optimisation de la photo et analyse...",
     done: "Estimation terminée.",
-    gdEyebrow: "🔥 Bonnes Affaires Sous le Marché",
+    gdEyebrow: "🔥 Bonnes affaires sous le marché",
     gdTitle: "Sous la référence de revente",
     gdSub: "Des annonces plafonnées sous la cote de revente moyenne de chaque modèle : montres, sacs et joaillerie qui valent l'achat d'occasion.",
     gdBelow: "sous le marché",
@@ -1479,7 +1479,7 @@ const I18N = {
     fgPromo: "Code {code} : 75 % de réduction ({price})",
     u1kEyebrow: "Offres à moins de 1 000 $",
     u1kTitle: "Trouvailles de luxe à moins de 1 000 $",
-    u1kSub: "Montres, sacs et bijoux en direct sur eBay à moins de 1 000 $, chez des vendeurs à 98 %+ d'avis positifs — la première offre est gratuite, les 15 avec Early Bird.",
+    u1kSub: "Montres, sacs et bijoux en direct sur eBay à moins de 1 000 $, chez des vendeurs à 98 %+ d'avis positifs — la première annonce est gratuite, les 15 autres avec l'offre Early Bird.",
     u1kLiveSource: "Annonces eBay en direct · moins de 1 000 $",
     u1kCuratedSource: "Sélection de la rédaction · moins de 1 000 $",
     u1kUnlockedBadge: "Les 15 débloquées",
@@ -1682,6 +1682,14 @@ const I18N = {
 };
 
 let currentLang = localStorage.getItem("av-lang") || "en";
+// A shared link can carry its language: ?lang=fr (or fr-CA) wins over the saved one,
+// so a French reader who is sent a French link lands in French.
+function langFromUrl() {
+  try {
+    const param = new URLSearchParams(window.location.search).get("lang");
+    return param ? param.trim().toLowerCase().split(/[-_]/)[0] : "";
+  } catch (e) { return ""; }
+}
 let hasLiveResult = false;
 function applyLang(lang) {
   currentLang = I18N[lang] ? lang : "en";
@@ -1700,9 +1708,17 @@ function applyLang(lang) {
   if (window.gdPayload) renderGreatDeals(window.gdPayload);
   if (window.u1kPayload) renderUnder1k(window.u1kPayload);
   renderFgPromo();
+  // Keep a ?lang= address bar honest when the reader switches language by hand.
+  try {
+    if (I18N[langFromUrl()]) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", currentLang);
+      window.history.replaceState({}, "", url);
+    }
+  } catch (e) {}
 }
 document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
-applyLang(currentLang);
+applyLang(I18N[langFromUrl()] ? langFromUrl() : currentLang);
 
 /* ── Atelier Noir theme ── */
 const themeBtn = document.getElementById("themeBtn");

@@ -2031,6 +2031,22 @@ def security_headers(response):
     return response
 
 
+# The scan answers in the reader's language: the UI sends its current code as `lang`.
+SCAN_LANG_NAMES = {
+    "en": "English",
+    "es": "Spanish",
+    "zh": "Simplified Chinese",
+    "fr": "French",
+    "ja": "Japanese",
+    "ko": "Korean",
+}
+
+
+def _scan_lang_name(raw):
+    """Name of the language a scan must be written in; unknown codes fall back to English."""
+    return SCAN_LANG_NAMES.get(str(raw or "en").strip().lower(), "English")
+
+
 @app.post("/api/scan")
 def scan():
     limited = _rate_limited("scan", SCAN_RATE_LIMITS)
@@ -2081,8 +2097,7 @@ def scan():
 
     b64 = base64.b64encode(file.read()).decode("utf-8")
     mime = file.mimetype or "image/jpeg"
-    lang_map = {"en": "English", "es": "Spanish", "zh": "Simplified Chinese", "fr": "French", "ja": "Japanese", "ko": "Korean"}
-    lang_name = lang_map.get((request.form.get("lang") or "en").lower(), "English")
+    lang_name = _scan_lang_name(request.form.get("lang"))
     user_hint = _clean_hint(request.form.get("hint"))
     hint_line = ""
     if user_hint:
