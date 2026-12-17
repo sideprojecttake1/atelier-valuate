@@ -204,8 +204,14 @@ class FrenchScannerAndChromeTests(unittest.TestCase):
         self.assertIn("const english = I18N.en;", block)
         self.assertGreaterEqual(block.count("dict[k] || english[k]"), 3)
 
-    def test_switching_language_retranslates_what_a_scan_wrote(self):
-        self.assertIn("function refreshLocalizedChrome()", self.html)
+    def test_the_deals_price_box_is_french_before_the_feed_answers(self):
+        block = self.html[self.html.index("function refreshLocalizedChrome()"):]
+        block = block[: block.index("\n}")]
+        self.assertIn("!window.u1kPayload", block)
+        self.assertIn("d.u1kPriceNote", block)
+        self.assertIn("d.u1kCta", block)
+
+    def test_switching_language_retranslates_what_a_scan_wrote(self):        self.assertIn("function refreshLocalizedChrome()", self.html)
         block = self.html[self.html.index("function refreshLocalizedChrome()"):]
         block = block[: block.index("\n}")]
         self.assertIn("renderFgCta()", block)

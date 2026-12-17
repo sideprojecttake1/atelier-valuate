@@ -1898,6 +1898,26 @@ function refreshLocalizedChrome() {
       : (d.signInGoogle || "Sign in with Google");
   }
   renderFgCta();
+  // Until the Deals Under $1K feed answers, its price box still shows the
+  // server-rendered English; keep it in the reader's language meanwhile.
+  if (!window.u1kPayload) {
+    const regular = (document.getElementById("u1kRegularPrice") || {}).textContent || "$9.99/mo";
+    const early = (document.getElementById("u1kEarlyPrice") || {}).textContent || "$1.99/mo";
+    const noteEl = document.getElementById("u1kPriceNote");
+    if (noteEl) noteEl.textContent = fillCopy(d.u1kPriceNote, "Regular {regular}, now {early} during the Early Bird Sale.", { regular, early });
+    const promoEl = document.getElementById("u1kPromo");
+    if (promoEl) {
+      const code = (promoEl.querySelector("strong") || {}).textContent || "EARLYBIRD";
+      const parts = (d.u1kPromo || "Use code {code} at checkout").split("{code}");
+      const strong = document.createElement("strong");
+      strong.textContent = code;
+      promoEl.replaceChildren(document.createTextNode(parts[0] || ""), strong, document.createTextNode(parts[1] || ""));
+    }
+    const cta = document.getElementById("u1kCta");
+    if (cta) cta.textContent = fillCopy(d.u1kCta, "Unlock all 15 deals — {price}", { price: early });
+    const fine = document.getElementById("u1kFine");
+    if (fine) fine.textContent = d.u1kFine || "Cancel anytime · secure Stripe checkout";
+  }
   if (activeCardData) {
     renderArchetype(adjustedResaleUsd(), activeCardData.baseRetail);
     updateDealVerdict();
