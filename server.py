@@ -1834,17 +1834,30 @@ def stripe_webhook():
         except requests.RequestException:
             pass
 
+    meta = obj.get("metadata") or {}
+    plan_marker = str(meta.get("plan") or meta.get("tier") or "").strip().lower()
+    is_deals_1k = plan_marker in DEALS_1K_PLAN_NAMES
+
     updated = False
     if etype == "checkout.session.completed":
         if obj.get("mode") == "subscription" and email:
-            updated = _set_supabase_user_pro(email, True)
+            if is_deals_1k:
+                updated = _set_supabase_user_deals_1k(email, True)
+            else:
+                updated = _set_supabase_user_pro(email, True)
     elif etype in {"customer.subscription.updated", "customer.subscription.created"}:
         active = obj.get("status") in {"active", "trialing"}
         if email:
-            updated = _set_supabase_user_pro(email, active)
+            if is_deals_1k:
+                updated = _set_supabase_user_deals_1k(email, active)
+            else:
+                updated = _set_supabase_user_pro(email, active)
     elif etype == "customer.subscription.deleted":
         if email:
-            updated = _set_supabase_user_pro(email, False)
+            if is_deals_1k:
+                updated = _set_supabase_user_deals_1k(email, False)
+            else:
+                updated = _set_supabase_user_pro(email, False)
 
     return jsonify(received=True, event=etype, updated=updated)
 
@@ -1889,6 +1902,14 @@ def public_config():
         proCheckoutReady=pro_checkout_ready(),
         proFreeMaxDiscount=PRO_FREE_MAX_DISCOUNT,
         proMaxDiscount=PRO_PRO_MAX_DISCOUNT,
+        deals1kPrice=DEALS_1K_PRICE,
+        deals1kEarlyPrice=DEALS_1K_EARLY_PRICE,
+        deals1kEarlyDiscount=DEALS_1K_EARLY_DISCOUNT,
+        deals1kPromoCode=DEALS_1K_PROMO_CODE,
+        deals1kCheckoutUrl=deals_1k_checkout_href(),
+        deals1kRegularCheckoutUrl=deals_1k_regular_checkout_href(),
+        deals1kCheckoutReady=deals_1k_checkout_ready(),
+        deals1kUsesProFallback=deals_1k_uses_pro_fallback(),
     )
 
 
@@ -3346,8 +3367,8 @@ def _supabase_user(access_token):
     return user
 
 
-def _supabase_profile_is_pro(user):
-    """True/False from the user's `profiles` row, or None when unreadable."""
+def _supabase_profile_row(user):
+    """The user's `profiles` row, or None when unreadable / absent."""
     uid = (user or {}).get("id")
     base = _env_clean("SUPABASE_URL").rstrip("/")
     key = _env_clean("SUPABASE_SERVICE_ROLE_KEY") or _env_clean("SUPABASE_ANON_KEY")
@@ -3370,12 +3391,18 @@ def _supabase_profile_is_pro(user):
         return None
     if not isinstance(rows, list) or not rows:
         return None
-    row = rows[0] or {}
+    return rows[0] or {}
+
+
+def _supabase_profile_is_pro(user):
+    """True/False from the user's `profiles` row, or None when unreadable."""
+    row = _supabase_profile_row(user)
+    if row is None:
+        return None
     if _truthy_flag(row.get("is_pro")):
         return True
     plan = str(row.get("plan") or row.get("tier") or "").strip().lower()
     return bool(plan and plan in PRO_PLAN_NAMES)
-
 
 def _app_metadata_says_pro(metadata):
     """True when the server-side app_metadata marks the account as Pro."""
@@ -3437,6 +3464,653 @@ def pro_status():
         if supplied and supplied in pro_member_emails():
             return True, supplied, "pro_member_email"
     return False, "", "free"
+
+
+# ---------------------------------------------------------------------------
+# Deals Under $1K — 15 live eBay listings under $1,000, one free preview
+#
+# Free / signed-out visitors see the first deal unlocked and 14 blurred,
+# locked placeholders (the API never returns a locked listing's title, image,
+# price or clickable URL). Atelier Pro members and holders of a Deals Under
+# $1K pass see all 15. Pricing shows $9.99/mo struck through beside the
+# $1.99/mo Early Bird launch price (code EARLYBIRD).
+#
+# DEALS_1K_CHECKOUT_URL is the dedicated $9.99/mo (or Early Bird) Stripe
+# Payment Link. DEALS_1K_EARLY_CHECKOUT_URL may hold a separate Early Bird
+# link; when neither is set the CTA falls back to PRO_CHECKOUT_URL.
+# ---------------------------------------------------------------------------
+DEALS_1K_PRICE = "$9.99/mo"
+DEALS_1K_EARLY_PRICE = "$1.99/mo"
+DEALS_1K_EARLY_DISCOUNT = "80%"
+DEALS_1K_PROMO_CODE = "EARLYBIRD"
+DEALS_1K_PAYMENT_NOTE = "Cancel anytime · secure Stripe checkout"
+DEALS_1K_NOTIFY_EMAIL = "hello@ateliervaluate.com"
+DEALS_1K_NOTIFY_SUBJECT = "Deals%20Under%20%241K%20(%241.99%2Fmo%20Early%20Bird)"
+DEALS_1K_TOTAL = 15              # cards returned by the endpoint
+DEALS_1K_FREE_UNLOCKED = 1       # unlocked cards for free / signed-out visitors
+DEALS_1K_PRICE_CAP = 1000        # every listing is strictly under $1,000 USD
+DEALS_1K_PRICE_FLOOR = 50        # ignore accessories, parts and junk listings
+DEALS_1K_MIN_DISCOUNT = 10       # must be at least 10% under its brand benchmark
+DEALS_1K_POOL_MAX = 24           # live candidates collected per refresh
+DEALS_1K_FETCH_LIMIT = 20        # eBay Browse items requested per query
+DEALS_1K_MAX_SEARCHES = 12       # cap Browse search calls per refresh
+DEALS_1K_SEARCH_DEADLINE = 14    # seconds for the search pass
+DEALS_1K_TTL = 30 * 60           # 30-minute in-memory cache
+DEALS_1K_VERDICT_TTL = 120       # seconds a verified pass verdict is reused
+DEALS_1K_PLAN_NAMES = frozenset({
+    "deals_1k", "deals1k", "deals-1k", "deals-under-1k", "deals under 1k",
+    "deals_under_1k", "under_1k", "under-1k", "under 1k", "earlybird", "early_bird",
+})
+DEALS_1K_FLAG_KEYS = (
+    "deals_1k", "deals1k", "deals_under_1k", "deals-under-1k", "under_1k", "deals_1k_pass",
+)
+
+_deals_1k_cache = {}
+_deals_1k_verdict_cache = {}
+
+# Bad-title terms specific to the under-$1,000 shelf: replicas, plating, parts,
+# boxes, display props and electronics that leak into watch searches.
+_DEALS_1K_TITLE_REJECTS = (
+    "replica", "fake", "inspired", "homage", "plated", "gold plated", "silver plated",
+    "rhodium plated", "costume", "fashion jewelry", "box only", "empty box", "case only",
+    "display only", "for parts", "parts only", "spare parts", "watch band", "watch strap",
+    "band only", "strap only", "jewelry box", "display stand", "watch winder", "watch box",
+    "charging cable", "screen protector", "phone case", "keychain", "key ring", "bag charm",
+    "authenticity card only", "certificate only", "paperwork only", "manual only",
+    "read description", "untested", "not working", "for repair", "broken", "charm only",
+)
+
+_BAG_NOUNS = ["bag", "tote", "handbag", "shoulder", "crossbody", "hobo", "satchel", "bucket", "shopper"]
+_BAG_EXCLUDES = [
+    "wallet", "card holder", "belt", "shoe", "sneaker", "scarf", "sunglasses", "perfume",
+    "box only", "strap only", "phone case", "keychain", "key ring", "hoodie",
+]
+_WATCH_EXCLUDES = ["smart watch", "battery", "perfume", "shoe", "box only", "band only", "strap only"]
+
+# Each entry is a live eBay query whose title must match the brand/model rule
+# below, with a December 2026 resale benchmark used for the discount figure.
+# The fallback cards use the same entries with a price-capped eBay search link.
+DEALS_1K_SEARCHES = [
+    # ── Watches ──
+    {
+        "model": "Tissot PRX", "category": "watch",
+        "query": "Tissot PRX automatic watch", "benchmark": 750,
+        "title": "Tissot PRX · Swiss automatic, under $1,000",
+        "why": "The PRX is Tissot's integrated-bracelet bestseller; a clean automatic under its December 2026 resale benchmark is a real discount.",
+        "must_all": ["tissot", "prx"], "must_any": [], "exclude": _WATCH_EXCLUDES,
+    },
+    {
+        "model": "Hamilton Khaki Field", "category": "watch",
+        "query": "Hamilton Khaki Field automatic watch", "benchmark": 745,
+        "title": "Hamilton Khaki Field · Swiss automatic, under $1,000",
+        "why": "The Khaki Field holds near its $745 benchmark on the secondary market, so a verified listing below it is a practical daily-wear deal.",
+        "must_all": ["hamilton", "khaki"], "must_any": [], "exclude": _WATCH_EXCLUDES,
+    },
+    {
+        "model": "Seiko Prospex", "category": "watch",
+        "query": "Seiko Prospex dive watch", "benchmark": 800,
+        "title": "Seiko Prospex · dive watch, under $1,000",
+        "why": "Prospex divers clear near $800 used; a full-set example under that keeps resale value and wears well.",
+        "must_all": ["seiko", "prospex"], "must_any": [], "exclude": _WATCH_EXCLUDES,
+    },
+    {
+        "model": "Movado", "category": "watch",
+        "query": "Movado watch", "benchmark": 995,
+        "title": "Movado · museum-dial watch, under $1,000",
+        "why": "Movado's museum-dial pieces benchmark near $995 resale, so a credible seller under market is a safe entry point.",
+        "must_all": ["movado"], "must_any": ["watch"], "exclude": _WATCH_EXCLUDES,
+    },
+    {
+        "model": "Longines", "category": "watch",
+        "query": "Longines watch", "benchmark": 1500,
+        "title": "Longines · Swiss dress watch, under $1,000",
+        "why": "Longines keeps a strong Swiss-watch following around a $1,500 used benchmark; under $1,000 is the classic preowned entry.",
+        "must_all": ["longines"], "must_any": ["watch"], "exclude": _WATCH_EXCLUDES,
+    },
+    {
+        "model": "Gucci watch", "category": "watch",
+        "query": "Gucci watch", "benchmark": 1200,
+        "title": "Gucci · Swiss-made watch, under $1,000",
+        "why": "Gucci's Swiss-made watches resell near $1,200, so a clean example under $1,000 is roughly a third below benchmark.",
+        "must_all": ["gucci"], "must_any": ["watch"], "exclude": _WATCH_EXCLUDES,
+    },
+    {
+        "model": "Michele watch", "category": "watch",
+        "query": "Michele watch", "benchmark": 1095,
+        "title": "Michele · deco watch, under $1,000",
+        "why": "Michele's gem-set deco watches hold near $1,095 resale; under $1,000 leaves room for a flip.",
+        "must_all": ["michele"], "must_any": ["watch"], "exclude": _WATCH_EXCLUDES,
+    },
+    {
+        "model": "Baume & Mercier", "category": "watch",
+        "query": "Baume Mercier watch", "benchmark": 1500,
+        "title": "Baume & Mercier · Swiss dress watch, under $1,000",
+        "why": "Baume & Mercier's dress watches trade around $1,500 used, making a sub-$1,000 example a standout on value.",
+        "must_all": [["baume mercier", "baume & mercier"]], "must_any": ["watch"], "exclude": _WATCH_EXCLUDES,
+    },
+    # ── Handbags ──
+    {
+        "model": "Gucci handbag", "category": "handbag",
+        "query": "Gucci bag", "benchmark": 1400,
+        "title": "Gucci · leather handbag, under $1,000",
+        "why": "A clean Gucci bag benchmarks near $1,400 preowned; under $1,000 is where the best resale margin sits.",
+        "must_all": ["gucci"], "must_any": _BAG_NOUNS, "exclude": _BAG_EXCLUDES,
+    },
+    {
+        "model": "Prada handbag", "category": "handbag",
+        "query": "Prada bag", "benchmark": 1350,
+        "title": "Prada · nylon or leather bag, under $1,000",
+        "why": "Prada's Re-Nylon and leather bags resell near $1,350, so a verified bag under $1,000 is a real markdown.",
+        "must_all": ["prada"], "must_any": _BAG_NOUNS, "exclude": _BAG_EXCLUDES,
+    },
+    {
+        "model": "Louis Vuitton handbag", "category": "handbag",
+        "query": "Louis Vuitton bag", "benchmark": 1500,
+        "title": "Louis Vuitton · monogram or leather bag, under $1,000",
+        "why": "Louis Vuitton's most liquid shapes average near $1,500 preowned; a sub-$1,000 bag from a 98%+ seller is a strong buy.",
+        "must_all": [["louis vuitton", "lv"]], "must_any": _BAG_NOUNS,
+        "exclude": _BAG_EXCLUDES + ["key"],
+    },
+    {
+        "model": "Celine handbag", "category": "handbag",
+        "query": "Celine bag", "benchmark": 1550,
+        "title": "Celine · leather handbag, under $1,000",
+        "why": "Celine's leather shapes benchmark near $1,550; under $1,000 is a rare entry below its preowned median.",
+        "must_all": ["celine"], "must_any": _BAG_NOUNS, "exclude": _BAG_EXCLUDES,
+    },
+    {
+        "model": "Fendi handbag", "category": "handbag",
+        "query": "Fendi bag", "benchmark": 1600,
+        "title": "Fendi · leather or canvas bag, under $1,000",
+        "why": "Fendi bags hold near $1,600 resale, so a clean bag under $1,000 is roughly 38% below benchmark.",
+        "must_all": ["fendi"], "must_any": _BAG_NOUNS, "exclude": _BAG_EXCLUDES,
+    },
+    {
+        "model": "Saint Laurent handbag", "category": "handbag",
+        "query": "Saint Laurent bag", "benchmark": 1600,
+        "title": "Saint Laurent · leather bag, under $1,000",
+        "why": "Saint Laurent's camera and shoulder bags average near $1,600 used; a verified sub-$1,000 listing is a clear discount.",
+        "must_all": [["saint laurent", "ysl", "yves saint laurent"]], "must_any": _BAG_NOUNS,
+        "exclude": _BAG_EXCLUDES,
+    },
+    {
+        "model": "Loewe handbag", "category": "handbag",
+        "query": "Loewe bag", "benchmark": 1500,
+        "title": "Loewe · leather bag, under $1,000",
+        "why": "Loewe's puzzle and basket bags trade near $1,500 resale; under $1,000 is where collectors look first.",
+        "must_all": ["loewe"], "must_any": _BAG_NOUNS, "exclude": _BAG_EXCLUDES,
+    },
+    {
+        "model": "Bottega Veneta handbag", "category": "handbag",
+        "query": "Bottega Veneta bag", "benchmark": 1500,
+        "title": "Bottega Veneta · intrecciato bag, under $1,000",
+        "why": "Bottega Veneta's woven leather bags average near $1,500 preowned, so a clean sub-$1,000 bag is below market.",
+        "must_all": [["bottega veneta", "bv"]], "must_any": _BAG_NOUNS, "exclude": _BAG_EXCLUDES,
+    },
+    {
+        "model": "Ferragamo handbag", "category": "handbag",
+        "query": "Ferragamo bag", "benchmark": 1150,
+        "title": "Ferragamo · leather handbag, under $1,000",
+        "why": "Ferragamo's leather bags resell near $1,150; a clean example under $1,000 leaves margin at the benchmark.",
+        "must_all": [["ferragamo", "salvatore ferragamo"]], "must_any": _BAG_NOUNS, "exclude": _BAG_EXCLUDES,
+    },
+    {
+        "model": "Chloé handbag", "category": "handbag",
+        "query": "Chloe bag", "benchmark": 1150,
+        "title": "Chloé · leather bag, under $1,000",
+        "why": "Chloé's soft leather bags hold near $1,150 resale, making a sub-$1,000 bag a gentle discount on a still-current shape.",
+        "must_all": [["chloe", "chloé"]], "must_any": _BAG_NOUNS, "exclude": _BAG_EXCLUDES,
+    },
+    # ── Jewelry ──
+    {
+        "model": "Tiffany bracelet", "category": "jewelry",
+        "query": "Tiffany bracelet", "benchmark": 600,
+        "title": "Tiffany & Co. · bracelet, under $1,000",
+        "why": "Tiffany's silver and gold-tone bracelets average near $600 resale; a verified example under market is easy to wear or flip.",
+        "must_all": [["tiffany", "tiffany co", "tiffany & co"]], "must_any": ["bracelet", "bangle"],
+        "exclude": ["ring", "necklace", "pendant", "earring", "earrings", "box only", "display", "plated"],
+    },
+    {
+        "model": "Tiffany necklace", "category": "jewelry",
+        "query": "Tiffany necklace", "benchmark": 650,
+        "title": "Tiffany & Co. · necklace, under $1,000",
+        "why": "Tiffany necklaces clear around $650 used; under $1,000 buys the classic Return to Tiffany and bean shapes preloved.",
+        "must_all": [["tiffany", "tiffany co", "tiffany & co"]], "must_any": ["necklace", "pendant", "chain"],
+        "exclude": ["ring", "bracelet", "bangle", "earring", "earrings", "box only", "display", "plated"],
+    },
+    {
+        "model": "David Yurman bracelet", "category": "jewelry",
+        "query": "David Yurman bracelet", "benchmark": 750,
+        "title": "David Yurman · cable bracelet, under $1,000",
+        "why": "David Yurman's cable bracelets hold near $750 resale; under $1,000 is the sweet spot for a clean example.",
+        "must_all": ["david yurman"], "must_any": ["bracelet", "bangle"],
+        "exclude": ["ring", "necklace", "pendant", "earring", "earrings", "box only", "display", "plated"],
+    },
+    {
+        "model": "David Yurman ring", "category": "jewelry",
+        "query": "David Yurman ring", "benchmark": 650,
+        "title": "David Yurman · sterling ring, under $1,000",
+        "why": "Yurman rings average near $650 preowned, so a verified ring under $1,000 is a safe entry into the brand.",
+        "must_all": ["david yurman"], "must_any": ["ring"],
+        "exclude": ["bracelet", "bangle", "necklace", "pendant", "earring", "earrings", "box only", "display", "plated"],
+    },
+    {
+        "model": "Cartier ring", "category": "jewelry",
+        "query": "Cartier ring", "benchmark": 1400,
+        "title": "Cartier · gold ring, under $1,000",
+        "why": "Cartier's Love and Trinity rings benchmark near $1,400; a verified sub-$1,000 ring from a top seller is below market.",
+        "must_all": ["cartier"], "must_any": ["ring"],
+        "exclude": ["watch", "bracelet", "bangle", "necklace", "pendant", "earring", "earrings", "box only", "display", "plated"],
+    },
+    {
+        "model": "Bulgari ring", "category": "jewelry",
+        "query": "Bulgari ring", "benchmark": 1300,
+        "title": "Bvlgari · gold ring, under $1,000",
+        "why": "Bvlgari's B.zero1 rings clear near $1,300 used, so a sub-$1,000 listing from a proven seller is a clear discount.",
+        "must_all": [["bulgari", "bvlgari"]], "must_any": ["ring"],
+        "exclude": ["watch", "bracelet", "bangle", "necklace", "pendant", "earring", "earrings", "box only", "display", "plated"],
+    },
+    {
+        "model": "Mikimoto pearl necklace", "category": "jewelry",
+        "query": "Mikimoto pearl necklace", "benchmark": 1300,
+        "title": "Mikimoto · pearl necklace, under $1,000",
+        "why": "Mikimoto pearl strands average near $1,300 resale; under $1,000 is a strong price for a signed strand.",
+        "must_all": ["mikimoto"], "must_any": ["necklace", "pendant", "bracelet", "earring", "earrings"],
+        "exclude": ["box only", "display", "plated"],
+    },
+    {
+        "model": "Fine gold jewelry", "category": "jewelry",
+        "query": "14k gold jewelry", "benchmark": 600,
+        "title": "Fine 14k gold · necklace or bracelet, under $1,000",
+        "why": "Solid 14k gold pieces hold melt-plus value near $600; a verified piece at least 10% below benchmark is a low-risk buy.",
+        "must_all": ["14k"], "must_any": ["necklace", "bracelet", "ring", "earrings", "pendant", "chain"],
+        "exclude": ["plated", "filled", "overlay", "tone", "fashion", "costume", "display", "box only", "jewelry box"],
+    },
+    {
+        "model": "Diamond stud earrings", "category": "jewelry",
+        "query": "diamond stud earrings", "benchmark": 900,
+        "title": "Diamond stud earrings · under $1,000",
+        "why": "Natural-diamond studs hold near $900 resale; a verified pair under market is a classic resale staple.",
+        "must_all": ["diamond"], "must_any": ["stud", "studs", "earrings"],
+        "exclude": ["simulated", "cubic zirconia", "cz", "moissanite", "plated", "fashion", "costume", "box only", "display"],
+    },
+]
+
+
+def _deals_1k_ordered_searches():
+    """Round-robin watches → handbags → jewelry so the deck stays mixed."""
+    buckets = {cat: [e for e in DEALS_1K_SEARCHES if e.get("category") == cat]
+               for cat in ("watch", "handbag", "jewelry")}
+    ordered = []
+    rank = 0
+    while True:
+        added = False
+        for cat in ("watch", "handbag", "jewelry"):
+            if rank < len(buckets[cat]):
+                ordered.append(buckets[cat][rank])
+                added = True
+        if not added:
+            return ordered
+        rank += 1
+
+
+def deals_1k_checkout_url():
+    """Dedicated Early Bird / regular link, then DEALS_1K_CHECKOUT_URL, then Pro."""
+    for name in ("DEALS_1K_EARLY_CHECKOUT_URL", "DEALS_1K_CHECKOUT_URL", "PRO_CHECKOUT_URL"):
+        url = _env_clean(name)
+        if url.startswith(("http://", "https://")):
+            return url
+    return ""
+
+
+def deals_1k_regular_checkout_url():
+    for name in ("DEALS_1K_CHECKOUT_URL", "PRO_CHECKOUT_URL"):
+        url = _env_clean(name)
+        if url.startswith(("http://", "https://")):
+            return url
+    return ""
+
+
+def deals_1k_checkout_href():
+    return deals_1k_checkout_url() or f"mailto:{DEALS_1K_NOTIFY_EMAIL}?subject={DEALS_1K_NOTIFY_SUBJECT}"
+
+
+def deals_1k_regular_checkout_href():
+    return deals_1k_regular_checkout_url() or f"mailto:{DEALS_1K_NOTIFY_EMAIL}?subject={DEALS_1K_NOTIFY_SUBJECT}"
+
+
+def deals_1k_checkout_ready():
+    return bool(deals_1k_checkout_url())
+
+
+def deals_1k_uses_pro_fallback():
+    """True when no dedicated Deals 1K link is set and the Pro link is used."""
+    own = _env_clean("DEALS_1K_EARLY_CHECKOUT_URL") or _env_clean("DEALS_1K_CHECKOUT_URL")
+    return not own.startswith(("http://", "https://")) and bool(pro_checkout_url())
+
+
+def _metadata_says_deals_1k(meta):
+    meta = meta or {}
+    for key in DEALS_1K_FLAG_KEYS:
+        if _truthy_flag(meta.get(key)):
+            return True
+    plan = str(meta.get("plan") or meta.get("tier") or "").strip().lower()
+    return bool(plan and plan in DEALS_1K_PLAN_NAMES)
+
+
+def _supabase_profile_has_deals_1k(user):
+    row = _supabase_profile_row(user)
+    if not row:
+        return False
+    if _truthy_flag(row.get("is_pro")):
+        return True
+    return _metadata_says_deals_1k(row)
+
+
+def deals_1k_status():
+    """(entitled, email, source) for Deals Under $1K: Pro or a 1K pass."""
+    is_pro, email, source = pro_status()
+    if is_pro:
+        return True, email, source
+    token = _request_token()
+    if not token:
+        return False, "", "free"
+    now = time.time()
+    verdict_key = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    cached = _deals_1k_verdict_cache.get(verdict_key)
+    if cached and cached[0] > now:
+        return cached[1]
+    user = _supabase_user(token)
+    verdict = (False, "", "free")
+    if user:
+        user_email = user.get("email") or ""
+        if _metadata_says_deals_1k(user.get("app_metadata")) or _supabase_profile_has_deals_1k(user):
+            verdict = (True, user_email, "deals_1k_pass")
+    _deals_1k_verdict_cache[verdict_key] = (now + DEALS_1K_VERDICT_TTL, verdict)
+    if len(_deals_1k_verdict_cache) > 256:
+        for stale in sorted(_deals_1k_verdict_cache, key=lambda k: _deals_1k_verdict_cache[k][0])[:128]:
+            _deals_1k_verdict_cache.pop(stale, None)
+    return verdict
+
+
+def _set_supabase_user_deals_1k(email, active):
+    """Write the Deals Under $1K pass flag into Supabase app_metadata."""
+    email = (email or "").strip().lower()
+    base = _env_clean("SUPABASE_URL").rstrip("/")
+    service_key = _env_clean("SUPABASE_SERVICE_ROLE_KEY")
+    if not email or not base or not service_key:
+        return False
+    headers = {
+        "apikey": service_key,
+        "Authorization": f"Bearer {service_key}",
+        "Content-Type": "application/json",
+    }
+    try:
+        resp = requests.get(
+            f"{base}/auth/v1/admin/users",
+            headers=headers,
+            params={"filter": email},
+            timeout=10,
+        )
+        if resp.status_code != 200:
+            return False
+        users = (resp.json() or {}).get("users") or []
+        target = next((u for u in users if (u.get("email") or "").strip().lower() == email), None)
+        if not target:
+            return False
+        uid = target.get("id")
+        app_meta = dict(target.get("app_metadata") or {})
+        app_meta["deals_1k"] = bool(active)
+        if active:
+            app_meta["plan"] = "deals_1k"
+        elif str(app_meta.get("plan") or "").strip().lower() in DEALS_1K_PLAN_NAMES:
+            app_meta["plan"] = "free"
+        put = requests.put(
+            f"{base}/auth/v1/admin/users/{uid}",
+            headers=headers,
+            json={"app_metadata": app_meta},
+            timeout=10,
+        )
+        _pro_user_cache.clear()
+        _pro_verdict_cache.clear()
+        _deals_1k_verdict_cache.clear()
+        return put.status_code == 200
+    except requests.RequestException:
+        return False
+
+
+def _deals_1k_price_filter():
+    return (
+        "buyingOptions:{FIXED_PRICE},"
+        f"price:[{DEALS_1K_PRICE_FLOOR}..{DEALS_1K_PRICE_CAP - 0.01:.2f}],"
+        "priceCurrency:USD"
+    )
+
+
+def _deals_1k_item_to_deal(item, entry):
+    """One Browse item -> a strict under-$1,000 deal, or None."""
+    deal = _ebay_item_to_deal(item, entry["benchmark"], rules=entry)
+    if not deal:
+        return None
+    price_usd = deal.get("priceUsd")
+    if not isinstance(price_usd, (int, float)) or not math.isfinite(price_usd):
+        return None
+    if price_usd < DEALS_1K_PRICE_FLOOR or price_usd >= DEALS_1K_PRICE_CAP:
+        return None
+    if (deal.get("currency") or "").upper() != "USD":
+        return None
+    discount = deal.get("discountPct")
+    if discount is None or discount < DEALS_1K_MIN_DISCOUNT:
+        return None
+    haystack = _normalize_title(deal.get("title") or "")
+    for reject in _DEALS_1K_TITLE_REJECTS:
+        if _title_has(haystack, reject):
+            return None
+    deal["category"] = entry.get("category") or "other"
+    deal["dealModel"] = entry.get("model") or ""
+    deal["model"] = entry.get("model") or ""
+    return deal
+
+
+def _ebay_deals_1k_search(token, campaign_id, entry):
+    """Live eBay fixed-price search for one under-$1,000 query."""
+    params = {
+        "q": _ebay_query_text(entry["query"]),
+        "limit": str(DEALS_1K_FETCH_LIMIT),
+        "filter": _deals_1k_price_filter(),
+    }
+    resp = requests.get(
+        EBAY_SEARCH_URL,
+        params=params,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+            "X-EBAY-C-ENDUSERCTX": f"affiliateCampaignId={campaign_id}",
+            "Accept": "application/json",
+        },
+        timeout=20,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"eBay under-1k search failed ({resp.status_code})")
+    _ebay_note_call()
+    items = ((resp.json() or {}).get("itemSummaries")) or []
+    deals = []
+    for item in items:
+        deal = _deals_1k_item_to_deal(item, entry)
+        if deal:
+            deals.append(deal)
+    return deals
+
+
+def _deals_1k_live_pool(token, campaign_id):
+    """Collect live under-$1,000 deals across categories, then drop dead ones."""
+    collected = {}
+    deadline = time.time() + DEALS_1K_SEARCH_DEADLINE
+    searched = 0
+    failures = 0
+    for entry in _deals_1k_ordered_searches():
+        if len(collected) >= DEALS_1K_POOL_MAX or searched >= DEALS_1K_MAX_SEARCHES:
+            break
+        if time.time() > deadline:
+            break
+        _ebay_note_call(0)
+        if _ebay_call_counter["count"] >= EBAY_DAILY_CALL_CEILING - 200:
+            break
+        searched += 1
+        try:
+            deals = _ebay_deals_1k_search(token, campaign_id, entry)
+            failures = 0
+        except Exception as err:  # noqa: BLE001 - one bad query must not kill the deck
+            failures += 1
+            app.logger.warning("Deals Under $1K: eBay search failed for %s: %s", entry.get("query"), err)
+            if failures >= 3:
+                break
+            continue
+        for deal in deals:
+            url = deal.get("url")
+            if url and url not in collected:
+                collected[url] = deal
+        if len(collected) >= DEALS_1K_POOL_MAX:
+            break
+    if not collected:
+        return []
+    mixed = _mix_deals_by_model(collected.values())
+    return _filter_dead_listings(token, mixed)
+
+
+def _deals_1k_fallback_deal(entry, campaign_id):
+    benchmark = float(entry["benchmark"])
+    cap = min(DEALS_1K_PRICE_CAP - 1, max(DEALS_1K_PRICE_FLOOR, int(round(benchmark * 0.7))))
+    discount_pct = max(1, int(round((1 - cap / benchmark) * 100)))
+    url = (
+        "https://www.ebay.com/sch/i.html?_nkw="
+        + quote_plus(_ebay_query_text(entry["query"]))
+        + f"&_udhi={cap}&LH_BIN=1&campid={campaign_id}"
+    )
+    return {
+        "title": entry["title"],
+        "model": entry["model"],
+        "dealModel": entry["model"],
+        "category": entry.get("category") or "other",
+        "price": _usd(cap),
+        "priceUsd": float(cap),
+        "currency": "USD",
+        "priceLabel": f"Under {_usd(cap)}",
+        "url": url,
+        "discountPct": discount_pct,
+        "benchmark": entry["benchmark"],
+        "whyGoodDeal": entry["why"],
+        "image": f"{SITE_URL}/static/under-1k-card.svg",
+        "sellerTier": "standard",
+        "maxDiscountPct": EBAY_MAX_DISCOUNT_PCT,
+        "source": "curated_benchmark",
+    }
+
+
+def _deals_1k_fallback_deals(campaign_id):
+    return [_deals_1k_fallback_deal(entry, campaign_id) for entry in _deals_1k_ordered_searches()]
+
+
+def build_deals_under_1k():
+    """The cached 15-card under-$1,000 pool (live eBay first, fallback fills gaps)."""
+    client_id, client_secret, campaign_id = ebay_config()
+    live_deals = []
+    if client_id and client_secret:
+        try:
+            token = _ebay_access_token(client_id, client_secret)
+            live_deals = _deals_1k_live_pool(token, campaign_id)
+        except Exception as err:  # noqa: BLE001 - any eBay failure falls back to curated cards
+            app.logger.warning("Deals Under $1K: eBay Browse API unavailable: %s", err)
+    fallback = _deals_1k_fallback_deals(campaign_id)
+    if live_deals:
+        deals = [dict(d) for d in live_deals[:DEALS_1K_TOTAL]]
+        source = "ebay_live"
+        note = (
+            "Live eBay fixed-price listings under $1,000 from sellers with 98%+ positive feedback and "
+            "10+ ratings, at least 10% below each brand's December 2026 resale benchmark. Ended "
+            "listings, replicas, parts and box-only listings are filtered out."
+        )
+        if len(deals) < DEALS_1K_TOTAL:
+            seen = {d.get("url") for d in deals}
+            for card in fallback:
+                if len(deals) >= DEALS_1K_TOTAL:
+                    break
+                if card.get("url") in seen:
+                    continue
+                deals.append(card)
+                seen.add(card.get("url"))
+            note += " Price-capped eBay search cards fill any remaining slots while more live listings qualify."
+    else:
+        deals = fallback[:DEALS_1K_TOTAL]
+        source = "curated_benchmark"
+        if client_id and client_secret:
+            note = (
+                "eBay Browse API is unreachable right now, so curated luxury picks under $1,000 are shown, "
+                "each linking to a price-capped fixed-price eBay search."
+            )
+        else:
+            note = (
+                "Curated luxury picks under $1,000, each linking to a price-capped fixed-price eBay search. "
+                "Live eBay listings return as soon as Browse API credentials are set."
+            )
+    for card in fallback:
+        if len(deals) >= DEALS_1K_TOTAL:
+            break
+        if all(d.get("url") != card.get("url") for d in deals):
+            deals.append(card)
+    return {
+        "source": source,
+        "campaignId": campaign_id,
+        "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "note": note,
+        "deals": deals[:DEALS_1K_TOTAL],
+    }
+
+
+def _deals_1k_pricing_fields():
+    return {
+        "regularPrice": DEALS_1K_PRICE,
+        "earlyBirdPrice": DEALS_1K_EARLY_PRICE,
+        "earlyBirdDiscount": DEALS_1K_EARLY_DISCOUNT,
+        "promoCode": DEALS_1K_PROMO_CODE,
+        "checkoutUrl": deals_1k_checkout_href(),
+        "regularCheckoutUrl": deals_1k_regular_checkout_href(),
+        "checkoutReady": deals_1k_checkout_ready(),
+        "usesProFallback": deals_1k_uses_pro_fallback(),
+        "paymentNote": DEALS_1K_PAYMENT_NOTE,
+    }
+
+
+def _deals_1k_response(pool_payload, entitled, email="", source="free"):
+    pool = list(pool_payload.get("deals") or [])[:DEALS_1K_TOTAL]
+    if entitled:
+        deals = [dict(deal) for deal in pool]
+        unlocked = len(deals)
+        locked = 0
+    else:
+        deals = [dict(pool[0])] if pool else []
+        unlocked = len(deals)
+        locked = max(0, DEALS_1K_TOTAL - unlocked)
+        # Locked cards are bare placeholders: no title, image, price or URL.
+        deals.extend({"locked": True} for _ in range(locked))
+    return {
+        "source": pool_payload.get("source") or "curated_benchmark",
+        "generatedAt": pool_payload.get("generatedAt") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "note": pool_payload.get("note") or "",
+        "priceCap": DEALS_1K_PRICE_CAP,
+        "totalDeals": DEALS_1K_TOTAL,
+        "unlockedCount": unlocked,
+        "lockedCount": locked,
+        "freeUnlocked": DEALS_1K_FREE_UNLOCKED,
+        "entitled": entitled,
+        # `pro` marks a full Atelier Pro member; a Deals Under $1K pass is
+        # entitled to all 15 cards without being an Atelier Pro subscription.
+        "pro": bool(entitled and source != "deals_1k_pass"),
+        "proEmail": email if entitled else "",
+        "proSource": source if entitled else "free",
+        "pricing": _deals_1k_pricing_fields(),
+        "deals": deals,
+    }
 
 
 def deal_discount(deal):
@@ -3748,6 +4422,26 @@ def great_deals():
     if is_pro:
         return jsonify(_pro_deal_payload(payload, page, per_page, pro_email, pro_source))
     return jsonify(_free_deal_payload(payload, per_page))
+
+
+@app.get("/api/deals/under-1k")
+def deals_under_1k():
+    """15 luxury deals under $1,000: 1 unlocked free, all 15 for Pro/1K pass."""
+    limited = _rate_limited("deals", DEALS_RATE_LIMITS)
+    if limited:
+        return _rate_limit_response(limited)
+
+    now = time.time()
+    cached = _deals_1k_cache.get("pool")
+    pool_payload = cached[1] if cached and cached[0] > now else None
+    if pool_payload is None:
+        pool_payload = build_deals_under_1k()
+        _deals_1k_cache["pool"] = (now + DEALS_1K_TTL, pool_payload)
+
+    entitled, email, source = deals_1k_status()
+    response = jsonify(_deals_1k_response(pool_payload, entitled, email, source))
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @app.get("/api/pro-status")

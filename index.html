@@ -607,6 +607,90 @@
   body.noir .gd-lock-cta { background: var(--gold); color: #fff; }
   body.noir .gd-lock-cta:hover { background: var(--on-ink); color: var(--ink); }
 
+  /* ── Deals Under $1K: $9.99/mo struck through -> $1.99/mo Early Bird ── */
+  .u1k-section { margin-top: 34px; }
+  .u1k-paywall {
+    margin: 0 0 18px; padding: 22px 22px 20px;
+    border: 1px solid var(--gold); border-radius: 18px;
+    background: linear-gradient(150deg, rgba(166,124,82,0.16), rgba(166,124,82,0.04) 58%, transparent);
+    display: grid; grid-template-columns: 1fr; gap: 16px; align-items: center;
+  }
+  .u1k-paywall[hidden] { display: none; }
+  @media (min-width: 760px) {
+    .u1k-paywall { grid-template-columns: 1.05fr 0.95fr; gap: 26px; padding: 26px 28px 24px; }
+  }
+  .u1k-eyebrow {
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin: 0;
+  }
+  .u1k-title {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px; line-height: 1.15;
+    font-weight: 600; margin: 6px 0 8px; letter-spacing: 0.005em;
+  }
+  .u1k-copy { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 0; max-width: 520px; }
+  .u1k-promo { margin-top: 12px; }
+  .u1k-price-box { display: flex; flex-direction: column; align-items: flex-start; }
+  .u1k-price-row { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .u1k-old-price {
+    font-size: 16px; font-weight: 500; color: var(--muted);
+    text-decoration: line-through; text-decoration-color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .u1k-arrow { color: var(--gold); font-size: 15px; line-height: 1; }
+  .u1k-new-price {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 38px; line-height: 1;
+    font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .u1k-sale-label {
+    font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700;
+    color: var(--gold); border: 1px solid var(--gold); background: var(--gold-soft);
+    border-radius: 999px; padding: 4px 9px;
+  }
+  .u1k-price-note { margin: 9px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+  .u1k-cta {
+    margin-top: 14px; display: inline-flex; align-items: center; justify-content: center;
+    padding: 13px 22px; border-radius: 999px; background: var(--ink); color: var(--on-ink);
+    font-size: 11.6px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase;
+    text-decoration: none; text-align: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .u1k-cta:hover { background: var(--gold); color: #fff; }
+  .u1k-fine { margin: 9px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+  body.noir .u1k-cta { background: var(--gold); color: #fff; }
+  body.noir .u1k-cta:hover { background: var(--on-ink); color: var(--ink); }
+  .u1k-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 560px) { .u1k-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .u1k-grid { grid-template-columns: repeat(3, 1fr); } }
+  .u1k-locked-card {
+    position: relative; overflow: hidden; min-height: 236px; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .u1k-locked-card:hover, .u1k-locked-card:focus-visible { border-color: var(--gold); box-shadow: 0 10px 24px rgba(22,20,18,0.06); outline: none; }
+  .u1k-blur {
+    position: absolute; inset: 0; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 9px;
+    filter: blur(7px); opacity: 0.6; pointer-events: none; user-select: none;
+  }
+  .u1k-blur-img {
+    aspect-ratio: 4 / 3; border-radius: 9px;
+    background: linear-gradient(120deg, var(--gold-soft), var(--border) 52%, var(--gold-soft));
+  }
+  .u1k-blur-line { height: 10px; border-radius: 999px; background: var(--gold-soft); }
+  .u1k-blur-pill { height: 26px; border-radius: 9px; background: var(--gold-soft); margin-top: auto; }
+  .u1k-lock-overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 5px; text-align: center;
+    padding: 14px; background: rgba(250,247,242,0.32);
+  }
+  body.noir .u1k-lock-overlay { background: rgba(17,16,14,0.38); }
+  .u1k-lock-icon { font-size: 19px; line-height: 1; }
+  .u1k-lock-label {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    font-weight: 700; color: var(--gold);
+  }
+  .u1k-lock-sub { font-size: 11px; line-height: 1.4; color: var(--muted); }
+
   footer {
     margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
@@ -884,6 +968,44 @@
   </section>
 
 
+  <!-- 💎 Deals Under $1,000 -->
+  <section class="u1k-section" id="under1kSection" aria-labelledby="u1kHeading">
+    <div class="gd-head">
+      <div>
+        <p class="eyebrow" style="margin-bottom:4px;" data-i18n="u1kEyebrow">Deals Under $1,000</p>
+        <h2 id="u1kHeading" data-i18n="u1kTitle">Luxury finds under $1,000</h2>
+        <p class="gd-sub" data-i18n="u1kSub">Live eBay watches, handbags and jewelry under $1,000 from sellers at 98%+ positive feedback — the first deal is free, all 15 with Early Bird.</p>
+      </div>
+      <div class="gd-head-tags">
+        <span class="gd-pro-badge" id="u1kUnlockedBadge" hidden data-i18n="u1kUnlockedBadge">All 15 unlocked</span>
+        <span class="gd-source" id="u1kSource"></span>
+      </div>
+    </div>
+
+    <div class="u1k-paywall" id="u1kPaywall">
+      <div>
+        <p class="u1k-eyebrow" data-i18n="u1kLockEyebrow">Early Bird · $1.99/mo</p>
+        <h3 class="u1k-title" data-i18n="u1kLockTitle">14 more deals are locked</h3>
+        <p class="u1k-copy" data-i18n="u1kLockCopy">Unlock every luxury listing under $1,000 — watches, handbags and jewelry from 98%+ sellers.</p>
+        <p class="promo-pill u1k-promo" id="u1kPromo">Use code <strong>EARLYBIRD</strong> at checkout</p>
+      </div>
+      <div class="u1k-price-box">
+        <div class="u1k-price-row">
+          <span class="u1k-old-price" id="u1kRegularPrice">$9.99/mo</span>
+          <span class="u1k-arrow" aria-hidden="true">→</span>
+          <span class="u1k-new-price" id="u1kEarlyPrice">$1.99/mo</span>
+          <span class="u1k-sale-label" data-i18n="u1kSaleLabel">Early Bird Sale</span>
+        </div>
+        <p class="u1k-price-note" id="u1kPriceNote">Regular $9.99/mo, now $1.99/mo during the Early Bird Sale.</p>
+        <a class="u1k-cta" id="u1kCta" href="mailto:hello@ateliervaluate.com?subject=Deals%20Under%20%241K">Unlock all 15 deals — $1.99/mo</a>
+        <p class="u1k-fine" id="u1kFine">Cancel anytime · secure Stripe checkout</p>
+      </div>
+    </div>
+
+    <div class="u1k-grid" id="u1kGrid" aria-live="polite"></div>
+    <p class="gd-foot" data-i18n="u1kFoot">Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you. Listing details are not an authentication.</p>
+  </section>
+
   <!-- 📘 The 2027 Resale Field Guide -->
   <section class="field-guide" id="fieldGuide" aria-labelledby="fgTitle">
     <div class="fg-inner">
@@ -1060,7 +1182,27 @@ const I18N = {
     gdVaultLockTitle: "{count} vault deals are locked",
     gdVaultLockCopy: "Atelier Pro opens The Vault: 41–75% below benchmark, only from sellers at 99%+ on 50+ ratings.",
     gdPromo: "Use code {code} for 75% off ({price} first month)",
-    fgPromo: "Use code {code} for 75% off ({price})"
+    fgPromo: "Use code {code} for 75% off ({price})",
+    u1kEyebrow: "Deals Under $1,000",
+    u1kTitle: "Luxury finds under $1,000",
+    u1kSub: "Live eBay watches, handbags and jewelry under $1,000 from sellers at 98%+ positive feedback — the first deal is free, all 15 with Early Bird.",
+    u1kLiveSource: "Live eBay listings · under $1,000",
+    u1kCuratedSource: "Editor's picks · under $1,000",
+    u1kUnlockedBadge: "All 15 unlocked",
+    u1kLockEyebrow: "Early Bird · $1.99/mo",
+    u1kLockTitle: "14 more deals are locked",
+    u1kLockCopy: "Unlock every luxury listing under $1,000 — watches, handbags and jewelry from 98%+ sellers.",
+    u1kPromo: "Use code {code} at checkout",
+    u1kSaleLabel: "Early Bird Sale",
+    u1kPriceNote: "Regular {regular}, now {early} during the Early Bird Sale.",
+    u1kCta: "Unlock all 15 deals — {price}",
+    u1kCtaFallback: "Unlock all 15 deals — {price}",
+    u1kFine: "Cancel anytime · secure Stripe checkout",
+    u1kFineWait: "Early access — email hello@ateliervaluate.com for your link",
+    u1kLockedTag: "Members only",
+    u1kLockedSub: "Unlock with Early Bird",
+    u1kFoot: "Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you. Listing details are not an authentication.",
+    u1kEmpty: "Under-$1,000 deals are unavailable right now — refresh in a moment."
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -1129,7 +1271,27 @@ const I18N = {
     gdVaultLockTitle: "{count} ofertas de The Vault están bloqueadas",
     gdVaultLockCopy: "Atelier Pro abre The Vault: 41–75% por debajo del referente, solo de vendedores con 99%+ en 50+ valoraciones.",
     gdPromo: "Usa el código {code} para 75% de descuento ({price} el primer mes)",
-    fgPromo: "Usa el código {code} para 75% de descuento ({price})"
+    fgPromo: "Usa el código {code} para 75% de descuento ({price})",
+    u1kEyebrow: "Ofertas por menos de $1,000",
+    u1kTitle: "Piezas de lujo por menos de $1,000",
+    u1kSub: "Relojes, bolsos y joyería en vivo de eBay por menos de $1,000 de vendedores con 98%+ de valoraciones positivas: la primera oferta es gratis y las 15 con Early Bird.",
+    u1kLiveSource: "Anuncios en vivo de eBay · menos de $1,000",
+    u1kCuratedSource: "Selección del editor · menos de $1,000",
+    u1kUnlockedBadge: "Las 15 desbloqueadas",
+    u1kLockEyebrow: "Early Bird · $1.99/mes",
+    u1kLockTitle: "14 ofertas más están bloqueadas",
+    u1kLockCopy: "Desbloquea todas las piezas de lujo por menos de $1,000: relojes, bolsos y joyería de vendedores con 98%+.",
+    u1kPromo: "Usa el código {code} al pagar",
+    u1kSaleLabel: "Oferta Early Bird",
+    u1kPriceNote: "Tarifa normal {regular}, ahora {early} durante la oferta Early Bird.",
+    u1kCta: "Desbloquear las 15 ofertas — {price}",
+    u1kCtaFallback: "Desbloquear las 15 ofertas — {price}",
+    u1kFine: "Cancela cuando quieras · pago seguro con Stripe",
+    u1kFineWait: "Acceso anticipado: escribe a hello@ateliervaluate.com para recibir tu enlace",
+    u1kLockedTag: "Solo miembros",
+    u1kLockedSub: "Desbloquea con Early Bird",
+    u1kFoot: "Los precios se actualizan con anuncios de eBay. Atelier Valuate puede recibir una comisión por compras calificadas sin coste adicional para ti. Los detalles del anuncio no son una autenticación.",
+    u1kEmpty: "Las ofertas por menos de $1,000 no están disponibles ahora — actualiza en un momento."
   },
   zh: {
     tagline: "奢侈品二手估价分析",
@@ -1198,7 +1360,27 @@ const I18N = {
     gdVaultLockTitle: "{count} 件 Vault 商品已锁定",
     gdVaultLockCopy: "Atelier Pro 解锁 The Vault：低于基准价 41–75%，仅限 99%+ 好评、50+ 条评价的卖家。",
     gdPromo: "使用优惠码 {code} 享 75% 折扣（首月 {price}）",
-    fgPromo: "使用优惠码 {code} 享 75% 折扣（{price}）"
+    fgPromo: "使用优惠码 {code} 享 75% 折扣（{price}）",
+    u1kEyebrow: "$1,000 以下特惠",
+    u1kTitle: "$1,000 以下奢华好物",
+    u1kSub: "来自好评率 98%+ 卖家的 eBay 实时腕表、手袋和珠宝，全部低于 $1,000：第 1 件免费看，Early Bird 解锁全部 15 件。",
+    u1kLiveSource: "eBay 实时商品 · 低于 $1,000",
+    u1kCuratedSource: "编辑精选 · 低于 $1,000",
+    u1kUnlockedBadge: "已解锁全部 15 件",
+    u1kLockEyebrow: "Early Bird · $1.99/月",
+    u1kLockTitle: "还有 14 件特惠已锁定",
+    u1kLockCopy: "解锁全部低于 $1,000 的奢华单品——好评率 98%+ 卖家的腕表、手袋和珠宝。",
+    u1kPromo: "结账时使用优惠码 {code}",
+    u1kSaleLabel: "Early Bird 特惠",
+    u1kPriceNote: "原价 {regular}，Early Bird 特惠期间 {early}。",
+    u1kCta: "解锁全部 15 件 — {price}",
+    u1kCtaFallback: "解锁全部 15 件 — {price}",
+    u1kFine: "随时取消 · Stripe 安全结账",
+    u1kFineWait: "抢先体验——发邮件至 hello@ateliervaluate.com 获取专属链接",
+    u1kLockedTag: "会员专享",
+    u1kLockedSub: "使用 Early Bird 解锁",
+    u1kFoot: "价格根据 eBay 商品实时更新。Atelier Valuate 可能通过符合条件的购买获得佣金，您无需额外付费。商品详情不构成鉴定。",
+    u1kEmpty: "千元以下特惠暂时不可用——请稍后刷新。"
   },
   fr: {
     tagline: "Intelligence Revente de Luxe",
@@ -1267,7 +1449,27 @@ const I18N = {
     gdVaultLockTitle: "{count} offres The Vault sont verrouillées",
     gdVaultLockCopy: "Atelier Pro ouvre The Vault : 41–75 % sous la référence, chez des vendeurs notés 99 %+ sur 50 avis ou plus.",
     gdPromo: "Code {code} : 75 % de réduction ({price} le premier mois)",
-    fgPromo: "Code {code} : 75 % de réduction ({price})"
+    fgPromo: "Code {code} : 75 % de réduction ({price})",
+    u1kEyebrow: "Offres à moins de 1 000 $",
+    u1kTitle: "Trouvailles de luxe à moins de 1 000 $",
+    u1kSub: "Montres, sacs et bijoux en direct sur eBay à moins de 1 000 $, chez des vendeurs à 98 %+ d'avis positifs — la première offre est gratuite, les 15 avec Early Bird.",
+    u1kLiveSource: "Annonces eBay en direct · moins de 1 000 $",
+    u1kCuratedSource: "Sélection de la rédaction · moins de 1 000 $",
+    u1kUnlockedBadge: "Les 15 débloquées",
+    u1kLockEyebrow: "Early Bird · 1,99 $/mois",
+    u1kLockTitle: "14 autres offres sont verrouillées",
+    u1kLockCopy: "Débloquez toutes les pièces de luxe à moins de 1 000 $ — montres, sacs et bijoux de vendeurs à 98 %+.",
+    u1kPromo: "Utilisez le code {code} au paiement",
+    u1kSaleLabel: "Offre Early Bird",
+    u1kPriceNote: "Tarif habituel {regular}, maintenant {early} pendant l'offre Early Bird.",
+    u1kCta: "Débloquer les 15 offres — {price}",
+    u1kCtaFallback: "Débloquer les 15 offres — {price}",
+    u1kFine: "Résiliable à tout moment · paiement sécurisé Stripe",
+    u1kFineWait: "Accès anticipé — écrivez à hello@ateliervaluate.com pour votre lien",
+    u1kLockedTag: "Réservé aux membres",
+    u1kLockedSub: "Débloquez avec Early Bird",
+    u1kFoot: "Les prix sont mis à jour depuis les annonces eBay. Atelier Valuate peut percevoir une commission sur les achats éligibles, sans surcoût pour vous. Les détails d'une annonce ne constituent pas une authentification.",
+    u1kEmpty: "Les offres à moins de 1 000 $ sont indisponibles pour le moment — actualisez dans un instant."
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",
@@ -1336,7 +1538,27 @@ const I18N = {
     gdVaultLockTitle: "{count} 件の Vault 商品はロック中",
     gdVaultLockCopy: "Atelier Pro で The Vault を解放：基準より41〜75%安、50件以上の評価で99%以上のセラーのみ。",
     gdPromo: "コード {code} で 75% オフ（初月 {price}）",
-    fgPromo: "コード {code} で 75% オフ（{price}）"
+    fgPromo: "コード {code} で 75% オフ（{price}）",
+    u1kEyebrow: "1,000ドル以下の特価",
+    u1kTitle: "1,000ドル以下のラグジュアリー",
+    u1kSub: "eBayの時計・バッグ・ジュエリーを1,000ドル以下で、評価98%以上のセラーから。1件目は無料、Early Birdで全15件を解放。",
+    u1kLiveSource: "eBayのライブ出品 · 1,000ドル以下",
+    u1kCuratedSource: "編集部の厳選 · 1,000ドル以下",
+    u1kUnlockedBadge: "全15件を解放済み",
+    u1kLockEyebrow: "Early Bird · 月額$1.99",
+    u1kLockTitle: "あと14件の特価がロックされています",
+    u1kLockCopy: "1,000ドル以下のラグジュアリーをすべて解放 — 評価98%以上のセラーの時計・バッグ・ジュエリー。",
+    u1kPromo: "チェックアウト時にコード {code} を使用",
+    u1kSaleLabel: "Early Bird セール",
+    u1kPriceNote: "通常 {regular}、Early Bird セール中は {early}。",
+    u1kCta: "全15件を解放 — {price}",
+    u1kCtaFallback: "全15件を解放 — {price}",
+    u1kFine: "いつでも解約可能 · Stripeの安全な決済",
+    u1kFineWait: "先行アクセス — hello@ateliervaluate.com までメールでリンクをご案内します",
+    u1kLockedTag: "会員限定",
+    u1kLockedSub: "Early Birdで解放",
+    u1kFoot: "価格はeBayの出品情報に基づいて更新されます。Atelier Valuateは対象のご購入で追加費用なしに手数料を得る場合があります。出品詳細は鑑定ではありません。",
+    u1kEmpty: "1,000ドル以下の特価は現在ご利用いただけません — しばらくしてから更新してください。"
   },
   ko: {
     tagline: "럭셔리 리셀 시세 인텔리전스",
@@ -1405,7 +1627,27 @@ const I18N = {
     gdVaultLockTitle: "{count}개의 Vault 매물이 잠겨 있습니다",
     gdVaultLockCopy: "Atelier Pro에서 The Vault가 열립니다: 기준가 대비 41–75% 저렴, 50건 이상 평가에 99% 이상인 판매자만.",
     gdPromo: "코드 {code} 사용 시 75% 할인 (첫 달 {price})",
-    fgPromo: "코드 {code} 사용 시 75% 할인 ({price})"
+    fgPromo: "코드 {code} 사용 시 75% 할인 ({price})",
+    u1kEyebrow: "$1,000 이하 특가",
+    u1kTitle: "$1,000 이하 럭셔리 아이템",
+    u1kSub: "eBay의 시계·가방·주얼리를 $1,000 이하로, 긍정 평가 98% 이상 판매자만. 첫 특가는 무료, Early Bird로 15개 모두 열람.",
+    u1kLiveSource: "eBay 실시간 매물 · $1,000 이하",
+    u1kCuratedSource: "에디터 픽 · $1,000 이하",
+    u1kUnlockedBadge: "15개 모두 열림",
+    u1kLockEyebrow: "Early Bird · 월 $1.99",
+    u1kLockTitle: "14개의 특가가 더 잠겨 있습니다",
+    u1kLockCopy: "$1,000 이하의 모든 럭셔리 매물을 여세요 — 긍정 평가 98% 이상 판매자의 시계, 가방, 주얼리.",
+    u1kPromo: "결제 시 코드 {code} 사용",
+    u1kSaleLabel: "Early Bird 세일",
+    u1kPriceNote: "정가 {regular}, Early Bird 세일 중 {early}.",
+    u1kCta: "15개 특가 모두 열기 — {price}",
+    u1kCtaFallback: "15개 특가 모두 열기 — {price}",
+    u1kFine: "언제든 해지 가능 · Stripe 보안 결제",
+    u1kFineWait: "사전 신청 — hello@ateliervaluate.com으로 메일 주시면 링크를 보내 드립니다",
+    u1kLockedTag: "회원 전용",
+    u1kLockedSub: "Early Bird로 열기",
+    u1kFoot: "가격은 eBay 매물 기준으로 업데이트됩니다. Atelier Valuate는 적격 구매 시 추가 비용 없이 수수료를 받을 수 있습니다. 매물 정보는 인증이 아닙니다.",
+    u1kEmpty: "$1,000 이하 특가를 지금 불러올 수 없습니다 — 잠시 후 새로고침해 주세요."
   }
 };
 
@@ -1426,6 +1668,7 @@ function applyLang(lang) {
   var insBoxEl = document.getElementById("inspectBox");
   if (insBoxEl && insBoxEl.style.display !== "none") renderInspectPoints(activeInspectPoints);
   if (window.gdPayload) renderGreatDeals(window.gdPayload);
+  if (window.u1kPayload) renderUnder1k(window.u1kPayload);
   renderFgPromo();
 }
 document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
@@ -1771,6 +2014,7 @@ async function initAuth() {
       if (gdLastSignedIn !== signedIn) {
         gdLastSignedIn = signedIn;
         refreshGreatDealsForTier();  // Atelier Pro changes what Great Deals shows
+        refreshUnder1kForTier();     // ...and unlocks all 15 Deals Under $1K
       }
       if (sbUser) {
         const label = (sbUser.email || "Account").split("@")[0];
@@ -2623,6 +2867,194 @@ if (gdScopeResetBtn) {
 }
 
 loadGreatDeals({});
+
+/* ── Deals Under $1K ($9.99/mo struck through -> $1.99/mo Early Bird) ──
+   Fetches /api/deals/under-1k. Free visitors get card 1 unlocked and 14
+   blurred locked placeholders; Atelier Pro or a Deals Under $1K pass gets
+   all 15. */
+var u1kRequestId = 0;
+var u1kPricing = {
+  regularPrice: "$9.99/mo",
+  earlyBirdPrice: "$1.99/mo",
+  earlyBirdDiscount: "80%",
+  promoCode: "EARLYBIRD",
+  checkoutUrl: "",
+  regularCheckoutUrl: "",
+  checkoutReady: false,
+  usesProFallback: false,
+  paymentNote: "Cancel anytime · secure Stripe checkout"
+};
+
+function u1kCopy() { return gdDict(); }
+
+function u1kMoneyValue(text) {
+  const n = parseFloat(String(text || "").replace(/[^0-9.]/g, ""));
+  return isFinite(n) ? n : 1.99;
+}
+
+function loadUnder1k() {
+  const grid = document.getElementById("u1kGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const sk = document.createElement("div");
+    sk.className = "gd-card gd-skeleton";
+    grid.appendChild(sk);
+  }
+  const reqId = ++u1kRequestId;
+  fetch("/api/deals/under-1k", { headers: gdAuthHeaders({ "Accept": "application/json" }) })
+    .then(res => { if (!res.ok) throw new Error(String(res.status)); return res.json(); })
+    .then(data => { if (reqId === u1kRequestId) renderUnder1k(data); })
+    .catch(() => {
+      if (reqId !== u1kRequestId) return;
+      renderUnder1k({ source: "unavailable", deals: [], lockedCount: 0, pricing: u1kPricing });
+    });
+}
+
+function refreshUnder1kForTier() {
+  loadUnder1k();
+}
+
+function buildU1kLockedCard() {
+  const d = u1kCopy();
+  const card = document.createElement("article");
+  card.className = "u1k-locked-card";
+  card.setAttribute("role", "button");
+  card.setAttribute("tabindex", "0");
+  card.setAttribute("aria-label", d.u1kLockedTag || "Members only");
+
+  const blur = document.createElement("div");
+  blur.className = "u1k-blur";
+  blur.setAttribute("aria-hidden", "true");
+  const img = document.createElement("div");
+  img.className = "u1k-blur-img";
+  blur.appendChild(img);
+  [86, 64, 42].forEach(w => {
+    const line = document.createElement("div");
+    line.className = "u1k-blur-line";
+    line.style.width = w + "%";
+    blur.appendChild(line);
+  });
+  const pill = document.createElement("div");
+  pill.className = "u1k-blur-pill";
+  blur.appendChild(pill);
+
+  const overlay = document.createElement("div");
+  overlay.className = "u1k-lock-overlay";
+  const icon = document.createElement("span");
+  icon.className = "u1k-lock-icon";
+  icon.textContent = "🔒";
+  icon.setAttribute("aria-hidden", "true");
+  const tag = document.createElement("span");
+  tag.className = "u1k-lock-label";
+  tag.textContent = d.u1kLockedTag || "Members only";
+  const sub = document.createElement("span");
+  sub.className = "u1k-lock-sub";
+  sub.textContent = d.u1kLockedSub || "Unlock with Early Bird";
+  overlay.append(icon, tag, sub);
+
+  const jump = () => {
+    const paywall = document.getElementById("u1kPaywall");
+    if (paywall) paywall.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  card.addEventListener("click", jump);
+  card.addEventListener("keydown", ev => {
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); jump(); }
+  });
+
+  card.append(blur, overlay);
+  return card;
+}
+
+function renderUnder1k(payload) {
+  const grid = document.getElementById("u1kGrid");
+  if (!grid) return;
+  window.u1kPayload = payload;
+  const d = u1kCopy();
+  u1kPricing = Object.assign({}, u1kPricing, (payload && payload.pricing) || {});
+  const pricing = u1kPricing;
+  const entitled = !!(payload && (payload.entitled || payload.pro));
+
+  const srcEl = document.getElementById("u1kSource");
+  if (srcEl) {
+    if (!payload || !payload.source || payload.source === "unavailable") srcEl.textContent = "";
+    else if (payload.source === "ebay_live") srcEl.textContent = d.u1kLiveSource || "Live eBay listings · under $1,000";
+    else srcEl.textContent = d.u1kCuratedSource || "Editor's picks · under $1,000";
+  }
+  const badge = document.getElementById("u1kUnlockedBadge");
+  if (badge) badge.hidden = !entitled;
+
+  const paywall = document.getElementById("u1kPaywall");
+  if (paywall) paywall.hidden = entitled;
+  const regularPrice = pricing.regularPrice || "$9.99/mo";
+  const earlyPrice = pricing.earlyBirdPrice || "$1.99/mo";
+  const regEl = document.getElementById("u1kRegularPrice");
+  if (regEl) regEl.textContent = regularPrice;
+  const earlyEl = document.getElementById("u1kEarlyPrice");
+  if (earlyEl) earlyEl.textContent = earlyPrice;
+  const noteEl = document.getElementById("u1kPriceNote");
+  if (noteEl) {
+    noteEl.textContent = (d.u1kPriceNote || "Regular {regular}, now {early} during the Early Bird Sale.")
+      .replace("{regular}", regularPrice)
+      .replace("{early}", earlyPrice);
+  }
+  const promoEl = document.getElementById("u1kPromo");
+  if (promoEl) {
+    const code = pricing.promoCode || "EARLYBIRD";
+    const tpl = d.u1kPromo || "Use code {code} at checkout";
+    const parts = tpl.split("{code}");
+    const strong = document.createElement("strong");
+    strong.textContent = code;
+    promoEl.replaceChildren(document.createTextNode(parts[0] || ""), strong, document.createTextNode(parts[1] || ""));
+  }
+
+  const cta = document.getElementById("u1kCta");
+  if (cta) {
+    cta.href = pricing.checkoutUrl || ("mailto:hello@ateliervaluate.com?subject=" + encodeURIComponent("Deals Under $1K"));
+    if (/^https?:/i.test(cta.href)) {
+      cta.target = "_blank";
+      cta.rel = "noopener";
+    } else {
+      cta.removeAttribute("target");
+      cta.removeAttribute("rel");
+    }
+    const ctaTpl = pricing.usesProFallback
+      ? (d.u1kCtaFallback || "Unlock all 15 deals — {price}")
+      : (d.u1kCta || "Unlock all 15 deals — {price}");
+    cta.textContent = ctaTpl.replace("{price}", earlyPrice);
+    cta.onclick = () => {
+      if (!/^https?:/i.test(cta.getAttribute("href") || "")) return;  // mailto is not a checkout
+      trackEvent("click_pro_checkout", {
+        source: "under_1k_paywall",
+        plan: pricing.usesProFallback ? "atelier_pro_monthly" : "deals_under_1k_earlybird",
+        value: pricing.usesProFallback ? 12 : u1kMoneyValue(earlyPrice),
+        currency: "USD"
+      });
+    };
+  }
+  const fine = document.getElementById("u1kFine");
+  if (fine) {
+    fine.textContent = pricing.checkoutReady
+      ? (d.u1kFine || pricing.paymentNote || "Cancel anytime · secure Stripe checkout")
+      : (d.u1kFineWait || "Early access — email hello@ateliervaluate.com for your link");
+  }
+
+  const deals = (payload && payload.deals) || [];
+  grid.innerHTML = "";
+  if (!deals.length) {
+    const empty = document.createElement("p");
+    empty.className = "note gd-empty";
+    empty.textContent = d.u1kEmpty || "Under-$1,000 deals are unavailable right now — refresh in a moment.";
+    grid.appendChild(empty);
+    return;
+  }
+  deals.forEach(deal => {
+    if (deal && deal.locked) grid.appendChild(buildU1kLockedCard());
+    else grid.appendChild(buildGdCard(deal));
+  });
+}
+
+loadUnder1k();
 </script>
 </body>
 </html>
