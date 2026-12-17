@@ -211,7 +211,8 @@ class FrenchScannerAndChromeTests(unittest.TestCase):
         self.assertIn("d.u1kPriceNote", block)
         self.assertIn("d.u1kCta", block)
 
-    def test_switching_language_retranslates_what_a_scan_wrote(self):        self.assertIn("function refreshLocalizedChrome()", self.html)
+    def test_switching_language_retranslates_what_a_scan_wrote(self):
+        self.assertIn("function refreshLocalizedChrome()", self.html)
         block = self.html[self.html.index("function refreshLocalizedChrome()"):]
         block = block[: block.index("\n}")]
         self.assertIn("renderFgCta()", block)
