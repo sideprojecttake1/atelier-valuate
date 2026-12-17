@@ -1823,19 +1823,23 @@ function applyLang(lang) {
   document.documentElement.lang = currentLang;
   document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
   const dict = I18N[currentLang];
+  const english = I18N.en;
   document.querySelectorAll("[data-i18n]").forEach(el => {
     if (hasLiveResult && ["resBrand", "resModel", "resYear", "resNote"].includes(el.id)) return;
     const k = el.dataset.i18n;
-    if (dict[k]) el.textContent = dict[k];
+    const value = dict[k] || english[k];
+    if (value) el.textContent = value;
   });
   // Placeholders carry copy too (the asking-price field).
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
     const k = el.dataset.i18nPlaceholder;
-    if (dict[k]) el.placeholder = dict[k];
+    const value = dict[k] || english[k];
+    if (value) el.placeholder = value;
   });
   document.querySelectorAll("[data-i18n-alt]").forEach(el => {
     const k = el.dataset.i18nAlt;
-    if (dict[k]) el.alt = dict[k];
+    const value = dict[k] || english[k];
+    if (value) el.alt = value;
   });
   // The checklist falls back to localized copy until a scan supplies its own bullets.
   var insBoxEl = document.getElementById("inspectBox");

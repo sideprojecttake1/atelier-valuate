@@ -198,6 +198,12 @@ class FrenchScannerAndChromeTests(unittest.TestCase):
         self.assertIn('data-i18n-alt="previewAlt"', self.html)
         self.assertIn("[data-i18n-alt]", self.html)
 
+    def test_a_language_without_a_new_key_falls_back_to_english_not_stale_copy(self):
+        block = self.html[self.html.index("function applyLang(lang)"):]
+        block = block[: block.index("\n}")]
+        self.assertIn("const english = I18N.en;", block)
+        self.assertGreaterEqual(block.count("dict[k] || english[k]"), 3)
+
     def test_switching_language_retranslates_what_a_scan_wrote(self):
         self.assertIn("function refreshLocalizedChrome()", self.html)
         block = self.html[self.html.index("function refreshLocalizedChrome()"):]
