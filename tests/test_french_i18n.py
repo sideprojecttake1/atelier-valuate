@@ -191,6 +191,13 @@ class FrenchScannerAndChromeTests(unittest.TestCase):
             self.assertNotEqual(self.fr[key], self.en[key], msg=key)
         self.assertIn("d.sampleNotes ||", self.html)
 
+    def test_primary_match_chip_and_preview_alt_are_french(self):
+        for key in ("primaryMatch", "previewAlt"):
+            self.assertIn(key, self.fr, msg=key)
+            self.assertNotEqual(self.fr[key], self.en[key], msg=key)
+        self.assertIn('data-i18n-alt="previewAlt"', self.html)
+        self.assertIn("[data-i18n-alt]", self.html)
+
     def test_switching_language_retranslates_what_a_scan_wrote(self):
         self.assertIn("function refreshLocalizedChrome()", self.html)
         block = self.html[self.html.index("function refreshLocalizedChrome()"):]

@@ -832,7 +832,7 @@
   <div class="grid">
     <section class="panel">
       <div class="dropzone" id="dropzone">
-        <img id="preview" alt="Uploaded luxury item">
+        <img id="preview" alt="Uploaded luxury item" data-i18n-alt="previewAlt">
         <div id="dropText">
           <div style="font-weight:600;margin-bottom:4px;" data-i18n="dropTitle">Snap or upload your luxury piece</div>
           <div style="font-size:12px;color:var(--muted);" data-i18n="dropSub">Handbags · Watches · Jewelry · Designer Ready-to-Wear</div>
@@ -1281,6 +1281,8 @@ const I18N = {
     fgNoteNotify: "Coming soon — or email hello@ateliervaluate.com and we will send it the day it opens.",
     fgCtaBuy: "Get the guide — {price}",
     fgNoteBuy: "Instant download after checkout · secure payment",
+    primaryMatch: "Primary AI match",
+    previewAlt: "Uploaded luxury item",
     sampleConfidence: "Sample Demo",
     sampleNotes: "Sample benchmark: a current 31mm fluted/Jubilee Datejust trades above its $9,550 boutique price because allocation is short, especially as a full set with box and warranty card.",
     samplePoint1: "Check the rehaut engraving — “ROLEX ROLEX ROLEX” should repeat evenly, with sharp edges and clean alignment to the minute track.",
@@ -1612,6 +1614,8 @@ const I18N = {
     fgNoteNotify: "Bientôt disponible — ou écrivez à hello@ateliervaluate.com et nous vous l'enverrons dès l'ouverture.",
     fgCtaBuy: "Obtenir le guide — {price}",
     fgNoteBuy: "Téléchargement immédiat après paiement · paiement sécurisé",
+    primaryMatch: "Correspondance IA principale",
+    previewAlt: "Pièce importée",
     sampleConfidence: "Exemple de démonstration",
     sampleNotes: "Repères indicatifs : une Datejust 31 mm à lunette cannelée et bracelet Jubilé se négocie au-dessus de son prix boutique de 9 550 $, car les allocations sont rares — surtout en ensemble complet avec boîte et carte de garantie.",
     samplePoint1: "Vérifiez la gravure du rehaut — « ROLEX ROLEX ROLEX » doit se répéter régulièrement, avec des arêtes nettes et un alignement propre sur la piste des minutes.",
@@ -1828,6 +1832,10 @@ function applyLang(lang) {
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
     const k = el.dataset.i18nPlaceholder;
     if (dict[k]) el.placeholder = dict[k];
+  });
+  document.querySelectorAll("[data-i18n-alt]").forEach(el => {
+    const k = el.dataset.i18nAlt;
+    if (dict[k]) el.alt = dict[k];
   });
   // The checklist falls back to localized copy until a scan supplies its own bullets.
   var insBoxEl = document.getElementById("inspectBox");
@@ -2591,7 +2599,7 @@ function renderScanResult(data, saveToHistory = true) {
   const altBox = document.getElementById("altBox");
   const altList = document.getElementById("altList");
   altList.innerHTML = "";
-  const candidates = [{ ...data, why_it_differs: "Primary AI match", _primary: true }, ...(data.alternatives || [])];
+  const candidates = [{ ...data, why_it_differs: (I18N[currentLang] || I18N.en).primaryMatch || "Primary AI match", _primary: true }, ...(data.alternatives || [])];
   if (candidates.length > 1) {
     candidates.forEach((c, idx) => {
       const btn = document.createElement("button");
