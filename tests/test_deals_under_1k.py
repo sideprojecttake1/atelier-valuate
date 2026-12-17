@@ -565,3 +565,26 @@ def test_index_styles_match_atelier_palette_and_noir():
     assert "filter: blur(7px)" in html
     assert 'source: "under_1k_paywall"' in html
     assert "click_pro_checkout" in html
+
+
+def test_index_paginates_locked_cards_into_compact_pages():
+    html = read_index()
+    # A nav bar under the grid, hidden while everything fits on one page.
+    assert 'id="u1kPagination"' in html
+    assert 'class="gd-pagination u1k-pagination"' in html
+    # 14 locked cards -> 3 per page (5 compact pages); 15 unlocked -> 8 per page (2 pages).
+    assert "var U1K_LOCKED_PER_PAGE = 3;" in html
+    assert "var U1K_UNLOCKED_PER_PAGE = 8;" in html
+    assert "Math.ceil(total / u1kPerPage())" in html
+    # The one free unlocked deal stays pinned to page 1 instead of being paginated away.
+    assert "if (u1kState.page === 1) {" in html
+    assert "u1kFreeDeals()" in html
+    # Prev/Next plus numbered pills, and the Great Deals pager styles are reused.
+    assert "function renderU1kPage(page)" in html
+    assert "function goU1kPage(page)" in html
+    assert "function renderU1kPagination()" in html
+    assert 'nums.className = "gd-page-nums"' in html
+    assert '.gd-page-num[aria-current="page"]' in html
+    assert 'body.noir .gd-page-num[aria-current="page"]' in html
+    # Page labels are localized in all six dictionaries.
+    assert html.count("u1kPageWord:") == 6

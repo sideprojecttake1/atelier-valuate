@@ -690,6 +690,21 @@
     font-weight: 700; color: var(--gold);
   }
   .u1k-lock-sub { font-size: 11px; line-height: 1.4; color: var(--muted); }
+  /* Compact pagination keeps 14 locked cards from stacking down the page */
+  .u1k-pagination { margin-top: 16px; }
+  .gd-page-nums { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .gd-page-num {
+    appearance: none; cursor: pointer; font-family: 'Inter', -apple-system, sans-serif;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+  .gd-page-num:hover { border-color: var(--gold); background: var(--gold-soft); }
+  .gd-page-num:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .gd-page-num[aria-current="page"] { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
+  body.noir .gd-page-num[aria-current="page"] { border-color: var(--gold); background: var(--gold); color: #fff; }
 
   footer {
     margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
@@ -1003,6 +1018,7 @@
     </div>
 
     <div class="u1k-grid" id="u1kGrid" aria-live="polite"></div>
+    <nav class="gd-pagination u1k-pagination" id="u1kPagination" aria-label="Deals Under $1,000 pages" hidden></nav>
     <p class="gd-foot" data-i18n="u1kFoot">Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you. Listing details are not an authentication.</p>
   </section>
 
@@ -1202,7 +1218,8 @@ const I18N = {
     u1kLockedTag: "Members only",
     u1kLockedSub: "Unlock with Early Bird",
     u1kFoot: "Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you. Listing details are not an authentication.",
-    u1kEmpty: "Under-$1,000 deals are unavailable right now — refresh in a moment."
+    u1kEmpty: "Under-$1,000 deals are unavailable right now — refresh in a moment.",
+    u1kPageWord: "Page"
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -1291,7 +1308,8 @@ const I18N = {
     u1kLockedTag: "Solo miembros",
     u1kLockedSub: "Desbloquea con Early Bird",
     u1kFoot: "Los precios se actualizan con anuncios de eBay. Atelier Valuate puede recibir una comisión por compras calificadas sin coste adicional para ti. Los detalles del anuncio no son una autenticación.",
-    u1kEmpty: "Las ofertas por menos de $1,000 no están disponibles ahora — actualiza en un momento."
+    u1kEmpty: "Las ofertas por menos de $1,000 no están disponibles ahora — actualiza en un momento.",
+    u1kPageWord: "Página"
   },
   zh: {
     tagline: "奢侈品二手估价分析",
@@ -1380,7 +1398,8 @@ const I18N = {
     u1kLockedTag: "会员专享",
     u1kLockedSub: "使用 Early Bird 解锁",
     u1kFoot: "价格根据 eBay 商品实时更新。Atelier Valuate 可能通过符合条件的购买获得佣金，您无需额外付费。商品详情不构成鉴定。",
-    u1kEmpty: "千元以下特惠暂时不可用——请稍后刷新。"
+    u1kEmpty: "千元以下特惠暂时不可用——请稍后刷新。",
+    u1kPageWord: "页"
   },
   fr: {
     tagline: "Intelligence Revente de Luxe",
@@ -1469,7 +1488,8 @@ const I18N = {
     u1kLockedTag: "Réservé aux membres",
     u1kLockedSub: "Débloquez avec Early Bird",
     u1kFoot: "Les prix sont mis à jour depuis les annonces eBay. Atelier Valuate peut percevoir une commission sur les achats éligibles, sans surcoût pour vous. Les détails d'une annonce ne constituent pas une authentification.",
-    u1kEmpty: "Les offres à moins de 1 000 $ sont indisponibles pour le moment — actualisez dans un instant."
+    u1kEmpty: "Les offres à moins de 1 000 $ sont indisponibles pour le moment — actualisez dans un instant.",
+    u1kPageWord: "Page"
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",
@@ -1558,7 +1578,8 @@ const I18N = {
     u1kLockedTag: "会員限定",
     u1kLockedSub: "Early Birdで解放",
     u1kFoot: "価格はeBayの出品情報に基づいて更新されます。Atelier Valuateは対象のご購入で追加費用なしに手数料を得る場合があります。出品詳細は鑑定ではありません。",
-    u1kEmpty: "1,000ドル以下の特価は現在ご利用いただけません — しばらくしてから更新してください。"
+    u1kEmpty: "1,000ドル以下の特価は現在ご利用いただけません — しばらくしてから更新してください。",
+    u1kPageWord: "ページ"
   },
   ko: {
     tagline: "럭셔리 리셀 시세 인텔리전스",
@@ -1647,7 +1668,8 @@ const I18N = {
     u1kLockedTag: "회원 전용",
     u1kLockedSub: "Early Bird로 열기",
     u1kFoot: "가격은 eBay 매물 기준으로 업데이트됩니다. Atelier Valuate는 적격 구매 시 추가 비용 없이 수수료를 받을 수 있습니다. 매물 정보는 인증이 아닙니다.",
-    u1kEmpty: "$1,000 이하 특가를 지금 불러올 수 없습니다 — 잠시 후 새로고침해 주세요."
+    u1kEmpty: "$1,000 이하 특가를 지금 불러올 수 없습니다 — 잠시 후 새로고침해 주세요.",
+    u1kPageWord: "페이지"
   }
 };
 
@@ -2873,6 +2895,12 @@ loadGreatDeals({});
    blurred locked placeholders; Atelier Pro or a Deals Under $1K pass gets
    all 15. */
 var u1kRequestId = 0;
+/* Paging keeps the section short on a phone: locked visitors see the free deal
+   plus 3 blurred cards per page (14 locked -> 5 compact pages), entitled
+   visitors see 8 real cards per page (15 deals -> 2 pages). */
+var U1K_LOCKED_PER_PAGE = 3;
+var U1K_UNLOCKED_PER_PAGE = 8;
+var u1kState = { deals: [], entitled: false, page: 1, totalPages: 1 };
 var u1kPricing = {
   regularPrice: "$9.99/mo",
   earlyBirdPrice: "$1.99/mo",
@@ -3039,19 +3067,127 @@ function renderUnder1k(payload) {
       : (d.u1kFineWait || "Early access — email hello@ateliervaluate.com for your link");
   }
 
-  const deals = (payload && payload.deals) || [];
+  u1kState.deals = (payload && payload.deals) || [];
+  u1kState.entitled = entitled;
+  renderU1kPage(1);
+}
+
+function u1kPerPage() {
+  return u1kState.entitled ? U1K_UNLOCKED_PER_PAGE : U1K_LOCKED_PER_PAGE;
+}
+
+function u1kFreeDeals() {
+  return (u1kState.deals || []).filter(deal => deal && !deal.locked);
+}
+
+function u1kLockedCount() {
+  return (u1kState.deals || []).filter(deal => deal && deal.locked).length;
+}
+
+function u1kPageCount() {
+  // Locked pages paginate the 14 blurred cards; the free card is pinned on page 1.
+  const total = u1kState.entitled ? (u1kState.deals || []).length : u1kLockedCount();
+  return Math.max(1, Math.ceil(total / u1kPerPage()));
+}
+
+function renderU1kPage(page) {
+  const grid = document.getElementById("u1kGrid");
+  if (!grid) return;
+  const d = u1kCopy();
+  const deals = u1kState.deals || [];
+  const totalPages = u1kPageCount();
+  u1kState.page = Math.min(Math.max(1, Math.floor(page) || 1), totalPages);
+  u1kState.totalPages = totalPages;
+
   grid.innerHTML = "";
   if (!deals.length) {
     const empty = document.createElement("p");
     empty.className = "note gd-empty";
     empty.textContent = d.u1kEmpty || "Under-$1,000 deals are unavailable right now — refresh in a moment.";
     grid.appendChild(empty);
+    renderU1kPagination();
     return;
   }
-  deals.forEach(deal => {
-    if (deal && deal.locked) grid.appendChild(buildU1kLockedCard());
-    else grid.appendChild(buildGdCard(deal));
-  });
+
+  const perPage = u1kPerPage();
+  const start = (u1kState.page - 1) * perPage;
+  if (u1kState.entitled) {
+    deals.slice(start, start + perPage).forEach(deal => grid.appendChild(buildGdCard(deal)));
+  } else {
+    // Page 1 always keeps the one free unlocked deal in view.
+    if (u1kState.page === 1) {
+      u1kFreeDeals().forEach(deal => grid.appendChild(buildGdCard(deal)));
+    }
+    const locked = u1kLockedCount();
+    const count = Math.max(0, Math.min(perPage, locked - start));
+    for (let i = 0; i < count; i++) grid.appendChild(buildU1kLockedCard());
+  }
+  renderU1kPagination();
+}
+
+function goU1kPage(page) {
+  const target = Math.max(1, Math.min(Math.floor(page) || 1, u1kPageCount()));
+  if (target === u1kState.page) return;
+  const section = document.getElementById("under1kSection");
+  if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+  renderU1kPage(target);
+}
+
+function renderU1kPagination() {
+  const bar = document.getElementById("u1kPagination");
+  if (!bar) return;
+  const d = u1kCopy();
+  const page = u1kState.page || 1;
+  const totalPages = u1kState.totalPages || 1;
+  const totalDeals = (u1kState.deals || []).length;
+
+  if (totalPages <= 1) {
+    bar.hidden = true;
+    bar.innerHTML = "";
+    return;
+  }
+
+  bar.hidden = false;
+  bar.innerHTML = "";
+
+  const prev = document.createElement("button");
+  prev.type = "button";
+  prev.className = "gd-page-btn";
+  prev.textContent = d.gdPrev || "← Previous";
+  prev.disabled = page <= 1;
+  prev.setAttribute("aria-label", d.gdPrev || "Previous page");
+  prev.addEventListener("click", () => goU1kPage(page - 1));
+
+  const nums = document.createElement("div");
+  nums.className = "gd-page-nums";
+  for (let i = 1; i <= totalPages; i++) {
+    const num = document.createElement("button");
+    num.type = "button";
+    num.className = "gd-page-num";
+    num.textContent = String(i);
+    num.setAttribute("aria-label", (d.u1kPageWord || "Page") + " " + i);
+    if (i === page) num.setAttribute("aria-current", "page");
+    num.addEventListener("click", () => goU1kPage(i));
+    nums.appendChild(num);
+  }
+
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "gd-page-btn";
+  next.textContent = d.gdNext || "Next →";
+  next.disabled = page >= totalPages;
+  next.setAttribute("aria-label", d.gdNext || "Next page");
+  next.addEventListener("click", () => goU1kPage(page + 1));
+
+  const label = document.createElement("span");
+  label.className = "gd-page-label";
+  label.setAttribute("aria-live", "polite");
+  label.textContent = (d.gdPageOf || "Page {page} of {total} · {count} deals")
+    .replace("{page}", page)
+    .replace("{total}", totalPages)
+    .replace("{count}", totalDeals);
+
+  bar.append(prev, nums, next, label);
 }
 
 loadUnder1k();
