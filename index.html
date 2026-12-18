@@ -386,10 +386,12 @@
   .adj-pill em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--gold); }
   .adj-pill.active { background: var(--gold-soft); border-color: var(--gold); font-weight: 700; }
   .adj-hint { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
-  .guides-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .guides-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .guide-pill {
-    font-size: 12px; padding: 6px 12px; border-radius: 999px;
-    border: 1px solid var(--border); background: var(--bg); color: var(--ink); text-decoration: none;
+    display: inline-flex; align-items: center; min-height: 40px;
+    font-size: 13px; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+    text-decoration: none; cursor: pointer; touch-action: manipulation;
   }
   .guide-pill:hover { border-color: var(--gold); }
 
