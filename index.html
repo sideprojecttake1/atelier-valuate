@@ -187,6 +187,16 @@
     font-size: 40px; line-height: 1.1; font-weight: 500; margin: 0 0 12px;
   }
   .hero p { font-size: 15px; line-height: 1.55; color: var(--muted); margin: 0; }
+  .hero-proof { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .hero-proof span {
+    display: inline-flex; align-items: center; min-height: 30px;
+    padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 11.5px; font-weight: 500; color: var(--muted);
+  }
+  .hero-proof span::before {
+    content: "◆"; color: var(--gold); font-size: 7px; margin-right: 6px;
+  }
   .grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
   @media (min-width: 780px) { .grid { grid-template-columns: 1fr 1.15fr; align-items: start; } }
   .panel {
@@ -271,13 +281,24 @@
   }
   .reset-link:hover { color: var(--ink); }
   .dropzone.dragover { border-color: var(--ink); background: #EFE6D8; }
+  .sample-row { margin-top: 12px; }
+  .sample-try-label {
+    font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 0 0 7px;
+  }
+  .sample-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .sample-btn {
-    width: 100%; margin-top: 8px; padding: 10px 14px;
+    display: inline-flex; align-items: center; min-height: 44px;
+    padding: 10px 13px;
     border: 1px solid var(--border); border-radius: 10px;
     background: var(--bg); color: var(--ink);
-    font-size: 13px; font-weight: 500; cursor: pointer;
+    font-size: 12.5px; font-weight: 500; cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
-  .sample-btn:hover { border-color: var(--gold); }
+  .sample-btn:hover, .sample-btn:focus-visible {
+    border-color: var(--gold); background: var(--gold-soft); outline: none;
+  }
   .note { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 0; }
   .status { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 18px; }
 
@@ -325,6 +346,57 @@
   }
   .payout-cell .pf { font-size: 11px; color: var(--muted); }
   .payout-cell .pv { font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .payout-cell.best { border-color: var(--gold); background: var(--gold-soft); }
+  .payout-cell.worst { border-style: dashed; }
+  .payout-tag {
+    display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px;
+    background: var(--gold); color: #fff; font-size: 8.5px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; vertical-align: 1px;
+  }
+  .payout-gap {
+    margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--border);
+    font-size: 12px; line-height: 1.5; color: var(--ink); font-weight: 500;
+  }
+  .payout-gap strong { color: var(--gold); font-weight: 700; }
+  /* Post-scan bridge: turns the valuation moment into the two paid offers */
+  .scan-bridge {
+    margin-top: 16px; padding: 16px; border-radius: 12px;
+    border: 1px solid var(--gold); background: var(--surface);
+  }
+  .scan-bridge-eyebrow {
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin: 0 0 4px;
+  }
+  .scan-bridge-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 21px; font-weight: 600; line-height: 1.2; margin: 0 0 10px;
+  }
+  .bridge-offer {
+    display: flex; flex-direction: column; gap: 7px;
+    padding: 12px 13px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .bridge-offer + .bridge-offer { margin-top: 9px; }
+  .bridge-offer-head {
+    display: flex; justify-content: space-between; gap: 10px;
+    align-items: baseline; flex-wrap: wrap;
+  }
+  .bridge-offer-title { font-size: 13.5px; font-weight: 600; }
+  .bridge-offer-price { font-size: 11.5px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+  .bridge-offer-copy { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .bridge-cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 10px 16px; border-radius: 999px;
+    background: var(--ink); color: var(--on-ink); text-decoration: none;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    text-align: center;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .bridge-cta.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .bridge-cta:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
+  body.noir .bridge-cta { background: var(--gold); color: #fff; }
+  body.noir .bridge-cta.ghost { background: transparent; color: var(--ink); border-color: var(--gold); }
+  .bridge-fine { margin: 10px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
   .share-btn {
     margin-top: 12px; padding: 10px 14px; border-radius: 9px;
     border: 1px solid var(--gold); background: var(--gold-soft); color: var(--ink);
@@ -658,6 +730,14 @@
     font-weight: 600; margin: 6px 0 8px; letter-spacing: 0.005em;
   }
   .u1k-copy { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 0; max-width: 520px; }
+  .u1k-anchor {
+    margin: 10px 0 0; padding-left: 11px; border-left: 2px solid var(--gold);
+    font-size: 12.5px; line-height: 1.5; color: var(--ink); font-weight: 500; max-width: 520px;
+  }
+  .u1k-lock-anchor {
+    font-size: 10px; letter-spacing: 0.03em; color: var(--gold);
+    font-weight: 600; line-height: 1.35; margin-top: 1px;
+  }
   .u1k-promo { margin-top: 12px; }
   .u1k-price-box { display: flex; flex-direction: column; align-items: flex-start; }
   .u1k-price-row { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
@@ -790,7 +870,11 @@
     font-size: clamp(26px, 4.6vw, 36px); line-height: 1.08; font-weight: 500;
     margin: 0 0 12px; color: #F7F4EF;
   }
-  .fg-sub { font-size: 13.5px; line-height: 1.55; color: #B7AE9F; margin: 0 0 18px; }
+  .fg-sub { font-size: 13.5px; line-height: 1.55; color: #B7AE9F; margin: 0 0 12px; }
+  .fg-anchor {
+    margin: 0 0 16px; padding-left: 11px; border-left: 2px solid #C9A962;
+    font-size: 12.5px; line-height: 1.5; color: #E7DCC8; max-width: 520px;
+  }
   .fg-points { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 9px; }
   .fg-points li {
     position: relative; padding-left: 16px;
@@ -857,6 +941,11 @@
   <section class="hero">
     <h1 data-i18n="heroTitle">Instant valuation for luxury pieces.</h1>
     <p data-i18n="heroSub">Upload or snap a photo of a handbag, watch, or fine accessory. AI identifies the model and likely production year, then compares average retail, resale market averages, and your recommended selling price.</p>
+    <div class="hero-proof">
+      <span data-i18n="heroProof1">Free instant valuation · no sign-up</span>
+      <span data-i18n="heroProof2">5 payout channels side by side</span>
+      <span data-i18n="heroProof3">See the 17%–30% platform fee before you list</span>
+    </div>
   </section>
 
   <div class="grid">
@@ -879,7 +968,14 @@
         </div>
       </div>
       <button class="btn" id="scanBtn" disabled data-i18n="analyzeBtn">Analyze &amp; Price Piece</button>
-      <button type="button" class="sample-btn" id="sampleBtn" data-i18n="sampleBtn">✨ Try Sample Piece (Rolex Datejust)</button>
+      <div class="sample-row">
+        <p class="sample-try-label" data-i18n="sampleTryLabel">No photo handy? 1 tap, no upload:</p>
+        <div class="sample-chips" role="group" aria-label="Try a sample piece">
+          <button type="button" class="sample-btn" id="sampleBtn" data-i18n="sampleBtn">Try Rolex Datejust 31</button>
+          <button type="button" class="sample-btn" id="sampleBtnBirkin" data-i18n="sampleBtnBirkin">Try Hermès Birkin 30 Togo</button>
+          <button type="button" class="sample-btn" id="sampleBtnCartier" data-i18n="sampleBtnCartier">Try Cartier Panthère Small</button>
+        </div>
+      </div>
       <button type="button" class="reset-link" id="resetBtn" style="display:none;" data-i18n="resetBtn">↺ Scan another piece</button>
       <div class="status" id="status"></div>
     </section>
@@ -941,17 +1037,40 @@
       <div class="payout-box" id="payoutBox" style="display:none;">
         <div class="alt-title" style="margin-bottom:4px;" data-i18n="payoutTitle">Estimated Net Payout (After Platform Fees)</div>
         <div class="payout-grid">
+          <div class="payout-cell best"><div class="pf"><span data-i18n="payDirect">Direct (0%)</span><span class="payout-tag" data-i18n="payoutBestTag">Best net</span></div><div class="pv" id="payDirect">—</div></div>
           <div class="payout-cell"><div class="pf">Vestiaire (~12%)</div><div class="pv" id="payVestiaire">—</div></div>
           <div class="payout-cell"><div class="pf">eBay (~13.25%)</div><div class="pv" id="payEbay">—</div></div>
           <div class="payout-cell"><div class="pf">Poshmark (20%)</div><div class="pv" id="payPosh">—</div></div>
-          <div class="payout-cell"><div class="pf">The RealReal (~30%)</div><div class="pv" id="payRealReal">—</div></div>
-          <div class="payout-cell"><div class="pf" data-i18n="payDirect">Direct (0%)</div><div class="pv" id="payDirect">—</div></div>
+          <div class="payout-cell worst"><div class="pf">The RealReal (~30%)</div><div class="pv" id="payRealReal">—</div></div>
         </div>
+        <p class="payout-gap" id="payoutGap" aria-live="polite"></p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
           <button type="button" class="share-btn" style="margin-top:0;" id="shareCardBtn" data-i18n="shareCard">📸 Download Shareable Valuation Card</button>
           <button type="button" class="share-btn" style="margin-top:0;background:var(--surface);" id="copyListingBtn" data-i18n="copyListing">📋 Copy Listing Description</button>
           <button type="button" class="share-btn" style="margin-top:0;background:var(--surface);" id="copyOfferBtn" data-i18n="copyOffer">💬 Copy Offer Script</button>
         </div>
+      </div>
+
+      <div class="scan-bridge" id="scanBridge" style="display:none;">
+        <p class="scan-bridge-eyebrow" data-i18n="bridgeEyebrow">Before you buy or list</p>
+        <h3 class="scan-bridge-title" data-i18n="bridgeTitle">Turn this valuation into a margin</h3>
+        <div class="bridge-offer">
+          <div class="bridge-offer-head">
+            <span class="bridge-offer-title" data-i18n="bridgeDealsTitle">Deals Under $1,000</span>
+            <span class="bridge-offer-price" data-i18n="bridgeDealsPrice">$1.99/mo Early Bird · $9.99/mo regular</span>
+          </div>
+          <p class="bridge-offer-copy" data-i18n="bridgeDealsCopy">Live watch, bag and jewelry listings under $1,000 from 98%+ sellers — the first deal is free.</p>
+          <a class="bridge-cta ghost" href="#under1kSection" data-i18n="bridgeDealsCta">See today&#39;s deals under $1,000</a>
+        </div>
+        <div class="bridge-offer">
+          <div class="bridge-offer-head">
+            <span class="bridge-offer-title" data-i18n="bridgeGuideTitle">The 2027 Resale Field Guide</span>
+            <span class="bridge-offer-price" data-i18n="bridgeGuidePrice">$19 · $4.75 with EARLY75</span>
+          </div>
+          <p class="bridge-offer-copy" data-i18n="bridgeGuideCopy">20 pages, 18 brand playbooks, December 2026 benchmarks and net-payout math.</p>
+          <a class="bridge-cta" href="/field-guide" data-i18n="bridgeGuideCta">Get the Field Guide — $4.75</a>
+        </div>
+        <p class="bridge-fine" data-i18n="bridgeFine">Informational benchmarks only — not an authentication service or a warranty for buying or selling decisions.</p>
       </div>
 
       <div class="inspect-box" id="inspectBox" style="display:none;">
@@ -1041,6 +1160,7 @@
         <p class="u1k-eyebrow" data-i18n="u1kLockEyebrow">Early Bird · $1.99/mo</p>
         <h3 class="u1k-title" data-i18n="u1kLockTitle">14 more deals are locked</h3>
         <p class="u1k-copy" data-i18n="u1kLockCopy">Unlock every luxury listing under $1,000 — watches, handbags and jewelry from 98%+ sellers.</p>
+        <p class="u1k-anchor" data-i18n="u1kAnchor">One undervalued piece can carry a $200–$1,000+ spread to its resale benchmark — Early Bird costs $1.99/mo.</p>
         <p class="promo-pill u1k-promo" id="u1kPromo">Use code <strong>EARLYBIRD</strong> at checkout</p>
       </div>
       <div class="u1k-price-box">
@@ -1068,6 +1188,7 @@
         <p class="fg-eyebrow" data-i18n="fgEyebrow">Atelier Valuate · Digital edition</p>
         <h2 class="fg-title" id="fgTitle" data-i18n="fgTitle">The 2027 Luxury Resale Pricing &amp; Inspection Field Guide</h2>
         <p class="fg-sub" data-i18n="fgSub">Instant PDF download · 2026–2027 benchmarks, net-payout math &amp; inspection checklists</p>
+        <p class="fg-anchor" data-i18n="fgAnchor">One $4,000 consignment at a ~30% fee costs ~$1,200. The guide is $19 — or $4.75 with EARLY75.</p>
         <ul class="fg-points">
           <li data-i18n="fgPoint1">18 brand and category playbooks with December 2026 retail and resale benchmarks</li>
           <li data-i18n="fgPoint2">Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef benchmarks</li>
@@ -1177,7 +1298,10 @@ const I18N = {
   en: {
     tagline: "Luxury Resale Intelligence",
     heroTitle: "Instant valuation for luxury pieces.",
-    heroSub: "Upload or snap a photo of a handbag, watch, or fine accessory. AI identifies the model and likely production year, then compares average retail, resale market averages, and your recommended selling price.",
+    heroSub: "Before you bid, buy or consign, see what a piece actually puts in your pocket: retail, resale, and net payout across 5 platforms — so a hidden 17%–30% seller fee never eats the margin. Snap or upload a photo and the AI identifies the model, likely year and recommended sell price in seconds.",
+    heroProof1: "Free instant valuation · no sign-up",
+    heroProof2: "5 payout channels side by side",
+    heroProof3: "See the 17%–30% platform fee before you list",
     dropTitle: "Snap or upload your luxury piece",
     dropSub: "Handbags · Watches · Jewelry · Designer Ready-to-Wear",
     takePhoto: "Take Photo",
@@ -1253,6 +1377,7 @@ const I18N = {
     u1kLockEyebrow: "Early Bird · $1.99/mo",
     u1kLockTitle: "14 more deals are locked",
     u1kLockCopy: "Unlock every luxury listing under $1,000 — watches, handbags and jewelry from 98%+ sellers.",
+    u1kAnchor: "One undervalued piece can carry a $200–$1,000+ spread to its resale benchmark — Early Bird costs $1.99/mo.",
     u1kPromo: "Use code {code} at checkout",
     u1kSaleLabel: "Early Bird Sale",
     u1kPriceNote: "Regular {regular}, now {early} during the Early Bird Sale.",
@@ -1262,10 +1387,11 @@ const I18N = {
     u1kFineWait: "Early access — email hello@ateliervaluate.com for your link",
     u1kLockedTag: "Members only",
     u1kLockedSub: "Unlock with Early Bird",
+    u1kLockedAnchor: "{early} · regular {regular}",
     u1kFoot: "Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you. Listing details are not an authentication.",
     u1kEmpty: "Under-$1,000 deals are unavailable right now — refresh in a moment.",
     u1kPageWord: "Page",
-    sampleBtn: "✨ Try Sample Piece (Rolex Datejust)",
+    sampleBtn: "Try Rolex Datejust 31",
     resetBtn: "↺ Scan another piece",
     adjTitle: "Condition & Inclusions",
     lblCondition: "Condition",
@@ -1279,10 +1405,23 @@ const I18N = {
     dealTitle: "Buy or Pass? Deal Checker",
     dealPlaceholder: "Enter seller asking price (in USD $)...",
     payoutTitle: "Estimated Net Payout (After Platform Fees)",
+    payoutBestTag: "Best net",
+    payoutGap: "Selling direct keeps {amount} more than The RealReal (~30% fee) on this piece.",
     payDirect: "Direct (0%)",
     shareCard: "📸 Download Shareable Valuation Card",
     copyListing: "📋 Copy Listing Description",
     copyOffer: "💬 Copy Offer Script",
+    bridgeEyebrow: "Before you buy or list",
+    bridgeTitle: "Turn this valuation into a margin",
+    bridgeDealsTitle: "Deals Under $1,000",
+    bridgeDealsPrice: "$1.99/mo Early Bird · $9.99/mo regular",
+    bridgeDealsCopy: "Live watch, bag and jewelry listings under $1,000 from 98%+ sellers — the first deal is free.",
+    bridgeDealsCta: "See today's deals under $1,000",
+    bridgeGuideTitle: "The 2027 Resale Field Guide",
+    bridgeGuidePrice: "$19 · $4.75 with EARLY75",
+    bridgeGuideCopy: "20 pages, 18 brand playbooks, December 2026 benchmarks and net-payout math.",
+    bridgeGuideCta: "Get the Field Guide — $4.75",
+    bridgeFine: "Informational benchmarks only — not an authentication service or a warranty for buying or selling decisions.",
     historyLocal: "Recent Valuations (Saved Locally)",
     historyCloud: "Saved Cloud History (Synced)",
     signInGoogle: "Sign in with Google",
@@ -1307,6 +1446,7 @@ const I18N = {
     fgEyebrow: "Atelier Valuate · Digital edition",
     fgTitle: "The 2027 Luxury Resale Pricing & Inspection Field Guide",
     fgSub: "Instant PDF download · 2026–2027 benchmarks, net-payout math & inspection checklists",
+    fgAnchor: "One $4,000 consignment at a ~30% fee costs ~$1,200. The guide is $19 — or $4.75 with EARLY75.",
     fgPoint1: "18 brand and category playbooks with December 2026 retail and resale benchmarks",
     fgPoint2: "Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef benchmarks",
     fgPoint3: "What eBay, Vestiaire, Whatnot, The RealReal and a dealer really leave you",
@@ -1329,7 +1469,24 @@ const I18N = {
     samplePoint3: "Confirm the model reference and serial between the lugs with a loupe and match them to the warranty card date.",
     samplePoint4: "Inspect the Jubilee bracelet — five-piece semi-circular links, polished centre links, and no lateral stretch at the clasp.",
     sampleAlt26: "Petite 26mm case, now discontinued; trades below its last list price.",
-    sampleAlt36: "Larger 36mm case; the deepest buyer pool of the three."
+    sampleAlt36: "Larger 36mm case; the deepest buyer pool of the three.",
+    sampleTryLabel: "No photo handy? 1 tap, no upload:",
+    sampleBtnBirkin: "Try Hermès Birkin 30 Togo",
+    sampleBtnCartier: "Try Cartier Panthère Small",
+    sampleBirkinNotes: "December 2026 benchmark: a Togo Birkin 30 in a neutral colour with gold hardware asks near $21,000 against $14,900 retail (141%). A full set and recent stamp year hold the premium; sale prices settle somewhat below asking.",
+    sampleBirkinPoint1: "Check the blind stamp inside the upper-left gusset — crisp, evenly pressed, and in the right place for a post-2015 bag.",
+    sampleBirkinPoint2: "Inspect the sangles, turnlock and keyhole hardware for clean engraving and crisp edges, not softened by polish.",
+    sampleBirkinPoint3: "Look at the saddle stitching — even stitch angle and tension, with no loose threads or glazing gaps at the edges.",
+    sampleBirkinPoint4: "Confirm the lock, two keys and clochette are present; the full set matters more to buyers than the box.",
+    sampleBirkinAlt25: "Smallest size and the strongest premium — roughly twice its $13,500 retail.",
+    sampleBirkinAlt35: "Larger 35cm size; trades close to its $16,300 retail price.",
+    sampleCartierNotes: "December 2026 benchmark: the stainless-steel Panthère Small resells near $4,600 against its $5,300 Cartier US price (87%) — steel turns over fastest, while two-tone holds a floor from its gold content.",
+    sampleCartierPoint1: "Check the bracelet links for stretch or gap at the clasp, and confirm the folding clasp snaps firmly.",
+    sampleCartierPoint2: "Look at the white dial, blued sword hands and the blue spinel cabochon set in the crown.",
+    sampleCartierPoint3: "Inspect the caseback engraving and serial, and match them to the certificate and box.",
+    sampleCartierPoint4: "Confirm it is post-2017 production with the updated solid-link bracelet rather than 1990s vintage links.",
+    sampleCartierAltTwoTone: "Steel and 18k yellow gold, $10,000 retail — its gold content sets a resale floor near $8,200.",
+    sampleCartierAltMedium: "36.5 × 26.7 mm steel, $6,250 retail; resells near $5,300."
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -1514,7 +1671,10 @@ const I18N = {
   fr: {
     tagline: "L'intelligence de la revente de luxe",
     heroTitle: "Estimation instantanée de vos pièces de luxe.",
-    heroSub: "Importez ou photographiez un sac, une montre ou un accessoire. L'IA identifie le modèle et l'année probable, puis compare prix boutique, cote d'occasion et prix de vente conseillé.",
+    heroSub: "Avant d'enchérir, d'acheter ou de consigner, voyez ce qu'une pièce vous rapporte vraiment : prix boutique, revente et reversement net sur 5 plateformes — pour qu'une commission cachée de 17 % à 30 % ne rogne jamais la marge. Prenez ou importez une photo : l'IA identifie le modèle, l'année probable et le prix de vente conseillé en quelques secondes.",
+    heroProof1: "Estimation instantanée gratuite · sans inscription",
+    heroProof2: "5 canaux de reversement côte à côte",
+    heroProof3: "Voyez la commission de 17 % à 30 % avant de vendre",
     dropTitle: "Photographier ou importer votre pièce",
     dropSub: "Sacs · Montres · Joaillerie · Prêt-à-porter",
     takePhoto: "Prendre une photo",
@@ -1590,6 +1750,7 @@ const I18N = {
     u1kLockEyebrow: "Early Bird · 1,99 $/mois",
     u1kLockTitle: "14 autres offres sont verrouillées",
     u1kLockCopy: "Débloquez toutes les pièces de luxe à moins de 1 000 $ — montres, sacs et bijoux de vendeurs à 98 %+.",
+    u1kAnchor: "Une seule pièce sous-évaluée peut offrir un écart de 200 $ à 1 000 $+ par rapport à sa cote de revente — l'offre Early Bird coûte 1,99 $/mois.",
     u1kPromo: "Utilisez le code {code} au paiement",
     u1kSaleLabel: "Offre Early Bird",
     u1kPriceNote: "Tarif habituel {regular}, maintenant {early} pendant l'offre Early Bird.",
@@ -1599,10 +1760,11 @@ const I18N = {
     u1kFineWait: "Accès anticipé — écrivez à hello@ateliervaluate.com pour votre lien",
     u1kLockedTag: "Réservé aux membres",
     u1kLockedSub: "Débloquez avec Early Bird",
+    u1kLockedAnchor: "{early} · habituel {regular}",
     u1kFoot: "Les prix sont mis à jour depuis les annonces eBay. Atelier Valuate peut percevoir une commission sur les achats éligibles, sans surcoût pour vous. Les détails d'une annonce ne constituent pas une authentification.",
     u1kEmpty: "Les offres à moins de 1 000 $ sont indisponibles pour le moment — actualisez dans un instant.",
     u1kPageWord: "Page",
-    sampleBtn: "✨ Essayer un exemple (Rolex Datejust)",
+    sampleBtn: "Essayer Rolex Datejust 31",
     resetBtn: "↺ Scanner une autre pièce",
     adjTitle: "État et éléments fournis",
     lblCondition: "État",
@@ -1616,10 +1778,23 @@ const I18N = {
     dealTitle: "Acheter ou passer ? Analyse de l'offre",
     dealPlaceholder: "Saisissez le prix demandé par le vendeur (en USD $)...",
     payoutTitle: "Reversement net estimé (après commissions)",
+    payoutBestTag: "Meilleur net",
+    payoutGap: "La vente directe conserve {amount} de plus que The RealReal (commission ~30 %) sur cette pièce.",
     payDirect: "En direct (0 %)",
     shareCard: "📸 Télécharger la fiche d'estimation",
     copyListing: "📋 Copier le texte de l'annonce",
     copyOffer: "💬 Copier le script d'offre",
+    bridgeEyebrow: "Avant d'acheter ou de vendre",
+    bridgeTitle: "Transformez cette estimation en marge",
+    bridgeDealsTitle: "Offres à moins de 1 000 $",
+    bridgeDealsPrice: "1,99 $/mois Early Bird · 9,99 $/mois habituel",
+    bridgeDealsCopy: "Annonces eBay en direct de montres, sacs et bijoux à moins de 1 000 $, de vendeurs à 98 %+ d'avis positifs — la première annonce est gratuite.",
+    bridgeDealsCta: "Voir les offres du jour à moins de 1 000 $",
+    bridgeGuideTitle: "Le Guide 2027 de la revente de luxe",
+    bridgeGuidePrice: "19 $ · 4,75 $ avec EARLY75",
+    bridgeGuideCopy: "20 pages, 18 fiches de marques, repères de décembre 2026 et calcul du reversement net.",
+    bridgeGuideCta: "Obtenir le guide — 4,75 $",
+    bridgeFine: "Repères indicatifs uniquement — ni service d'authentification, ni garantie pour vos décisions d'achat ou de vente.",
     historyLocal: "Estimations récentes (enregistrées localement)",
     historyCloud: "Historique cloud (synchronisé)",
     signInGoogle: "Se connecter avec Google",
@@ -1644,6 +1819,7 @@ const I18N = {
     fgEyebrow: "Atelier Valuate · Édition numérique",
     fgTitle: "Guide 2027 des prix de la revente de luxe et de l'inspection",
     fgSub: "Téléchargement PDF immédiat · repères 2026–2027, calcul du net et listes de contrôle",
+    fgAnchor: "Une consignation de 4 000 $ à ~30 % de commission coûte ~1 200 $. Ce guide coûte 19 $ — ou 4,75 $ avec EARLY75.",
     fgPoint1: "18 fiches de marques et catégories avec repères de prix boutique et de revente de décembre 2026",
     fgPoint2: "Repères Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier et Van Cleef",
     fgPoint3: "Ce qu'eBay, Vestiaire, Whatnot, The RealReal et un professionnel vous laissent vraiment",
@@ -1666,7 +1842,24 @@ const I18N = {
     samplePoint3: "Confirmez la référence et le numéro de série entre les cornes à la loupe, puis recoupez-les avec la date de la carte de garantie.",
     samplePoint4: "Inspectez le bracelet Jubilé — maillons semi-circulaires en cinq pièces, maillons centraux polis, sans allongement latéral au fermoir.",
     sampleAlt26: "Boîtier de 26 mm, aujourd'hui arrêté ; se négocie sous son dernier prix catalogue.",
-    sampleAlt36: "Boîtier de 36 mm plus grand ; le vivier d'acheteurs le plus profond des trois."
+    sampleAlt36: "Boîtier de 36 mm plus grand ; le vivier d'acheteurs le plus profond des trois.",
+    sampleTryLabel: "Pas de photo sous la main ? 1 geste, sans téléversement :",
+    sampleBtnBirkin: "Essayer Hermès Birkin 30 Togo",
+    sampleBtnCartier: "Essayer Cartier Panthère Small",
+    sampleBirkinNotes: "Repères de décembre 2026 : un Birkin 30 en Togo, coloris neutre et quincaillerie dorée, s'affiche près de 21 000 $ contre 14 900 $ de prix boutique (141 %). Un ensemble complet et une année de marque récente conservent la prime ; les prix de vente finaux se logent un peu sous les demandes.",
+    sampleBirkinPoint1: "Vérifiez le tampon à sec dans le soufflet intérieur en haut à gauche — net, pressé régulièrement, et au bon endroit pour un sac postérieur à 2015.",
+    sampleBirkinPoint2: "Inspectez les sangles, le tourniquet et la serrure : gravures nettes, arêtes franches, sans ramollissement dû au polish.",
+    sampleBirkinPoint3: "Regardez la couture sellier — angle et tension réguliers, sans fil lâche ni jour dans la finition des bords.",
+    sampleBirkinPoint4: "Vérifiez que le cadenas, les deux clés et le clochette sont présents ; l'ensemble complet compte plus aux yeux des acheteurs que la boîte.",
+    sampleBirkinAlt25: "Plus petite taille et prime la plus forte — environ le double de son prix boutique de 13 500 $.",
+    sampleBirkinAlt35: "Taille 35 cm plus grande ; se négocie proche de son prix boutique de 16 300 $.",
+    sampleCartierNotes: "Repères de décembre 2026 : la Panthère Small en acier se revend près de 4 600 $ contre 5 300 $ de prix Cartier aux États-Unis (87 %) — l'acier tourne le plus vite, tandis que le bicolore tient un plancher grâce à son or.",
+    sampleCartierPoint1: "Vérifiez l'allongement des maillons du bracelet ou le jeu au fermoir, et que le fermoir clipsable se verrouille fermement.",
+    sampleCartierPoint2: "Observez le cadran blanc, les aiguilles glaive bleuies et le cabochon de spinelle bleu serti sur la couronne.",
+    sampleCartierPoint3: "Inspectez la gravure du fond de boîtier et le numéro de série, puis recoupez-les avec le certificat et la boîte.",
+    sampleCartierPoint4: "Confirmez une production postérieure à 2017 avec le bracelet à maillons pleins actuel, et non les maillons des années 1990.",
+    sampleCartierAltTwoTone: "Acier et or jaune 18 carats, 10 000 $ de prix boutique — son or fixe un plancher de revente près de 8 200 $.",
+    sampleCartierAltMedium: "36,5 × 26,7 mm en acier, 6 250 $ de prix boutique ; se revend près de 5 300 $."
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",
@@ -1963,6 +2156,7 @@ function refreshLocalizedChrome() {
   }
   if (activeCardData) {
     renderArchetype(adjustedResaleUsd(), activeCardData.baseRetail);
+    renderPayouts(adjustedRecUsd());
     updateDealVerdict();
   }
 }
@@ -2168,6 +2362,14 @@ function renderPayouts(recUsd) {
   document.getElementById("payPosh").textContent = fmtMoney(recUsd * 0.80);
   document.getElementById("payRealReal").textContent = fmtMoney(recUsd * 0.70);
   document.getElementById("payDirect").textContent = fmtMoney(recUsd);
+  const gapEl = document.getElementById("payoutGap");
+  if (gapEl) {
+    const d = I18N[currentLang] || I18N.en;
+    const gap = Math.round(recUsd * 0.30);
+    gapEl.textContent = gap > 0
+      ? fillCopy(d.payoutGap, "Selling direct keeps {amount} more than The RealReal (~30% fee) on this piece.", { amount: fmtMoney(gap) })
+      : "";
+  }
 }
 
 function renderArchetype(resaleUsd, retailUsd) {
@@ -2515,6 +2717,7 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("adjBox").style.display = "block";
   document.getElementById("dealBox").style.display = "block";
   document.getElementById("payoutBox").style.display = "block";
+  document.getElementById("scanBridge").style.display = "block";
   const scannedPoints = (item.inspectPoints || []).filter(Boolean);
   if (scannedPoints.length) {
     activeInspectPoints = scannedPoints;
@@ -2721,6 +2924,62 @@ document.getElementById("sampleBtn").addEventListener("click", () => {
   statusEl.textContent = d.sampleLoaded || "Sample loaded — upload your own photo above anytime.";
 });
 
+document.getElementById("sampleBtnBirkin").addEventListener("click", () => {
+  const d = I18N[currentLang] || I18N.en;
+  preview.src = "/static/guides/hermes-birkin-vs-kelly-resale.png";
+  preview.style.display = "block";
+  dropText.style.display = "none";
+  renderScanResult({
+    brand: "Hermès",
+    model: "Birkin 30 (Togo · Gold Hardware)",
+    likely_year: "2022–2026",
+    confidence: d.sampleConfidence || "Sample Demo",
+    avg_retail_price: "$14,900",
+    avg_resale_price: "$21,000",
+    recommended_sell_price: "$21,400",
+    resale_notes: d.sampleBirkinNotes || "December 2026 benchmark: a Togo Birkin 30 in a neutral colour with gold hardware asks near $21,000 against $14,900 retail (141%). A full set and recent stamp year hold the premium; sale prices settle somewhat below asking.",
+    inspectPoints: [
+      d.sampleBirkinPoint1 || "Check the blind stamp inside the upper-left gusset — crisp, evenly pressed, and in the right place for a post-2015 bag.",
+      d.sampleBirkinPoint2 || "Inspect the sangles, turnlock and keyhole hardware for clean engraving and crisp edges, not softened by polish.",
+      d.sampleBirkinPoint3 || "Look at the saddle stitching — even stitch angle and tension, with no loose threads or glazing gaps at the edges.",
+      d.sampleBirkinPoint4 || "Confirm the lock, two keys and clochette are present; the full set matters more to buyers than the box."
+    ],
+    alternatives: [
+      { model: "Birkin 25 (Togo)", likely_year: "2022–2026", avg_retail_price: "$13,500", avg_resale_price: "$27,000", recommended_sell_price: "$27,500", why_it_differs: d.sampleBirkinAlt25 || "Smallest size and the strongest premium — roughly twice its $13,500 retail." },
+      { model: "Birkin 35 (Togo)", likely_year: "2019–2025", avg_retail_price: "$16,300", avg_resale_price: "$17,700", recommended_sell_price: "$18,000", why_it_differs: d.sampleBirkinAlt35 || "Larger 35cm size; trades close to its $16,300 retail price." }
+    ]
+  });
+  statusEl.textContent = d.sampleLoaded || "Sample loaded — upload your own photo above anytime.";
+});
+
+document.getElementById("sampleBtnCartier").addEventListener("click", () => {
+  const d = I18N[currentLang] || I18N.en;
+  preview.src = "/static/guides/cartier-panthere-resale.png";
+  preview.style.display = "block";
+  dropText.style.display = "none";
+  renderScanResult({
+    brand: "Cartier",
+    model: "Panthère de Cartier Small (Steel, WSPN0013)",
+    likely_year: "2018–2025",
+    confidence: d.sampleConfidence || "Sample Demo",
+    avg_retail_price: "$5,300",
+    avg_resale_price: "$4,600",
+    recommended_sell_price: "$4,800",
+    resale_notes: d.sampleCartierNotes || "December 2026 benchmark: the stainless-steel Panthère Small resells near $4,600 against its $5,300 Cartier US price (87%) — steel turns over fastest, while two-tone holds a floor from its gold content.",
+    inspectPoints: [
+      d.sampleCartierPoint1 || "Check the bracelet links for stretch or gap at the clasp, and confirm the folding clasp snaps firmly.",
+      d.sampleCartierPoint2 || "Look at the white dial, blued sword hands and the blue spinel cabochon set in the crown.",
+      d.sampleCartierPoint3 || "Inspect the caseback engraving and serial, and match them to the certificate and box.",
+      d.sampleCartierPoint4 || "Confirm it is post-2017 production with the updated solid-link bracelet rather than 1990s vintage links."
+    ],
+    alternatives: [
+      { model: "Panthère Small (Steel & 18k Gold, W2PN0018)", likely_year: "2018–2025", avg_retail_price: "$10,000", avg_resale_price: "$8,200", recommended_sell_price: "$8,400", why_it_differs: d.sampleCartierAltTwoTone || "Steel and 18k yellow gold, $10,000 retail — its gold content sets a resale floor near $8,200." },
+      { model: "Panthère Medium (Steel, WSPN0015)", likely_year: "2018–2025", avg_retail_price: "$6,250", avg_resale_price: "$5,300", recommended_sell_price: "$5,500", why_it_differs: d.sampleCartierAltMedium || "36.5 × 26.7 mm steel, $6,250 retail; resells near $5,300." }
+    ]
+  });
+  statusEl.textContent = d.sampleLoaded || "Sample loaded — upload your own photo above anytime.";
+});
+
 document.getElementById("resetBtn").addEventListener("click", () => {
   selectedFile = null;
   preview.removeAttribute("src");
@@ -2738,7 +2997,7 @@ document.getElementById("resetBtn").addEventListener("click", () => {
   applyLang(currentLang);   // restores the panel's original placeholder copy
   ["resRetail", "resResale", "resRec"].forEach(id => { document.getElementById(id).textContent = "—"; });
   document.getElementById("archetypeBadge").style.display = "none";
-  ["adjBox", "dealBox", "payoutBox", "inspectBox", "partnerBar", "altBox"].forEach(id => { document.getElementById(id).style.display = "none"; });
+  ["adjBox", "dealBox", "payoutBox", "scanBridge", "inspectBox", "partnerBar", "altBox"].forEach(id => { document.getElementById(id).style.display = "none"; });
   document.getElementById("askingInput").value = "";
   document.getElementById("dealVerdict").textContent = "";
   document.getElementById("altList").innerHTML = "";
@@ -3249,6 +3508,14 @@ function buildU1kLockedCard() {
   sub.className = "u1k-lock-sub";
   sub.textContent = d.u1kLockedSub || "Unlock with Early Bird";
   overlay.append(icon, tag, sub);
+  const anchor = document.createElement("span");
+  anchor.className = "u1k-lock-anchor";
+  anchor.textContent = fillCopy(
+    d.u1kLockedAnchor,
+    "{early} · regular {regular}",
+    { early: u1kPricing.earlyBirdPrice || "$1.99/mo", regular: u1kPricing.regularPrice || "$9.99/mo" }
+  );
+  overlay.append(anchor);
 
   const jump = () => {
     const paywall = document.getElementById("u1kPaywall");

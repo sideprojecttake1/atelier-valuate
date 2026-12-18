@@ -1515,6 +1515,34 @@ LAYOUT_CSS = """
     letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); text-decoration: none;
   }
 
+  .guide-funnel {
+    display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center;
+    margin-top: 34px; padding: 24px 24px 22px;
+    border: 1px solid var(--gold); border-radius: 16px;
+    background: linear-gradient(150deg, rgba(166,124,82,0.14), rgba(166,124,82,0.03) 60%, transparent);
+  }
+  @media (min-width: 720px) { .guide-funnel { grid-template-columns: 1.05fr 0.95fr; gap: 28px; padding: 28px 30px 26px; } }
+  .guide-funnel .eyebrow { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin: 0 0 6px; }
+  .guide-funnel h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(24px, 3.4vw, 32px);
+    font-weight: 600; line-height: 1.12; margin: 0 0 8px;
+  }
+  .guide-funnel p { font-size: 13.5px; line-height: 1.6; color: var(--muted); margin: 0; }
+  .guide-funnel-actions { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+  .funnel-btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+    padding: 12px 20px; border-radius: 999px; text-align: center;
+    background: var(--ink); color: #fff; text-decoration: none;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    border: 1px solid var(--ink);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .funnel-btn:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .funnel-btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+  .funnel-btn-ghost:hover { background: var(--ink); color: #fff; }
+  .guide-funnel .funnel-note { font-size: 11.5px; line-height: 1.5; color: var(--muted); text-align: center; margin: 0; }
+  .guide-funnel .funnel-note strong { color: var(--gold); font-weight: 700; letter-spacing: 0.06em; }
+
   .disclaimer {
     margin-top: 34px; padding: 18px 20px; border: 1px solid var(--border);
     border-radius: 14px; background: var(--gold-soft);
@@ -1807,6 +1835,19 @@ def guide(slug):
     <a class="all-guides" href="/guides">See all {len(GUIDES)} guides &rarr;</a>
   </section>
 
+  <section class="guide-funnel" aria-label="Next step">
+    <div class="guide-funnel-copy">
+      <p class="eyebrow">Put the benchmark to work</p>
+      <h2>Value your piece in 10 seconds.</h2>
+      <p>See the model, likely year, resale benchmark and net payout across five platforms before you bid, buy or consign — free, no sign-up. Or take every 2026–2027 benchmark with you in the 20-page Field Guide.</p>
+    </div>
+    <div class="guide-funnel-actions">
+      <a class="funnel-btn" href="/">Value Your Piece in 10 Seconds</a>
+      <a class="funnel-btn funnel-btn-ghost" href="/field-guide">Get the 2027 Field Guide</a>
+      <p class="funnel-note">Field Guide: $19 — or $4.75 with code <strong>EARLY75</strong> at checkout.</p>
+    </div>
+  </section>
+
   <section class="disclaimer">
     <h3>Trademark &amp; independence</h3>
     <p>{esc(TRADEMARK_NOTE)}</p>
@@ -1881,6 +1922,12 @@ FIELD_GUIDE_CSS = """
   .fg-price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 22px 0 6px; }
   .fg-price { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 40px; line-height: 1; }
   .fg-price-meta { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .fg-anchor {
+    margin: 10px 0 12px; padding: 10px 14px; border-left: 2px solid var(--gold);
+    background: var(--gold-soft); border-radius: 0 10px 10px 0;
+    font-size: 12.5px; line-height: 1.55; color: var(--ink); max-width: 560px;
+  }
+  .fg-anchor strong { font-weight: 600; }
   .promo-pill { display: block; width: fit-content; max-width: 100%;
     margin: 0 0 6px; padding: 7px 15px; border-radius: 999px; border: 1px solid rgba(166,124,82,0.5);
     background: #F5EFE6; font-size: 12px; line-height: 1.45; letter-spacing: 0.02em; color: #161412; }
@@ -1936,6 +1983,7 @@ def _field_guide_body():
         <span class="fg-price-meta">One-time · PDF · 20 pages · 2026–2027 edition</span>
       </div>
       <p class="promo-pill">{promo_line(PROMO_GUIDE_PRICE)}</p>
+      <p class="fg-anchor"><strong>Why it pays for itself:</strong> one $4,000 consignment at a ~30% fee costs ~$1,200. The guide is $19 — $4.75 with EARLY75 — to avoid a single bad buy or mispriced fee.</p>
       <a class="fg-cta" id="fgBuyTop" href="{esc(cta["href"])}"{" target=\"_blank\" rel=\"noopener\"" if cta["ready"] else ""}{cta_event_attrs}>{esc(cta["label"])}</a>
       <p class="fg-cta-note" id="fgBuyTopNote">{esc(cta["note"])}</p>
     </div>
