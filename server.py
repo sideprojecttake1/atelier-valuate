@@ -52,6 +52,23 @@ GUIDE_NOTIFY_SUBJECT = "2027%20Resale%20Field%20Guide"
 GUIDE_VALUE_PROP = ("Instant PDF download · 2026–2027 benchmarks, net-payout math "
                     "& inspection checklists")
 
+# The visible storefront FAQ and the FAQPage JSON-LD are built from this one list
+# so the structured data always matches what a reader sees on the page.
+FIELD_GUIDE_FAQS = [
+    ("What do I get, exactly?",
+     "A single PDF, 22 pages, A4, designed to be read on a phone at an auction or printed "
+     "and marked up. It is the 2026–2027 edition with December 2026 benchmarks."),
+    ("Is this an authentication service?",
+     "No. The checklists are informational and educational only. The guide is not an "
+     "authentication, an authentication opinion, an appraisal, a certificate or a warranty, "
+     "and it is not affiliated with any brand named. Independent authentication is performed "
+     "solely by third-party providers."),
+    ("How current are the numbers?",
+     "Retail is the brands' US boutique price in December 2026. Resale is the December 2026 "
+     "US market level — completed-sale medians where they exist, asking prices where they do "
+     "not, and the guide says which for every table."),
+]
+
 
 def guide_checkout_url():
     """The configured checkout link, or an empty string when not usable.
@@ -333,9 +350,95 @@ def with_inspect_points(data):
     return data
 
 
+# ---------------------------------------------------------------------------
+# Homepage SEO — one HTML file, six server-rendered language heads
+#
+# The scanner switches language client-side from ?lang=, but a crawler or a
+# shared link that lands on /?lang=fr should see a French <title>, description,
+# og:locale and a self-referencing canonical alongside the full hreflang
+# cluster. index.html carries the English head and the hreflang links;
+# home() swaps the language-specific fields when a supported ?lang= is asked.
+# ---------------------------------------------------------------------------
+HOME_LANGS = ("en", "es", "zh", "fr", "ja", "ko")
+HOME_HTML_LANG = {"en": "en", "es": "es", "zh": "zh-Hans", "fr": "fr", "ja": "ja", "ko": "ko"}
+HOME_HREFLANG = {"en": "en", "es": "es", "zh": "zh-Hans", "fr": "fr", "ja": "ja", "ko": "ko"}
+HOME_OG_LOCALE = {
+    "en": "en_US", "es": "es_ES", "zh": "zh_CN",
+    "fr": "fr_FR", "ja": "ja_JP", "ko": "ko_KR",
+}
+HOME_SEO = {
+    "en": (
+        "Atelier Valuate — Luxury Resale Value & Fee Calculator",
+        "Free AI luxury resale value & fee calculator: 2026–2027 prices from $1,300 "
+        "(Neverfull) to $27,000 (Birkin 25), live eBay comps and net payout after fees.",
+    ),
+    "es": (
+        "Atelier Valuate — Valor de reventa de lujo y comisiones",
+        "Valoración gratuita con IA: precios de reventa 2026–2027 de bolsos, relojes y joyas, "
+        "comparativos en vivo de eBay y ganancia neta tras comisiones.",
+    ),
+    "zh": (
+        "Atelier Valuate — 奢侈品转售估值与手续费计算器",
+        "免费 AI 奢侈品转卖估值：2026–2027 手袋、腕表与珠宝转售价格、eBay 实时成交参考，"
+        "扣除平台手续费后的净收益。",
+    ),
+    "fr": (
+        "Atelier Valuate — Valeur de revente de luxe & calculateur",
+        "Estimation instantanée gratuite par IA : valeurs de revente 2026–2027 sacs, montres "
+        "et bijoux, comparatifs eBay en direct et gain net après commissions.",
+    ),
+    "ja": (
+        "Atelier Valuate — ラグジュアリー品のリセール価値・手数料計算",
+        "無料AIによるラグジュアリー品のリセール査定。2026–2027年のバッグ・時計・ジュエリーの相場、"
+        "eBayの最新比較、プラットフォーム手数料後の手取り。",
+    ),
+    "ko": (
+        "Atelier Valuate — 명품 리세일 가치 및 수수료 계산기",
+        "무료 AI 명품 리세일 가치 평가: 2026–2027년 가방·시계·주얼리 리세일 가격, "
+        "실시간 eBay 시세, 플랫폼 수수료 차감 후 순수익.",
+    ),
+}
+
+
+def _home_lang(raw):
+    """Base language code from a ?lang= value, or 'en' when unsupported."""
+    code = str(raw or "").strip().lower().replace("_", "-").split("-")[0]
+    return code if code in HOME_SEO else "en"
+
+
 @app.get("/")
 def home():
-    return send_from_directory(".", "index.html")
+    page_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
+    with open(page_path, encoding="utf-8") as fh:
+        html = fh.read()
+    lang = _home_lang(request.args.get("lang"))
+    if lang != "en":
+        title, description = HOME_SEO[lang]
+        html = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", html, count=1, flags=re.S)
+        html = re.sub(
+            r'<meta name="description" content="[^"]*">',
+            f'<meta name="description" content="{esc(description)}">', html, count=1,
+        )
+        html = re.sub(
+            r'<meta property="og:title" content="[^"]*">',
+            f'<meta property="og:title" content="{esc(title)}">', html, count=1,
+        )
+        html = re.sub(
+            r'<meta property="og:description" content="[^"]*">',
+            f'<meta property="og:description" content="{esc(description)}">', html, count=1,
+        )
+        html = re.sub(
+            r'<meta property="og:locale" content="[^"]*">',
+            f'<meta property="og:locale" content="{HOME_OG_LOCALE[lang]}">', html, count=1,
+        )
+        html = re.sub(
+            r'<html lang="[^"]*">', f'<html lang="{HOME_HTML_LANG[lang]}">', html, count=1,
+        )
+        html = re.sub(
+            r'<link rel="canonical" href="[^"]*">',
+            f'<link rel="canonical" href="{SITE_URL}/?lang={lang}">', html, count=1,
+        )
+    return Response(html, mimetype="text/html")
 
 
 @app.get("/ads.txt")
@@ -459,10 +562,27 @@ TRADEMARK_NOTE = (
 GUIDES = {
     "rolex-datejust-26mm-vs-31mm": {
         "brand": "Rolex",
-        "title": "Rolex Datejust 26mm vs. 31mm Resale Value Guide",
-        "desc": "Compare Rolex Datejust 26mm and 31mm resale prices, dial options, and what each size retains of retail.",
+        "title": "Rolex Datejust 26mm vs. 31mm Resale Value (2026–2027)",
+        "seo_title": "Rolex Datejust 26mm vs. 31mm Resale Value (2026–2027)",
+        "desc": "Rolex Datejust 31mm resale $12,200 vs. $9,550 retail (128%); 28mm $10,400 (111%); 26mm $7,100 (87% of $8,200). 2026–2027 values + live comps & fee calculator.",
         "kicker": "Watches · Case size",
-        "body": "<p>Case diameter is one of the biggest drivers of Rolex Datejust secondary-market pricing, and so is production status. The classic <strong>26mm</strong> (discontinued in favour of 28mm) is still the cheapest way into the model, but it now trades well below its last list price, while the current <strong>28mm</strong> and mid-size <strong>31mm</strong> fetch at or above the boutique sticker because so few reach the counter. The 31mm carries the strongest unisex demand of the three—especially with fluted bezels, Jubilee bracelets, and mother-of-pearl or motif dials.</p><p>Always verify the reference number, serial engraving, and original warranty card before pricing or purchasing: a 26mm and a 28mm look alike in a photo and are priced differently.</p>",
+        "updated": "2026-12-17",
+        "quick_answer": "<strong>The short answer.</strong> The Datejust 31mm holds value best: it asks about $12,200 against $9,550 new (128%), and the Lady-Datejust 28mm asks $10,400 against $9,350 (111%). The discontinued 26mm trades below its last retail — about $7,100 against $8,200 (87%) for a steel fluted-bezel example, or $7,600 with a diamond dial.",
+        "faq_heading": "Rolex Datejust 26mm vs. 31mm resale: common questions",
+        "faq": [
+            ("What is the Rolex Datejust 26mm resale value?",
+             "About $7,100 for a steel ref. 179174 with a white-gold fluted bezel and Jubilee bracelet — 87% of its last listed $8,200 retail. The mother-of-pearl diamond-dial 26mm asks near $7,600, 72% of $10,600."),
+            ("What is the Rolex Datejust 31mm resale value in 2026–2027?",
+             "About $12,200 for a steel ref. 278274 with a fluted bezel on a Jubilee bracelet, against $9,550 retail — 128% of list. Current steel Datejusts trade above boutique price because allocation is short; pre-owned dealers ask a further 5–8% above this figure."),
+            ("Is the Datejust 26mm or 31mm worth more?",
+             "The 31mm, by a wide margin: $12,200 resale against $7,100 for the 26mm. The 31mm wears like a modern everyday watch and pulls both women and men, while the 26mm is a narrower vintage-adjacent size."),
+            ("Does the Lady-Datejust 28mm hold its value?",
+             "Yes — about $10,400 against $9,350 new (111%) in steel, and $14,600 against $13,000 (112%) in two-tone steel and 18k yellow gold, both with a fluted bezel and Jubilee bracelet."),
+            ("Which Datejust bezel and bracelet resell best?",
+             "A fluted bezel on a Jubilee bracelet is the configuration the market prices highest. Smooth bezels and Oyster bracelets typically cost 5–8 points of retention."),
+        ],
+        "related": ["omega-speedmaster-resale-guide", "cartier-panthere-resale", "patek-philippe-aquanaut-nautilus-resale", "omega-speedmaster-resale"],
+        "body": "<p>Case diameter is one of the biggest drivers of Rolex Datejust secondary-market pricing, and so is production status. The classic <strong>26mm</strong> (discontinued in favour of 28mm) is still the cheapest way into the model, but it now trades well below its last list price, while the current <strong>28mm</strong> and mid-size <strong>31mm</strong> fetch at or above the boutique sticker because so few reach the counter. The 31mm carries the strongest unisex demand of the three—especially with fluted bezels, Jubilee bracelets, and mother-of-pearl or motif dials.</p><p>Always verify the reference number, serial engraving, and original warranty card before pricing or purchasing: a 26mm and a 28mm look alike in a photo and are priced differently.</p><p>To price a specific watch against today's market, <a href=\"/\">scan a photo in the free valuation tool</a> or use the condition and completeness checklists in the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
         "drivers": [
             ("Size first.", "The 31mm wears like a modern everyday watch and pulls both women and men; the 26mm is now a vintage-adjacent size, so its buyer pool is narrower."),
             ("Bracelet and bezel.", "A fluted bezel on a Jubilee bracelet is the configuration the market prices highest. Smooth bezels and Oyster bracelets typically cost 5–8 points of retention."),
@@ -482,9 +602,12 @@ GUIDES = {
     },
     "chanel-classic-flap-sizes": {
         "brand": "Chanel",
-        "title": "Chanel Classic Flap Size & Resale Retention (Mini, Small, Medium, Jumbo)",
-        "desc": "See how Chanel Classic Flap sizes — Mini, Small, Medium and Jumbo — hold value, and why caviar beats lambskin on retention.",
+        "title": "Chanel Classic Flap Resale Value by Size (2026–2027)",
+        "seo_title": "Chanel Classic Flap Resale Value by Size (2026–2027)",
+        "desc": "Chanel Classic Flap resale: Mini Rectangular $5,900 (105% of $5,600), Small $8,500 (75% of $11,300), Medium $8,200 (70%), Jumbo $7,200 (57%). 2026–2027 values.",
         "kicker": "Handbags · Size ladder",
+        "updated": "2026-12-17",
+        "related": ["chanel-boy-bag-vs-classic-flap", "hermes-birkin-vs-kelly-resale", "dior-lady-dior-sizes-resale", "goyard-saint-louis-resale"],
         "body": "<p>Chanel Classic Flap resale values vary sharply by size and leather. <strong>Small</strong> and <strong>Medium/Large</strong> caviar leather flaps consistently achieve the highest liquidity, while <strong>Mini Rectangular</strong> bags often trade near or above retail due to boutique scarcity. Larger <strong>Jumbo</strong> flaps tend to sell at a steeper discount relative to current retail.</p><p>The Mini sizes sit on their own price ladder: after Chanel's 2 April 2026 increase a Mini Rectangular is $5,600 at retail against $11,300 for a Small, so a percentage quoted for a Mini is not comparable with one for the larger sizes. It is cheaper new than any double-flap, and the secondary market pays a premium for it anyway.</p><p>Retention tracks scarcity more than price: the harder a size is to buy in boutique, the closer it trades to retail on the secondary market.</p>",
         "drivers": [
             ("Scarcity, not size.", "Mini sizes are rarely stocked, so they clear at or above retail even though they cost less than a Medium."),
@@ -505,10 +628,25 @@ GUIDES = {
     },
     "cartier-panthere-resale": {
         "brand": "Cartier",
-        "title": "Cartier Panthère Small vs. Medium Resale Price Benchmark",
-        "desc": "Compare Cartier Panthère Small vs. Medium resale prices, vintage vs. post-2017 solid-link models, and steel vs. two-tone value retention.",
+        "title": "Cartier Panthère Resale Value 2026–2027: Small vs. Medium",
+        "seo_title": "Cartier Panthère Resale Value 2026–2027: Small vs. Medium",
+        "desc": "Cartier Panthère Small steel resale $4,600 vs. $5,300 new (87%); Medium $5,300 (85%); two-tone $8,200 (82%). 2026–2027 + live comps & fee calculator.",
         "kicker": "Watches · Bracelet watch",
-        "body": "<p>The <strong>Panthère de Cartier</strong> holds value best in recent post-2017 production (updated solid-link bracelet) compared to 1990s vintage examples that may show bracelet stretch. Two-tone steel/18k yellow gold and full 18k gold models command higher absolute resale prices—the two-tone Small is now $10,000 new, so its gold content sets a floor under used examples—while stainless steel offers the fastest turnover.</p><p><a href=\"https://sovrn.co/zcidgw0\" target=\"_blank\" rel=\"sponsored noopener\">Browse authenticated Cartier Panthère comps on The RealReal →</a></p>",
+        "updated": "2026-12-17",
+        "quick_answer": "<strong>The short answer.</strong> A steel Panthère Small asks about $4,600 against $5,300 retail (87%) and the steel Medium $5,300 against $6,250 (85%). Two-tone versions keep about 82% — $8,200 for the Small against $10,000 new — and the full 18k gold Small asks near $22,500. Post-2017 solid-link examples hold far more than 1990s models.",
+        "faq_heading": "Cartier Panthère resale value: common questions",
+        "faq": [
+            ("What is the Cartier Panthère resale value in 2026?",
+             "The steel Small (WSPN0013) asks about $4,600 against $5,300 retail (87%) and the steel Medium (WSPN0015) about $5,300 against $6,250 (85%). Two-tone Small asks near $8,200 against $10,000 (82%), and the full 18k gold Small near $22,500 against $28,100 (80%)."),
+            ("Is the Cartier Panthère Small or Medium worth more?",
+             "The Medium carries the higher absolute price — about $5,300 against $4,600 for the steel versions — while the Small keeps a slightly higher share of retail (87% vs. 85%) and is the more liquid size."),
+            ("Do 1990s Cartier Panthère watches hold value?",
+             "Less than post-2017 examples. A 1990s steel-and-gold Small with the older link construction and bracelet stretch trades around $3,600, against $8,200 for a current two-tone Small. The solid-link bracelet introduced after 2017 is the version buyers pay for."),
+            ("Which Cartier Panthère metal holds value best?",
+             "Stainless steel keeps the highest retention at 85%–87% of retail and sells fastest. Two-tone steel and 18k yellow gold holds 82% and has a gold floor under it; full 18k yellow gold has the highest absolute resale value at about $22,500."),
+        ],
+        "related": ["cartier-love-bracelet-resale", "tiffany-hardwear-vs-cartier-juste-un-clou", "rolex-datejust-26mm-vs-31mm", "van-cleef-alhambra-resale-value"],
+        "body": "<p>The <strong>Panthère de Cartier</strong> holds value best in recent post-2017 production (updated solid-link bracelet) compared to 1990s vintage examples that may show bracelet stretch. Two-tone steel/18k yellow gold and full 18k gold models command higher absolute resale prices—the two-tone Small is now $10,000 new, so its gold content sets a floor under used examples—while stainless steel offers the fastest turnover.</p><p><a href=\"https://sovrn.co/zcidgw0\" target=\"_blank\" rel=\"sponsored noopener\">Browse authenticated Cartier Panthère comps on The RealReal →</a></p><p>To price a specific watch, <a href=\"/\">scan a photo in the free valuation tool</a> or work through the condition checks in the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
         "drivers": [
             ("Bracelet generation.", "Post-2017 solid-link bracelets are the version the market wants; 1990s examples with stretch trade well below current references."),
             ("Metal mix.", "Steel sells fastest and now resells within about 15% of its $5,300–$6,250 list; two-tone is the volume leader and holds a gold floor, and full 18k gold carries the highest absolute resale value."),
@@ -530,10 +668,11 @@ GUIDES = {
     "hermes-birkin-vs-kelly-resale": {
         "brand": "Hermès",
         "title": "Hermès Birkin vs. Kelly Price (2026–2027): 25, 28, 30 & 35 Compared",
-        "seo_title": "Hermès Birkin vs. Kelly Price (2026–2027): 25, 30 & 35 Resale",
-        "desc": "A Birkin 25 asks near $27,000 pre-owned against $13,500 retail; a Kelly 25 near $23,000. See Birkin vs. Kelly price by size — 25, 28, 30, 35 — for 2026–2027.",
+        "seo_title": "Birkin vs. Kelly Price (2026–2027): Kelly Resale Value by Size",
+        "h1": "Hermès Birkin vs. Kelly Price (2026–2027): Kelly Resale Value by Size",
+        "desc": "Hermès Kelly 25 resale value $23,000 (168% of $13,700 new); Birkin 25 $27,000 (200%). 2026–2027 prices by size 25–35 — live comps + fee calculator.",
         "kicker": "Handbags · Premium tiers",
-        "updated": "2026-12-15",
+        "updated": "2026-12-17",
         "quick_answer": "<strong>The short answer.</strong> New, the two are within $200 of each other: a Birkin 25 is $13,500 and a Kelly 25 $13,700 on the January 2026 US price list. Pre-owned, the Birkin carries the bigger premium — a Togo Birkin 25 asks near $27,000 against about $23,000 for a Kelly 25 Sellier. Below 30 cm both run 135%–200% of retail; at 35 cm the premium nearly disappears.",
         "body": "<p><strong>Hermès Birkin vs. Kelly price</strong> is less a question of the boutique sticker than of what the secondary market will pay. New, the two silhouettes sit within a few hundred dollars of each other; pre-owned, the gap is thousands. In December 2026 a Birkin 25 in Togo lists at $13,500 and asks near $27,000 second-hand — roughly twice retail — while a Kelly 25 Sellier lists at $13,700 and asks near $23,000. That 200% versus 168% split is the core of the comparison: the Birkin commands the larger premium, and both give it up above 30 cm.</p><p>Size decides the rest. Smaller proportions — the <strong>Birkin 25</strong> and <strong>Kelly 25/28</strong> — carry premiums of roughly 135%–200% of the January 2026 retail in neutral colours (Noir, Gold, Etoupe) with gold hardware. From 32–35 cm the premium narrows to a few points above current retail: a Birkin 35 asks near $17,700 against $16,300 new, and a Kelly 32 near $19,000 against $16,600. Larger <strong>Birkin 35</strong> and <strong>Kelly 32</strong> bags trade closer to the sticker because they are the sizes Hermès actually lets reach the shelf, and the market prices what it can buy.</p><p>Construction and leather move the rest. Sellier Kellys (structured, Epsom) still hold a premium over Retourné in the same size, even though the January 2026 increase priced both constructions identically at $13,700 for a Kelly 25 and $14,400 for a Kelly 28. Togo and Epsom in Noir, Gold or Etoupe with gold hardware is the configuration the market pays most for; Box leather and exotic skins sit outside these benchmarks. To price one bag rather than a category, <a href=\"/\">scan a photo in the free valuation tool</a> or work through the condition checks in the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
         "drivers_heading": "What moves the Birkin and Kelly price",
@@ -557,6 +696,8 @@ GUIDES = {
         },
         "faq_heading": "Hermès Birkin vs. Kelly price: common questions",
         "faq": [
+            ("What is the Hermès Kelly resale value in 2026?",
+             "A Kelly 25 Sellier in Epsom asks about $23,000 — 168% of its $13,700 January 2026 retail. The Kelly 28 Sellier asks near $19,500 (135% of $14,400) and the Kelly 32 near $19,000 (114% of $16,600). These are December 2026 pre-owned asking levels for neutral colours with gold hardware and a full set."),
             ("Is a Birkin or a Kelly more expensive?",
              "At the boutique they cost about the same: a Birkin 25 is $13,500 and a Kelly 25 $13,700 on the January 2026 US price list. Pre-owned, the Birkin 25 is clearly the dearer bag — Togo examples ask near $27,000 against about $23,000 for a Kelly 25 Sellier."),
             ("What is a Birkin 25 worth in 2026–2027?",
@@ -568,13 +709,34 @@ GUIDES = {
             ("Why does a Birkin 25 resell at twice retail?",
              "Because Hermès does not sell them off the shelf. Small Birkins reach the boutique rarely and are usually offered against a purchase history, so the sticker sits far below what a buyer will pay to skip the wait — and the secondary market clears near double it. The premium narrows as the size grows and availability improves."),
         ],
+        "related": ["louis-vuitton-neverfull-resale-value", "chanel-classic-flap-sizes", "goyard-saint-louis-resale", "dior-lady-dior-sizes-resale"],
     },
     "louis-vuitton-neverfull-resale-value": {
         "brand": "Louis Vuitton",
-        "title": "Louis Vuitton Neverfull PM vs. MM vs. GM Resale Price & Date Codes",
-        "desc": "Benchmark Louis Vuitton Neverfull PM, MM, and GM resale prices, pouch inclusion value, and pre-2021 date codes vs. microchips.",
+        "title": "Louis Vuitton Neverfull Resale Value (2026–2027): MM vs. GM",
+        "seo_title": "Louis Vuitton Neverfull Resale Value 2026–2027: MM vs. GM",
+        "h1": "Louis Vuitton Neverfull MM vs. GM Resale Value (2026–2027)",
+        "desc": "LV Neverfull MM resale $1,700 vs. $2,240 new (76%); GM $1,650 (71%), PM $1,600. 2026–2027 values, pouch & date codes — live comps + fee calculator.",
         "kicker": "Handbags · Everyday tote",
-        "body": "<p>The <strong>Neverfull MM</strong> in Monogram or Damier Ebène is one of the fastest-moving bags on the secondary market, typically retaining 70%–80% of the $2,160–$2,310 retail when the matching pochette is included. Missing the pochette or heavy vachetta patina reduces resale offers by $300–$400. Pieces made before March 2021 carry stamped date codes, while newer bags use embedded NFC microchips.</p>",
+        "updated": "2026-12-17",
+        "quick_answer": "<strong>The short answer.</strong> A Monogram Neverfull MM with its pochette asks about $1,700 — 76% of the $2,240 December 2026 retail. The GM asks $1,650 (71% of $2,310) and the PM $1,600 (74% of $2,160); an MM missing its pochette drops to about $1,300 (58%), because the pouch alone is worth $300–$400.",
+        "faq_heading": "Louis Vuitton Neverfull resale: common questions",
+        "faq": [
+            ("What is the Louis Vuitton Neverfull MM resale value in 2026?",
+             "$1,700 for a Monogram Neverfull MM with the matching pochette — 76% of the $2,240 December 2026 retail. Damier Ebène asks about $1,660 (74%), and an MM without its pochette falls to about $1,300 (58%)."),
+            ("What is the Neverfull MM vs. GM resale price?",
+             "The MM asks about $1,700 (76% of $2,240) and the GM about $1,650 (71% of $2,310) with pochette included. The GM is only about $50 cheaper second-hand despite costing $70 more new, so the MM is the more liquid size."),
+            ("What is the Neverfull PM resale value?",
+             "About $1,600 for a Monogram PM with pochette, against $2,160 retail (74%). It is the smallest of the three and keeps slightly more of retail than the GM."),
+            ("How much does the Neverfull pochette add to resale?",
+             "$300–$400. A Monogram MM with the pochette asks near $1,700; the same bag without it drops to about $1,300 (58% of retail), so the pouch is the first thing buyers check."),
+            ("Does the Louis Vuitton Neverfull hold its value?",
+             "Reasonably — 70%–80% of retail for a Monogram or Damier Ebène example with the pochette, light even vachetta and a clean interior. Heavy patina, corner rub or ink marks remove a further $200–$400."),
+            ("How do I date a Neverfull — date code or microchip?",
+             "Neverfulls made before March 2021 carry a stamped date code; newer bags use an embedded NFC microchip. Either is fine — buyers use it to date the piece and confirm the model year."),
+        ],
+        "related": ["goyard-saint-louis-resale", "dior-lady-dior-sizes-resale", "prada-re-edition-nylon-resale", "hermes-birkin-vs-kelly-resale"],
+        "body": "<p>The <strong>Neverfull MM</strong> in Monogram or Damier Ebène is one of the fastest-moving bags on the secondary market, typically retaining 70%–80% of the $2,160–$2,310 retail when the matching pochette is included. Missing the pochette or heavy vachetta patina reduces resale offers by $300–$400. Pieces made before March 2021 carry stamped date codes, while newer bags use embedded NFC microchips.</p><p>To price a specific bag or check the pouch and vachetta against today's market, <a href=\"/\">scan a photo in the free valuation tool</a> or use the checklists in the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
         "drivers": [
             ("Pochette inclusion.", "The matching zip pouch is worth roughly $300–$400 on its own and is the single easiest discount a buyer will argue for when it is missing."),
             ("Vachetta condition.", "Pale honey vachetta is the ideal; dark patina, water marks and ink stains pull offers down quickly on an otherwise simple bag."),
@@ -594,9 +756,12 @@ GUIDES = {
     },
     "cartier-love-bracelet-resale": {
         "brand": "Cartier",
-        "title": "Cartier Love Bracelet Classic vs. Small Resale Value & Sizing Guide",
-        "desc": "Compare Cartier Love Bracelet Classic vs. Small (SM) resale retention, screw system eras, and diamond-set pricing.",
+        "title": "Cartier Love Bracelet Resale Value 2026–2027: Classic vs. Small",
+        "seo_title": "Cartier Love Bracelet Resale Value 2026–2027: Classic vs. Small",
+        "desc": "Cartier Love Classic resale $6,250 vs. $7,950 new (79%); Love Small $4,200 of $5,300 (79%); 4-diamond Classic $8,300 of $13,100 (63%). 2026–2027 values.",
         "kicker": "Jewelry · Icon bangle",
+        "updated": "2026-12-17",
+        "related": ["cartier-panthere-resale", "tiffany-hardwear-vs-cartier-juste-un-clou", "van-cleef-alhambra-resale-value", "rolex-datejust-26mm-vs-31mm"],
         "body": "<p>The <strong>Classic Cartier Love Bracelet</strong> (6.1mm width) retains roughly 77%–79% of the current $7,950 list in yellow or rose gold, especially in popular sizes 16–18 with the original screwdriver, box, and certificate. The <strong>Small (SM)</strong> hinged version offers easier daily wear and strong liquidity, while diamond-paved models generally resell at a wider discount to retail.</p>",
         "drivers": [
             ("Classic before Small.", "The 6.1mm Classic is the recognised form of the bracelet and keeps a slightly firmer percentage than the hinged Small."),
@@ -617,9 +782,12 @@ GUIDES = {
     },
     "omega-speedmaster-resale-guide": {
         "brand": "Omega",
-        "title": "Omega Speedmaster Moonwatch Hesalite vs. Sapphire Resale Guide",
-        "desc": "Compare Omega Speedmaster Professional Moonwatch Hesalite vs. Sapphire Sandwich resale prices across 1861 and 3861 calibers.",
+        "title": "Omega Speedmaster Resale 2026–2027: Hesalite vs. Sapphire",
+        "seo_title": "Omega Speedmaster Resale 2026–2027: Hesalite vs. Sapphire",
+        "desc": "Omega Speedmaster Moonwatch resale: Hesalite 3861 $6,300 vs. $7,800 new (81%); Sapphire $7,200 of $9,000 (80%); 1861 Hesalite $4,300. 2026–2027 values.",
         "kicker": "Watches · Chronograph",
+        "updated": "2026-12-17",
+        "related": ["omega-speedmaster-resale", "rolex-datejust-26mm-vs-31mm", "patek-philippe-aquanaut-nautilus-resale", "cartier-panthere-resale"],
         "body": "<p>The <strong>Omega Speedmaster Professional Moonwatch</strong> with Caliber 3861 (Co-Axial Master Chronometer) commands higher resale prices than earlier 1861 references. The <strong>Sapphire Sandwich</strong> version trades higher in absolute dollars, while the classic <strong>Hesalite</strong> model often sees brisk collector demand as a percentage of retail—especially as a full set with box and pictograms.</p>",
         "drivers": [
             ("Movement generation.", "The 3861 (2021+) is the current, METAS-certified reference and holds a firmer price than the discontinued 1861."),
@@ -641,10 +809,10 @@ GUIDES = {
     "van-cleef-alhambra-resale-value": {
         "brand": "Van Cleef & Arpels",
         "title": "Van Cleef & Arpels Resale Value (2026–2027): What Alhambra Retains",
-        "seo_title": "Van Cleef & Arpels Resale Value (2026–2027): Alhambra 95–105%",
-        "desc": "Van Cleef & Arpels Alhambra resells at 95%–105% in 2026–2027: a mother-of-pearl 5-motif asks $5,600 against $5,350 new. Onyx, Holiday values inside.",
+        "seo_title": "Van Cleef & Arpels Alhambra Resale Value (2026–2027): 95–105%",
+        "desc": "Van Cleef & Arpels Alhambra resale value: 95%–105% in 2026–2027 — 5-motif MOP $5,600 vs. $5,350 new; onyx $5,400 vs. $5,100. Live comps & fee calculator.",
         "kicker": "Jewelry · Motif collection",
-        "updated": "2026-12-15",
+        "updated": "2026-12-17",
         "quick_answer": "<strong>The short answer.</strong> Yes — Van Cleef &amp; Arpels Vintage Alhambra holds value better than almost anything else in fine jewelry. With box and certificate, a mother-of-pearl 5-motif bracelet asks about $5,600 against $5,350 new (105%), the onyx version $5,400 against $5,100 (106%). Guilloché gold and the 10-motif necklace sit a little under retail, while limited Holiday pendants trade far above.",
         "body": "<p><strong>Van Cleef &amp; Arpels resale value</strong> at the end of 2026 is unusually strong for fine jewelry. The Vintage Alhambra line — above all the 5-motif bracelet and single-motif pendant in 18k yellow gold with White Mother of Pearl or Black Onyx — trades at or slightly above current retail with box and certificate, at roughly 95%–105%. Van Cleef has raised US prices faster than the secondary market has adjusted: the 5-motif mother-of-pearl bracelet went from $4,200 in January 2024 to $5,350 today, and used pieces have followed the sticker up.</p><p>The line is not uniform, so a single percentage misleads. A mother-of-pearl 5-motif asks near $5,600 (105% of the $5,350 retail) and onyx near $5,400 (106% of $5,100); guilloché gold carries a higher sticker the used market has not caught up with, at about 95% of $7,250. The 10-motif necklace retains 97% and the single-motif pendant 102%. Limited Holiday pendants are the exception, trading well above boutique retail: a past release that sold for $3,400 asks near $5,000 today.</p><p>Stone, motif count and paperwork explain the differences, and condition decides the rest. To price one piece instead of a category, <a href=\"/\">scan a photo in the free valuation scanner</a> or take the inspection checklists from the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
         "drivers_heading": "What moves Van Cleef resale value",
@@ -668,6 +836,8 @@ GUIDES = {
         },
         "faq_heading": "Van Cleef & Arpels resale value: common questions",
         "faq": [
+            ("What is the Van Cleef & Arpels Alhambra resale value?",
+             "The Vintage Alhambra 5-motif bracelet asks 95%–106% of its December 2026 retail: about $5,600 with mother-of-pearl against $5,350 new, $5,400 with onyx against $5,100, and $6,900 in guilloché against $7,250. The single-motif pendant asks near $3,200 (102%), the 10-motif necklace near $9,900 (97%), and a limited Holiday pendant can run far above retail."),
             ("Does Van Cleef & Arpels hold its resale value?",
              "Yes — better than most fine jewelry. With box and certificate, the Vintage Alhambra 5-motif bracelet in mother-of-pearl or onyx asks 105%–106% of its December 2026 retail price. The 10-motif necklace sits around 97% and the guilloché 5-motif around 95% of a higher sticker."),
             ("How much is a Van Cleef Alhambra bracelet worth in 2026?",
@@ -679,13 +849,17 @@ GUIDES = {
             ("Are Van Cleef prices still going up?",
              "They have been. The 5-motif mother-of-pearl bracelet went from $4,200 in January 2024 to $5,350 in December 2026, and used prices followed the sticker up. Because the secondary market lags the boutique, a piece bought before an increase can resell at or above what was paid for it."),
         ],
+        "related": ["tiffany-hardwear-vs-cartier-juste-un-clou", "cartier-love-bracelet-resale", "cartier-panthere-resale", "hermes-birkin-vs-kelly-resale"],
     },
     "chanel-boy-bag-vs-classic-flap": {
         "brand": "Chanel",
         "image": "chanel-boy-vs-flap",
-        "title": "Chanel Boy Bag vs. Classic Flap: Size & Resale Value",
-        "desc": "Compare Chanel Boy Bag and Classic Flap prices by size, and see why the Boy keeps a smaller share of retail even as the price gap widens.",
+        "title": "Chanel Boy Bag vs. Classic Flap Resale Value (2026–2027)",
+        "seo_title": "Chanel Boy Bag vs. Classic Flap Resale Value (2026–2027)",
+        "desc": "Chanel Classic Flap Medium resale $8,200 vs. $11,700 new (70%); Boy Bag Old Medium $4,100 of $7,400 (55%) — the Flap keeps far more. 2026–2027 values.",
         "kicker": "Handbags · Two icons",
+        "updated": "2026-12-17",
+        "related": ["chanel-classic-flap-sizes", "hermes-birkin-vs-kelly-resale", "dior-lady-dior-sizes-resale", "bottega-veneta-jodie-resale"],
         "body": "<p>After Chanel's April 2026 increase the two lines live in different price worlds. A <strong>Medium Classic Flap</strong> retails at $11,700 while a <strong>Medium Boy</strong> sits at $7,400 — the Boy costs roughly 63% of the Flap, a $4,300 gap. The secondary market follows that logic rather than resisting it: the Flap in black caviar with gold hardware clears at roughly seven dollars in ten of retail ($8,500 for a Small, $8,200 for a Medium, $7,200 for a Jumbo), while the Boy lands nearer half at around $3,600 to $4,200, because Chanel prices the Flap as a scarcity asset and the Boy as a fashion product.</p><p>Within each line, size decides liquidity. Small and Medium Flaps have the deepest buyer pool; on the Boy side the discontinued <strong>Old Medium</strong> (about 25 cm) is the size resellers ask for, and the Large trades softest. Hardware finish matters more on the Boy — ruthenium and aged-gold chains hide wear, bright gold shows it.</p>",
         "drivers": [
             ("Scarcity, not size.", "The Flap is repriced as an investment piece and buyers pay for it second-hand; the Boy follows seasonal fashion cycles, so its resale tracks demand for the look rather than the sticker."),
@@ -708,9 +882,12 @@ GUIDES = {
     "omega-speedmaster-resale": {
         "brand": "Omega",
         "image": "omega-speedmaster",
-        "title": "Omega Speedmaster Moonwatch Resale Value: Vintage vs. Modern",
-        "desc": "Compare Omega Speedmaster resale across the vintage 145.022, the 3570.50 and the current 3861 Moonwatch — and what originality adds to a vintage example.",
+        "title": "Omega Speedmaster Resale Value 2026–2027: Vintage vs. Modern",
+        "seo_title": "Omega Speedmaster Resale Value 2026–2027: Vintage vs. Modern",
+        "desc": "Vintage Omega Speedmaster 145.022 resale $5,400 with original dial and bezel, $3,100 with service parts; modern 3861 $6,300 vs. $7,800 new (81%). 2026–2027.",
         "kicker": "Watches · Chronograph",
+        "updated": "2026-12-17",
+        "related": ["omega-speedmaster-resale-guide", "rolex-datejust-26mm-vs-31mm", "patek-philippe-aquanaut-nautilus-resale", "cartier-panthere-resale"],
         "body": "<p>The Speedmaster is one of the few icons you can still buy below retail. A current <strong>3861 Moonwatch</strong> with hesalite crystal lists at $7,800 on the bracelet, and clean pre-owned examples trade around $6,300–$6,700 — roughly 15–20% below list for a watch that looks and runs the same. The discontinued <strong>1861</strong> generation sits lower still, at $3,500–$4,300 for the hesalite reference.</p><p>Vintage is a different market. A calibre 861 <strong>145.022</strong> sells at auction for roughly $3,000–$5,900, while dealers ask $7,400–$9,000 for the same reference — a 40–60% spread that makes asking prices a poor guide to value. The money in a vintage Speedmaster is in originality: an original DON bezel, stepped dial and correct seahorse caseback lift a 145.022 well above a later example wearing service-replacement parts.</p>",
         "drivers": [
             ("Originality over age.", "On a 145.022 the dial, hands, bezel and pushers carry most of the value. A service-swapped bezel or relumed dial costs more than the age of the watch gains."),
@@ -733,10 +910,28 @@ GUIDES = {
     "bottega-veneta-jodie-resale": {
         "brand": "Bottega Veneta",
         "image": "bottega-jodie",
-        "title": "Bottega Veneta Jodie & Cassette: Mini, Teen & Small Resale",
-        "desc": "See how Bottega Veneta Jodie sizes — Mini, Teen (now Small) and Small (now Jodie) — and the Cassette hold value on the resale market.",
+        "title": "Bottega Veneta Jodie Resale Value 2026–2027: Mini vs. Small",
+        "seo_title": "Bottega Veneta Jodie Resale Value 2026–2027: Mini vs. Small",
+        "h1": "Bottega Veneta Jodie Resale Value (2026–2027): Mini, Small & Cassette",
+        "desc": "Bottega Veneta Mini Jodie resale $1,800 vs. $3,100 new (58%); Small $2,400 of $4,200 (57%); Padded Cassette 37%. 2026–2027 values + live comps & fee calculator.",
         "kicker": "Handbags · Woven leather",
-        "body": "<p>Bottega Veneta renamed the Jodie line in 2024, and resale listings still mix the old and new names: the <strong>Teen</strong> is now the <strong>Small</strong>, and the old <strong>Small</strong> is now simply the <strong>Jodie</strong>. Check the width on the receipt before comparing prices — a 26 cm Mini, a 36 cm Small and a 40 cm Jodie are three different markets.</p><p>The <strong>Mini Jodie</strong> is the most searched bag in the house at $3,100 retail, and it holds the best share of resale value in the house — around 58% — because it is the size buyers photograph and wear daily. The <strong>Cassette</strong> is the value trap: the padded version peaked in 2021 and has slid since; it costs $5,100 new and clears near $1,900, so a Lee-era Padded Cassette should be bought used, not new. Neutral colours — black, fondant, travertine — are the ones that resell.</p>",
+        "updated": "2026-12-17",
+        "quick_answer": "<strong>The short answer.</strong> The Mini Jodie holds value best: about $1,800 against $3,100 retail (58%), with the Small Jodie (formerly Teen) at $2,400 against $4,200 (57%) and the 40 cm Jodie at $2,600 against $5,100 (51%). The Padded Cassette is the weak spot at $1,900 against $5,100 (37%). Note the 2024 rename: Teen is now Small, and the old Small is now Jodie.",
+        "faq_heading": "Bottega Veneta Jodie resale: common questions",
+        "faq": [
+            ("What is the Bottega Veneta Jodie resale value in 2026?",
+             "The Mini Jodie asks about $1,800 against $3,100 retail (58%), the Small Jodie (formerly Teen) about $2,400 against $4,200 (57%), and the 40 cm Jodie (formerly Small) about $2,600 against $5,100 (51%). Neutral black with a clean Intrecciato weave sits at the top of each range."),
+            ("Does the Mini Jodie hold its value?",
+             "Best in the house — about 58% of its $3,100 retail, or $1,800, in black. It is the most searched and most photographed size, while a seasonal colour drops to about 48% ($1,600 of $3,300)."),
+            ("Is the Bottega Jodie Teen the same as the Small?",
+             "Yes — Bottega renamed the line in 2024. The Teen is now the Small (36 cm) and the old Small is now simply the Jodie (40 cm), alongside the 26 cm Mini. Check the width on the receipt before comparing prices."),
+            ("How much does a Bottega Padded Cassette resell for?",
+             "About $1,900 against $5,100 new — just 37% of retail. The padded weave peaked in 2021 and has slid since, so a Padded Cassette is a bag to buy used, not new. The standard Cassette keeps about 50% ($1,500 of $3,000)."),
+            ("Which Bottega Veneta Jodie colour resells best?",
+             "Black, fondant and travertine clear fastest and sit at the top of the range. Bright seasonal finishes and metallics sit longer and need a price concession — around 48% of retail on a Mini Jodie against 58% for black."),
+        ],
+        "related": ["dior-lady-dior-sizes-resale", "chanel-boy-bag-vs-classic-flap", "prada-re-edition-nylon-resale", "goyard-saint-louis-resale"],
+        "body": "<p>Bottega Veneta renamed the Jodie line in 2024, and resale listings still mix the old and new names: the <strong>Teen</strong> is now the <strong>Small</strong>, and the old <strong>Small</strong> is now simply the <strong>Jodie</strong>. Check the width on the receipt before comparing prices — a 26 cm Mini, a 36 cm Small and a 40 cm Jodie are three different markets.</p><p>The <strong>Mini Jodie</strong> is the most searched bag in the house at $3,100 retail, and it holds the best share of resale value in the house — around 58% — because it is the size buyers photograph and wear daily. The <strong>Cassette</strong> is the value trap: the padded version peaked in 2021 and has slid since; it costs $5,100 new and clears near $1,900, so a Lee-era Padded Cassette should be bought used, not new. Neutral colours — black, fondant, travertine — are the ones that resell.</p><p>To price a specific bag, <a href=\"/\">scan a photo in the free valuation tool</a> or work through the condition checks in the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
         "drivers": [
             ("Size and carry.", "The Mini Jodie is the volume seller and the easiest to price. The 40 cm Jodie needs a taller buyer and a longer sale."),
             ("Weave condition.", "Stretched or flattened Intrecciato at the handle, corner rub and darkened edges are what buyers inspect first, and each one is priced against."),
@@ -758,10 +953,27 @@ GUIDES = {
     "tiffany-hardwear-vs-cartier-juste-un-clou": {
         "brand": "Tiffany & Co. vs. Cartier",
         "image": "hardwear-vs-juc",
-        "title": "Tiffany HardWear vs. Cartier Juste un Clou Resale Guide",
-        "desc": "Compare Tiffany HardWear link bracelets and the Cartier Juste un Clou: retail prices, resale retention and which gold bracelet keeps more of what you paid.",
+        "title": "Tiffany vs. Cartier Resale Value (2026–2027): HardWear vs. Juste un Clou",
+        "seo_title": "Tiffany vs. Cartier Resale 2026–2027: HardWear vs. Juste un Clou",
+        "desc": "Tiffany HardWear keeps 57% ($4,300 of $7,500); Cartier Juste un Clou Small 77% ($3,200 of $4,180). 2026–2027 resale + live comps & fee calculator.",
         "kicker": "Jewelry · Gold bracelets",
-        "body": "<p>These two bracelets compete for the same wrist and behave very differently once they leave the boutique. A <strong>Tiffany HardWear Small Link</strong> bracelet in 18k yellow gold retails at $7,500, while the <strong>Cartier Juste un Clou Small</strong> in the same metal is $4,180. You are paying HardWear for design weight and volume; you are paying Cartier for a recognised icon whose price tracks gold weight and demand.</p><p>On resale the Juste un Clou keeps roughly 70–80% of retail, HardWear closer to 55%. Diamond-set versions of both widen the discount, because the premium sits in the stones rather than the gold. Buy the plainer models if retention matters, and always check the closure: Juste un Clou is sold with two closure systems, and a bracelet sized for one cannot be adjusted to the other.</p>",
+        "updated": "2026-12-17",
+        "quick_answer": "<strong>The short answer.</strong> Cartier holds more value: the Juste un Clou Small resells at about $3,200 against $4,180 retail (77%), and the Classic at $6,400 against $9,300 (69%). Tiffany HardWear keeps closer to 55% across the line — the Small Link asks $4,300 against $7,500 (57%). Plain gold versions beat diamond-set ones in both houses.",
+        "faq_heading": "Tiffany vs. Cartier resale: common questions",
+        "faq": [
+            ("Tiffany vs. Cartier: which holds more value?",
+             "Cartier. The Juste un Clou Small asks about $3,200 — 77% of its $4,180 retail — and the Classic about $6,400 of $9,300 (69%). Tiffany HardWear keeps 54%–57% across the line: the Small Link asks about $4,300 against $7,500 (57%), the Micro $2,600 of $4,800 (54%)."),
+            ("How much is a Tiffany HardWear Small Link bracelet resale?",
+             "About $4,300 in 18k yellow gold — 57% of the $7,500 retail. The Medium Link asks near $5,600 of $9,900 (57%), the Micro $2,600 of $4,800 (54%) and the Large $8,900 of $16,200 (55%)."),
+            ("What is the Cartier Juste un Clou resale value?",
+             "The Small in 18k yellow gold asks about $3,200 (77% of $4,180), the Classic in 18k white gold about $6,400 (69% of $9,300), and the Small with diamond tips about $4,000 (68% of $5,850)."),
+            ("Does Tiffany HardWear hold its value?",
+             "Less than Cartier: roughly 54%–57% of retail. HardWear's premium is design weight and volume rather than gold weight, so the secondary market discounts it faster than the Juste un Clou."),
+            ("Why does the Cartier Juste un Clou keep more value?",
+             "Cartier prices the bracelet close to its gold weight and it is a recognised icon, so resale tracks the metal and demand. HardWear carries a larger design premium that the used market does not pay."),
+        ],
+        "related": ["cartier-love-bracelet-resale", "cartier-panthere-resale", "van-cleef-alhambra-resale-value", "rolex-datejust-26mm-vs-31mm"],
+        "body": "<p>These two bracelets compete for the same wrist and behave very differently once they leave the boutique. A <strong>Tiffany HardWear Small Link</strong> bracelet in 18k yellow gold retails at $7,500, while the <strong>Cartier Juste un Clou Small</strong> in the same metal is $4,180. You are paying HardWear for design weight and volume; you are paying Cartier for a recognised icon whose price tracks gold weight and demand.</p><p>On resale the Juste un Clou keeps roughly 70–80% of retail, HardWear closer to 55%. Diamond-set versions of both widen the discount, because the premium sits in the stones rather than the gold. Buy the plainer models if retention matters, and always check the closure: Juste un Clou is sold with two closure systems, and a bracelet sized for one cannot be adjusted to the other.</p><p>To price a specific bracelet, <a href=\"/\">scan a photo in the free valuation tool</a> or use the inspection checklists in the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
         "drivers": [
             ("Gold weight versus design premium.", "Cartier's pricing stays close to the metal and its resale follows; HardWear's premium is aesthetic, so the secondary market discounts it faster."),
             ("Size and liquidity.", "Juste un Clou sizes 16–18 move fastest; unusual sizes need a concession. HardWear links are sized by length, and the most common women's lengths sell first."),
@@ -784,9 +996,12 @@ GUIDES = {
     "prada-re-edition-nylon-resale": {
         "brand": "Prada",
         "image": "prada-re-edition",
-        "title": "Prada Re-Edition 2000 & 2005 Nylon: Resale Value & Demand",
-        "desc": "Compare Prada Re-Edition 2000 and 2005 Re-Nylon resale prices, what the removable chain, strap and pouch add, and what to check before buying.",
+        "title": "Prada Re-Edition 2000 vs. 2005 Resale Value (2026–2027)",
+        "seo_title": "Prada Re-Edition 2000 vs. 2005 Resale Value (2026–2027)",
+        "desc": "Prada Re-Edition 2000 resale $950 vs. $1,320 new (72%); Re-Edition 2005 $1,200 of $2,350 (51%), $1,390 with full set, $850 incomplete. 2026–2027 values.",
         "kicker": "Handbags · Nylon mini",
+        "updated": "2026-12-17",
+        "related": ["goyard-saint-louis-resale", "bottega-veneta-jodie-resale", "dior-lady-dior-sizes-resale", "louis-vuitton-neverfull-resale-value"],
         "body": "<p>The <strong>Re-Edition 2005</strong> in Re-Nylon retails at $2,350 and the <strong>Re-Edition 2000</strong> at $1,320, and the difference is almost entirely in three removable parts: the chain handle, the 85 cm adjustable strap and the zip pouch. Those parts account for roughly $960 of the 2005's price, which is why a 2005 missing one of them should be priced well below a complete example rather than a little below.</p><p>Resale is where the series is honest about itself. Used Re-Edition 2005 bags ask around $1,200 — roughly half of retail — and the 2000 holds a slightly better share because it has less to lose. Nylon corners, the zip pull and the enamel triangle are the wear points, and because the bag is widely copied, buy from a reseller that authenticates.</p>",
         "drivers": [
             ("Completeness.", "Chain, strap, pouch and key ring are the design. A 2005 without them loses a third of its value or more, not a few percent."),
@@ -809,9 +1024,12 @@ GUIDES = {
     "patek-philippe-aquanaut-nautilus-resale": {
         "brand": "Patek Philippe",
         "image": "patek-sport-watches",
-        "title": "Patek Philippe Aquanaut vs. Nautilus: Auction & Resale Benchmarks",
-        "desc": "Compare Patek Philippe Aquanaut 5167A with the Nautilus 5711/1A, 5712/1A and 5811/1G: retail, secondary-market price and how far each trades above list.",
+        "title": "Patek Philippe Aquanaut vs. Nautilus Resale (2026–2027)",
+        "seo_title": "Patek Philippe Aquanaut vs. Nautilus Resale (2026–2027)",
+        "desc": "Patek Nautilus 5711/1A resale $117,300 vs. $34,890 retail (336%); Aquanaut 5167A $72,400 of $27,257 (266%); 5811/1G $168,900. 2026–2027 values.",
         "kicker": "Watches · Integrated bracelet",
+        "updated": "2026-12-17",
+        "related": ["rolex-datejust-26mm-vs-31mm", "omega-speedmaster-resale", "omega-speedmaster-resale-guide", "cartier-panthere-resale"],
         "body": "<p>Almost nothing in Patek Philippe's sports families trades below retail. In December 2026 the steel <strong>Aquanaut 5167A</strong> listed at $27,257 and traded near $72,400 — about 2.7 times list. The discontinued steel <strong>Nautilus 5711/1A</strong>, last priced at $34,890, sat near $117,300, over three times its final retail, and its white-gold successor the <strong>5811/1G</strong> listed at $82,021 and traded around $168,900.</p><p>The premium is structural rather than sentimental: both lines are allocation-gated at authorised dealers, so very few pieces reach the open market. That makes the steel references the most volatile part of the catalogue, and it makes completeness matter. A watch sold with its certificate, setting pin and full box supports a materially higher figure than a naked example, and auction results are driven as much by set and provenance as by reference.</p>",
         "drivers": [
             ("Allocation, not demand alone.", "Neither line is freely orderable, so secondary price is set by how few pieces reach the market rather than by how many people want one."),
@@ -833,9 +1051,12 @@ GUIDES = {
     },
     "dior-lady-dior-sizes-resale": {
         "brand": "Dior",
-        "title": "Lady Dior Mini vs. Small vs. Medium Resale Value Guide",
-        "desc": "Compare Lady Dior Mini, Small (My ABCDior), and Medium cannage lambskin resale prices and strap value.",
+        "title": "Lady Dior Resale Value 2026–2027: Mini vs. Small vs. Medium",
+        "seo_title": "Lady Dior Resale Value 2026–2027: Mini vs. Small vs. Medium",
+        "desc": "Lady Dior Mini resale $3,700 vs. $5,500 new (67%); Small $4,000 of $6,200 (65%); Medium $2,700 of $6,700 (40%); missing strap $2,200. 2026–2027 values.",
         "kicker": "Handbags · Size ladder",
+        "updated": "2026-12-17",
+        "related": ["chanel-classic-flap-sizes", "bottega-veneta-jodie-resale", "goyard-saint-louis-resale", "louis-vuitton-neverfull-resale-value"],
         "body": "<p>Among <strong>Lady Dior</strong> sizes, the <strong>Mini</strong> and <strong>Small (My ABCDior)</strong> retain the highest percentage of retail on the secondary market—about two-thirds of today's $5,500 and $6,200 stickers—while the classic <strong>Medium</strong> sees far softer demand, clearing near 40% of its $6,700 list unless it is pristine and complete with shoulder strap, dust bag, and authenticity card.</p><p>Dior has raised the price of the Medium steadily—it was $4,900 in September 2020 and $6,500 in early 2025—while the used market for it has barely moved, which is why the size ladder inverts on the secondary market: the smaller and cheaper bags keep the larger share.</p>",
         "drivers": [
             ("Size.", "The Mini and Small keep the highest share of retail; the Medium is the one most often discounted on the secondary market."),
@@ -857,9 +1078,12 @@ GUIDES = {
     "goyard-saint-louis-resale": {
         "brand": "Goyard",
         "image": "goyard-saint-louis",
-        "title": "Goyard Saint Louis PM vs. GM Resale Value Guide",
-        "desc": "Compare Goyard Saint Louis PM and GM resale prices, colourway premiums from classic black to limited powder pink, and how corner wear and a missing pouch change the value.",
+        "title": "Goyard Saint Louis PM vs. GM Resale Value (2026–2027)",
+        "seo_title": "Goyard Saint Louis PM vs. GM Resale Value (2026–2027)",
+        "desc": "Goyard Saint Louis PM resale $2,295 vs. $1,890 retail (121%); GM $2,595 (125%); powder pink $4,095 of $2,540 (161%); white $1,795 (95%). 2026–2027.",
         "kicker": "Handbags · Size & colour",
+        "updated": "2026-12-17",
+        "related": ["louis-vuitton-neverfull-resale-value", "dior-lady-dior-sizes-resale", "prada-re-edition-nylon-resale", "hermes-birkin-vs-kelly-resale"],
         "body": "<p>The Saint Louis is the one Goyard that reliably sells for more used than new. In US boutiques the <strong>PM</strong> is $1,890 and the <strong>GM</strong> $2,080, yet the PM's median completed sale in the year to 6 December 2026 was <strong>$2,295</strong> across 1,918 US transactions — about 121% of retail — and the GM's <strong>$2,595</strong> across 1,187 sales, about 125%. The gap is supply rather than sentiment: Goyard keeps a short list of US counters, sells only personalised pieces through its site, and lets colours sell out for seasons at a time. Live asking prices run higher still — a median of $2,700 for the PM — so price against completed sales, not against what a consignment site is asking.</p><p>Size matters less than colour. The PM outsells the GM by roughly three to two and is the size most buyers want; the GM is 6 cm wider and 5 cm deeper, which makes it a laptop tote and a bulkier wear. Black is the deepest market at about <strong>$2,360</strong> for a PM; white is the weakest at about <strong>$1,795</strong>, because a pale canvas shows denim rub, soiling and edge wear that cannot be cleaned off. Special colours carry the premiums: grey, navy and burgundy behave like neutrals and trade at or above the classic level while they are current, green and sky blue run higher still — roughly $2,200 to $3,000 for a PM — and a scarce run such as powder pink has cleared near <strong>$4,095</strong>. A limited colourway also costs more new, about $2,540 for the PM, so compare the resale figure against the right sticker.</p><p>Then condition, which is unforgiving on this bag in a way it is not on a structured one. The Saint Louis is an open-top, unlined coated-canvas tote with thin calfskin handles and <strong>no leather on the corners</strong>, so the first things to go are the bottom corners and the handle edges — exactly the areas that separate an excellent example from a fair one, and a fair one gives up more than a third of the value of a new-condition bag. The removable pouch matters too: sold with its pouch, dust bag and receipt, a Saint Louis adds roughly 10–15% at any grade, and a bare bag is priced down. Personalised initials are the other trap — $190 from Goyard and worth $500–$1,000 more in some listings, but they narrow the buyer pool and make a bag slower to move. And if a boutique has your colour, buy it there: $1,890 sits about $400 below the used median.</p>",
         "drivers": [
             ("Supply, not hype.", "Goyard's US counter list is short, its site sells only personalised pieces, and colours disappear for seasons — so the used median beats the boutique price by $400 to $500."),
@@ -882,9 +1106,12 @@ GUIDES = {
     "looking-ahead-haute-couture-runway-trends": {
         "brand": "Trend report",
         "image": "looking-ahead-couture",
-        "title": "Looking Ahead: 2027 Runway & Haute Couture Trends",
-        "desc": "The colours, silhouettes and textures coming off the 2027 couture runway — burgundy, butter yellow, slate grey, metallic silver, bouclé and shearling — and which resale pieces they lift.",
+        "title": "2027 Runway & Haute Couture Trends: Resale Pieces to Watch",
+        "seo_title": "2027 Runway & Haute Couture Trends: Resale Pieces to Watch",
+        "desc": "2027 couture colours — burgundy, butter yellow, slate grey, metallic silver — and the resale pieces they lift: Kelly 25 at 168%, Chanel Mini 102%, Jodie 51%.",
         "kicker": "2027 trends · Color, texture, silhouette",
+        "updated": "2026-12-17",
+        "related": ["looking-ahead-new-york-paris-street-style", "hermes-birkin-vs-kelly-resale", "chanel-classic-flap-sizes", "bottega-veneta-jodie-resale"],
         "body": "<p>Runway colour moves into resale faster than any other signal, and the <strong>2027</strong> palette is unusually warm and unusually wearable: <strong>burgundy and oxblood</strong>, <strong>butter yellow</strong>, <strong>slate grey</strong> and <strong>metallic silver</strong>. The first three lift pieces already in a closet — a burgundy caviar flap, a butter-yellow Intrecciato Jodie, a grey cannage Lady Dior — because buyers can wear them with what they own. Metallic is the exception that pays: in a mini size it reads as an evening piece and clears above retail, while in a large bag it sits.</p><p>Silhouette and texture are where the 2027 risk sits. <strong>Sculptural, rounded shapes</strong> — the slouchy hobo, the soft knot handle — are the direction of travel and keep the Jodie family in demand. But <strong>bouclé and shearling</strong> are the retention trap: they photograph beautifully and show wear immediately at the handle, cuff and base, so a textured bag resells well below a smooth-leather one of the same model. <strong>Brushed suede</strong> is the middle case — strong demand, unforgiving condition.</p><p>The rule for 2027: buy colour early and texture late. Colour premiums fade within two seasons; a textured bag bought at full price rarely returns what a smooth one does.</p>",
         "drivers": [
             ("Colour lifts, then plateaus.", "Burgundy and butter yellow raise asking prices for about two seasons, then settle back toward the neutral benchmark. Buy the colour, sell into the peak."),
@@ -908,9 +1135,12 @@ GUIDES = {
     "looking-ahead-new-york-paris-street-style": {
         "brand": "Street style",
         "image": "looking-ahead-street-style",
-        "title": "Looking Ahead: 2027 New York & Paris Street Style Trends",
-        "desc": "How SoHo and Upper East Side styling in New York differs from Le Marais and Saint-Germain in Paris for 2027 — and which bags and watches resellers should be stocking.",
+        "title": "2027 Street Style: New York vs. Paris Resale Trends",
+        "seo_title": "2027 Street Style: New York vs. Paris Resale Trends",
+        "desc": "2027 street style, SoHo to Saint-Germain: bags and watches to stock — east-west clutch $1,750 (65%), vintage Datejust $6,400, Cartier Tank $3,200.",
         "kicker": "2027 trends · New York vs. Paris",
+        "updated": "2026-12-17",
+        "related": ["looking-ahead-haute-couture-runway-trends", "rolex-datejust-26mm-vs-31mm", "cartier-panthere-resale", "chanel-classic-flap-sizes"],
         "body": "<p>In <strong>2027</strong>, New York street style is carrying two ideas at once. Downtown, around <strong>SoHo</strong>, the <strong>east-west clutch</strong> has replaced the mini shoulder bag: elongated, carried in the hand, usually in caramel or black leather. It is paired with a <strong>vintage Rolex</strong> on a slim bracelet — usually a 36 mm Datejust or a two-tone Oyster — and, for daytime, an <strong>oversized suede tote</strong> thrown over the shoulder. Uptown, on the <strong>Upper East Side</strong>, the same tote appears in taupe and chocolate with a structured coat, and the watch is almost always the vintage piece rather than a new one.</p><p>Paris is quieter and more formal. In <strong>Le Marais</strong> the <strong>structured top-handle</strong> — a small boxy bag carried by the handle, not worn crossbody — is the anchor, and in <strong>Saint-Germain</strong> it is paired with <strong>quiet-luxury loafers</strong> in dark brown or black and a <strong>vintage Cartier Tank</strong> on a leather strap. Nothing is logo-forward; the value is read through shape and finish rather than branding.</p><p>For resellers that means two different stocking rhythms going into 2027. The New York pieces move fast on social and their asking prices peak within a season, so buy to sell quickly. The Paris pieces move slowly but hold: a small structured top-handle and a vintage Tank are the safest things on this page to carry through 2027.</p>",
         "drivers": [
             ("Speed versus staying power.", "SoHo-led pieces spike and fade within a season; Le Marais and Saint-Germain styling supports slower, steadier resale."),
@@ -1270,13 +1500,37 @@ def guides_index():
     <p>{esc(TRADEMARK_NOTE)}</p>
   </section>
 """
+    guides_desc = (
+        "18 luxury resale price guides for 2026–2027: Rolex, Hermès, Chanel, Cartier, "
+        "Louis Vuitton, Van Cleef & Arpels, Dior & more — with live comps & fee calculator."
+    )
+    guides_ld = json.dumps({
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "name": "Luxury Resale Price Guides 2026–2027",
+                "url": f"{SITE_URL}/guides",
+                "description": guides_desc,
+                "isPartOf": {"@type": "WebSite", "name": "Atelier Valuate", "url": f"{SITE_URL}/"},
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Luxury Resale Price Guides", "item": f"{SITE_URL}/guides"},
+                ],
+            },
+        ],
+    }, ensure_ascii=False)
     return Response(
         render_page(
-            "Luxury Resale Price Guides — Atelier Valuate",
-            "Luxury resale price guides and trend reports for Rolex, Hermès, Chanel, Cartier, Louis Vuitton, Omega, Van Cleef & Arpels, Dior, Bottega Veneta, Prada, Tiffany & Co., Patek Philippe and Goyard — size, leather, reference and runway-trend benchmarks.",
+            "Luxury Resale Price Guides 2026–2027 — Atelier Valuate",
+            guides_desc,
             body,
             canonical=f"{SITE_URL}/guides",
             og_image=guide_image("hermes-birkin-vs-kelly-resale"),
+            extra_head=f'<script type="application/ld+json">{guides_ld}</script>\n',
         ),
         mimetype="text/html",
     )
@@ -1340,13 +1594,18 @@ def guide(slug):
     drivers = "".join(
         f"<li><strong>{esc(lead)}</strong> {esc(text)}</li>" for lead, text in g["drivers"]
     )
+    # 3–4 closely related guides per page (curated in GUIDES["related"]), not the
+    # whole library: a tight set of links passes stronger relevance signals to
+    # the pages a reader is most likely to want next.
+    related_slugs = [s for s in (g.get("related") or []) if s in GUIDES and s != slug]
+    if not related_slugs:
+        related_slugs = [s for s in GUIDES if s != slug][:4]
     related = "".join(
         f"""<a class="rel" href="/guides/{s}">
-          <img src="/static/guides/{guide_image_name(s, item)}.png" alt="{esc(item['title'])}" width="44" height="56" loading="lazy">
-          <span>{esc(item['title'])}</span>
+          <img src="/static/guides/{guide_image_name(s, GUIDES[s])}.png" alt="{esc(GUIDES[s]['title'])}" width="44" height="56" loading="lazy">
+          <span>{esc(GUIDES[s]['title'])}</span>
         </a>"""
-        for s, item in GUIDES.items()
-        if s != slug
+        for s in related_slugs
     )
 
     # The H1 is the search query in the reader's words; the <title> can be a
@@ -1517,6 +1776,10 @@ FIELD_GUIDE_CSS = """
 
 def _field_guide_body():
     cta = guide_cta()
+    faq_html = "".join(
+        f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
+        for i, (q, a) in enumerate(FIELD_GUIDE_FAQS)
+    )
     # Conversion-click hook: only a live checkout link is a checkout click, so
     # the notify-me mailto carries no data-atelier-event attribute.
     cta_event_attrs = ""
@@ -1576,24 +1839,7 @@ def _field_guide_body():
 
   <section class="fg-faq">
     <h2>Questions</h2>
-    <details open>
-      <summary>What do I get, exactly?</summary>
-      <p>A single PDF, 22 pages, A4, designed to be read on a phone at an auction or printed
-      and marked up. It is the 2026–2027 edition with December 2026 benchmarks.</p>
-    </details>
-    <details>
-      <summary>Is this an authentication service?</summary>
-      <p>No. The checklists are informational and educational only. The guide is not an
-      authentication, an authentication opinion, an appraisal, a certificate or a warranty,
-      and it is not affiliated with any brand named. Independent authentication is performed
-      solely by third-party providers.</p>
-    </details>
-    <details>
-      <summary>How current are the numbers?</summary>
-      <p>Retail is the brands' US boutique price in December 2026. Resale is the December 2026
-      US market level — completed-sale medians where they exist, asking prices where they do
-      not, and the guide says which for every table.</p>
-    </details>
+    {faq_html}
     <p class="fg-fine">Atelier Valuate is an independent editorial tool. All trademarks belong
     to their respective owners. Prices in the guide are estimates for education and planning,
     not offers, and they move daily.</p>
@@ -1603,16 +1849,67 @@ def _field_guide_body():
 
 @app.get("/field-guide")
 def field_guide():
+    title = "2027 Luxury Resale Pricing Field Guide — $19 PDF"
+    description = (
+        "22-page PDF: 2026–2027 resale benchmarks for Hermès, Chanel, Rolex, Cartier & LV, "
+        "platform fee math and inspection checklists — $19 instant download."
+    )
+    product_image = f"{SITE_URL}{GUIDE_COVER}"
+    fg_graph = [
+        {
+            "@type": "Product",
+            "@id": f"{SITE_URL}/field-guide#product",
+            "name": GUIDE_TITLE,
+            "description": (
+                "A 22-page PDF field guide with December 2026 US retail and resale benchmarks "
+                "for Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef, "
+                "platform net-payout math, inspection checklists and the Buy or Pass formula."
+            ),
+            "image": product_image,
+            "sku": "AV-FG-2027",
+            "brand": {"@type": "Brand", "name": "Atelier Valuate"},
+            "category": "Luxury resale pricing guide (PDF)",
+            "url": f"{SITE_URL}/field-guide",
+            "offers": {
+                "@type": "Offer",
+                "url": f"{SITE_URL}/field-guide",
+                "price": f"{GUIDE_PRICE_NUMBER}.00",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "itemCondition": "https://schema.org/NewCondition",
+                "seller": {"@type": "Organization", "name": "Atelier Valuate"},
+            },
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
+                {"@type": "ListItem", "position": 2, "name": "2027 Resale Field Guide", "item": f"{SITE_URL}/field-guide"},
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "@id": f"{SITE_URL}/field-guide#faq",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": a},
+                }
+                for q, a in FIELD_GUIDE_FAQS
+            ],
+        },
+    ]
+    fg_ld = json.dumps({"@context": "https://schema.org", "@graph": fg_graph}, ensure_ascii=False)
+    extra_head = f'<script type="application/ld+json">{fg_ld}</script>\n<style>{FIELD_GUIDE_CSS}</style>'
     return render_page(
-        title=f"{GUIDE_TITLE} — {GUIDE_PRICE} PDF",
-        description=("A 22-page digital field guide: 2026–2027 luxury resale benchmarks for "
-                     "Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef, "
-                     "platform net-payout math, inspection checklists and the Buy or Pass formula."),
+        title=title,
+        description=description,
         body=_field_guide_body(),
         canonical=f"{SITE_URL}/field-guide",
-        og_image=f"{SITE_URL}{GUIDE_COVER}",
+        og_image=product_image,
         og_type="product",
-        extra_head=f"<style>{FIELD_GUIDE_CSS}</style>",
+        extra_head=extra_head,
     )
 
 
@@ -1871,16 +2168,32 @@ def robots_txt():
 def sitemap():
     # lastmod tells Search Console which guides changed, so a re-crawled page is
     # re-priced on freshness instead of waiting for the next full crawl.
-    urls = [(f"{SITE_URL}/", None), (f"{SITE_URL}/field-guide", None),
-            (f"{SITE_URL}/guides", None)]
+    # The homepage's six language versions are declared with the xhtml:link
+    # hreflang cluster Google expects in a sitemap (each entry lists all six
+    # plus x-default, including itself), which keeps the ?lang= URLs eligible
+    # to rank in their own languages instead of competing with / as duplicates.
+    alternates = "".join(
+        f'<xhtml:link rel="alternate" hreflang="{HOME_HREFLANG[code]}" '
+        f'href="{SITE_URL}/{"?lang=" + code if code != "en" else ""}"/>'
+        for code in HOME_LANGS
+    ) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/"/>'
+    home_items = "".join(
+        f'<url><loc>{SITE_URL}/{"?lang=" + code if code != "en" else ""}</loc>'
+        f'<lastmod>2026-12-17</lastmod>{alternates}</url>'
+        for code in HOME_LANGS
+    )
+    urls = [(f"{SITE_URL}/field-guide", "2026-12-17"),
+            (f"{SITE_URL}/guides", "2026-12-17")]
     urls += [(f"{SITE_URL}/guides/{s}", g.get("updated") or "2026-12-12")
              for s, g in GUIDES.items()]
     urls.append((f"{SITE_URL}/contact", None))
-    items = "".join(
+    items = home_items + "".join(
         f"<url><loc>{u}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>" for u, d in urls
     )
     return Response(
-        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>',
+        f'<?xml version="1.0" encoding="UTF-8"?>'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{items}</urlset>',
         mimetype="application/xml",
     )
 

@@ -137,10 +137,16 @@ class LibraryTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200, slug)
             self.assertIn("<h1>", response.get_data(as_text=True))
 
-    def test_untouched_guides_keep_the_branded_title(self):
-        html = fetch("rolex-datejust-26mm-vs-31mm")
-        self.assertTrue(tag(html, r"<title>(.*?)</title>").endswith(" — Atelier Valuate"))
-        self.assertNotIn('<aside class="quick-answer"', html)
+    def test_every_guide_has_a_bespoke_title_within_the_result_line(self):
+        for slug, guide in server.GUIDES.items():
+            html = fetch(slug).replace("&amp;", "&")
+            title = tag(html, r"<title>(.*?)</title>")
+            self.assertLessEqual(len(title), 65, f"{slug}: {title}")
+            self.assertFalse(title.endswith(" — Atelier Valuate"), f"{slug}: still branded")
+            self.assertTrue(
+                "2026" in title or "2027" in title, f"{slug}: title has no year: {title}"
+            )
+            self.assertEqual(title, guide.get("seo_title") or guide["title"], slug)
 
     def test_guides_index_lists_the_new_titles(self):
         html = server.app.test_client().get("/guides").get_data(as_text=True)
@@ -151,7 +157,7 @@ class LibraryTests(unittest.TestCase):
         xml = server.app.test_client().get("/sitemap.xml").get_data(as_text=True)
         for slug in (BIRKIN, VCA):
             self.assertIn(
-                f"/guides/{slug}</loc><lastmod>2026-12-15</lastmod>", xml
+                f"/guides/{slug}</loc><lastmod>2026-12-17</lastmod>", xml
             )
 
 
