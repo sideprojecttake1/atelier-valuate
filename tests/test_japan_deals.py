@@ -1,6 +1,6 @@
-"""Japan Deals — 15 live eBay listings located in Japan, 2 free previews.
+"""Japan Deals — 15 live eBay listings located in Japan, 3 free previews.
 
-Free / signed-out visitors get the first two deals unlocked and 13 locked
+Free / signed-out visitors get the first three deals unlocked and 12 locked
 {"locked": true} stubs with no title, image, price or URL in the response.
 Atelier Pro members, Weekly Undervalued Finds subscribers and Japan Deals pass
 holders get all 15. The checkout falls back to the live Weekly Finds / Atelier
@@ -191,7 +191,7 @@ def sign_in(monkeypatch, email, app_metadata=None):
 # Free vs paid gating
 # ---------------------------------------------------------------------------
 
-def test_free_visitor_gets_2_unlocked_and_13_locked_without_leaks():
+def test_free_visitor_gets_3_unlocked_and_12_locked_without_leaks():
     resp = fetch("/api/deals/japan")
     assert resp.status_code == 200
     assert resp.headers.get("Cache-Control") == "private, no-store"
@@ -201,12 +201,12 @@ def test_free_visitor_gets_2_unlocked_and_13_locked_without_leaks():
     assert payload["pro"] is False
     assert payload["locationCountry"] == "JP"
     assert payload["totalDeals"] == 15
-    assert payload["unlockedCount"] == 2
-    assert payload["lockedCount"] == 13
-    assert payload["freeUnlocked"] == 2
+    assert payload["unlockedCount"] == 3
+    assert payload["lockedCount"] == 12
+    assert payload["freeUnlocked"] == 3
     assert len(payload["deals"]) == 15
 
-    unlocked = payload["deals"][:2]
+    unlocked = payload["deals"][:3]
     for deal in unlocked:
         assert deal["title"]
         assert deal["price"].startswith("$")
@@ -217,11 +217,11 @@ def test_free_visitor_gets_2_unlocked_and_13_locked_without_leaks():
         assert "campid=5339279923" in deal["url"]
         assert deal["itemLocationCountry"] == "JP"
         assert deal["location"] == "Japan"
-    # The two previews cover a watch and a handbag shelf.
-    assert {d["category"] for d in unlocked} == {"watch", "handbag"}
+    # The three previews cover a watch, a handbag and a jewelry shelf.
+    assert {d["category"] for d in unlocked} == {"watch", "handbag", "jewelry"}
 
-    locked = payload["deals"][2:]
-    assert len(locked) == 13
+    locked = payload["deals"][3:]
+    assert len(locked) == 12
     for stub in locked:
         assert stub == {"locked": True}
     locked_text = json.dumps(locked)
@@ -294,7 +294,7 @@ def test_inactive_weekly_subscriber_is_not_entitled(monkeypatch):
     monkeypatch.setattr(server, "_weekly_finds_subscriber_active", lambda email: False)
     payload = fetch("/api/deals/japan", headers=auth).get_json()
     assert payload["entitled"] is False
-    assert payload["lockedCount"] == 13
+    assert payload["lockedCount"] == 12
 
 
 def test_japan_member_emails_unlock_only_with_a_verified_email(monkeypatch):
@@ -317,7 +317,7 @@ def test_cached_pool_is_gated_per_request(monkeypatch):
 
     free = fetch("/api/deals/japan").get_json()
     paid = fetch("/api/deals/japan", headers=auth).get_json()
-    assert free["unlockedCount"] == 2 and free["lockedCount"] == 13
+    assert free["unlockedCount"] == 3 and free["lockedCount"] == 12
     assert paid["unlockedCount"] == 15 and paid["lockedCount"] == 0
     assert paid["deals"][0]["url"] == free["deals"][0]["url"]
 
@@ -343,7 +343,7 @@ def test_checkout_falls_back_to_live_weekly_finds_link(monkeypatch):
     assert cfg["japanDealsCheckoutReady"] is True
     assert cfg["japanDealsCheckoutSource"] == "weekly_alerts"
     assert cfg["japanDealsWeeklyFallback"] is True
-    assert cfg["japanDealsFreeUnlocked"] == 2
+    assert cfg["japanDealsFreeUnlocked"] == 3
     assert cfg["japanDealsTotal"] == 15
 
     page = fetch("/japan-deals").get_data(as_text=True)
@@ -561,10 +561,10 @@ def test_live_ebay_end_to_end_returns_japan_located_deals(monkeypatch):
     monkeypatch.setattr(server.requests, "get", fake_get)
     payload = fetch("/api/deals/japan").get_json()
     assert payload["source"] == "ebay_live"
-    assert payload["unlockedCount"] == 2
-    assert payload["lockedCount"] == 13
+    assert payload["unlockedCount"] == 3
+    assert payload["lockedCount"] == 12
     live = [d for d in payload["deals"] if not d.get("locked")]
-    assert len(live) >= 2
+    assert len(live) >= 3
     for deal in live:
         assert deal["itemLocationCountry"] == "JP"
         assert deal["location"] == "Japan"
@@ -600,7 +600,7 @@ def test_fallback_pool_is_15_unique_japan_cards_and_mixed():
     payload = fetch("/api/deals/japan").get_json()
     assert payload["source"] == "curated_benchmark"
     assert payload["deals"][0]["url"] == deals[0]["url"]
-    assert payload["lockedCount"] == 13
+    assert payload["lockedCount"] == 12
 
 
 def test_static_japan_card_svg_is_served():
@@ -627,10 +627,15 @@ def test_japan_deals_page_renders_estimator_and_disclaimers():
     assert "4202.21.90" in html and "7113.19" in html and "9102.21" in html
     assert "Informational estimate only" in html
     assert "Section 301" in html and "de minimis" in html
-    # Deals grid: 2 free previews promised, 13 locked placeholder tiles SSR.
+    # Deals grid: 3 free previews promised, 12 locked placeholder tiles SSR.
     assert 'id="jpGrid"' in html
-    assert html.count('class="jp-locked-tile"') == 13
+    assert html.count('class="jp-locked-tile"') == 12
     assert "Free preview" in html
+    assert "Three preview cards are free" in html
+    assert "Three cards are free" in html
+    assert "12 more Japan deals are locked" in html
+    assert "2 free previews" not in html
+    assert "13 more" not in html
     # Legal disclosures: non-affiliation, non-authentication, FTC eBay affiliate, customs.
     assert "not affiliated with, endorsed by, sponsored by" in html
     assert "Not an authentication service" in html
@@ -662,6 +667,10 @@ def test_japan_deals_page_french_chrome_at_lang_fr():
     assert "Informations" not in html  # no placeholder text
     assert "pas un service d'authentification" in html.lower()
     assert "Divulgation d'affiliation FTC" in html
+    assert "Trois annonces sont offertes" in html
+    assert "12 autres offres du Japon sont verrouillées" in html
+    assert "2 aperçus gratuits" not in html
+    assert "13 autres" not in html
     assert '<link rel="canonical" href="https://ateliervaluate.com/japan-deals?lang=fr">' in html
     # Language toggle keeps both URLs.
     assert 'href="/japan-deals"' in html and 'href="/japan-deals?lang=fr"' in html
@@ -761,6 +770,10 @@ def test_homepage_links_japan_deals_band_bridge_and_footer():
     html = read_index()
     assert 'id="japanDealsBand"' in html
     assert 'href="/japan-deals"' in html
+    assert "3 free · 15 with Weekly Finds" in html
+    assert "three free previews" in html
+    assert "2 free" not in html
+    assert "two free previews" not in html
     assert 'data-i18n="bridgeJapanTitle"' in html
     assert 'data-i18n="jpBandTitle"' in html
     assert 'data-i18n="jpBandPrice"' in html

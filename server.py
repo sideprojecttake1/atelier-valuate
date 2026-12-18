@@ -5258,7 +5258,7 @@ def _deals_1k_response(pool_payload, entitled, email="", source="free"):
 
 
 # ---------------------------------------------------------------------------
-# Japan Deals — 15 live eBay listings located in Japan, 2 free previews
+# Japan Deals — 15 live eBay listings located in Japan, 3 free previews
 #
 # Every card is a fixed-price eBay Browse API listing with
 # itemLocationCountry:JP and deliveryCountry:US, priced in USD, from a seller
@@ -5266,7 +5266,7 @@ def _deals_1k_response(pool_payload, entitled, email="", source="free"):
 # Authenticity Guarantee eligible items are ranked first; replicas, parts,
 # empty boxes and ended listings are filtered out.
 #
-# Free / signed-out visitors get the first two deals unlocked and 13 locked
+# Free / signed-out visitors get the first three deals unlocked and 12 locked
 # {"locked": true} stubs (the API never returns a locked listing's title,
 # image, price or URL). Atelier Pro members, Weekly Undervalued Finds
 # subscribers and Japan Deals pass holders get all 15.
@@ -5277,7 +5277,7 @@ def _deals_1k_response(pool_payload, entitled, email="", source="free"):
 # page can sell on the existing Stripe products with no extra Render env vars.
 # ---------------------------------------------------------------------------
 JAPAN_DEALS_TOTAL = 15
-JAPAN_DEALS_FREE_UNLOCKED = 2
+JAPAN_DEALS_FREE_UNLOCKED = 3
 JAPAN_DEALS_POOL_MAX = 30
 JAPAN_DEALS_FETCH_LIMIT = 20
 JAPAN_DEALS_MAX_SEARCHES = 15
@@ -5931,7 +5931,7 @@ def _japan_deals_response(pool_payload, entitled, email="", source="free"):
 
 @app.get("/api/deals/japan")
 def japan_deals_api():
-    """15 live Japan-located luxury deals: 2 unlocked free, all 15 for members."""
+    """15 live Japan-located luxury deals: 3 unlocked free, all 15 for members."""
     limited = _rate_limited("deals", DEALS_RATE_LIMITS)
     if limited:
         return _rate_limit_response(limited)
@@ -6157,13 +6157,13 @@ JAPAN_DEALS_TEXT = {
         "metaTitle": "Japan Deals — Live Luxury Listings from Japan | Atelier Valuate",
         "metaDescription": (
             "15 live eBay watches, handbags & jewelry located in Japan from high-feedback sellers — "
-            "2 free previews, free US landed-cost & import-duty estimator, Dec 2026 benchmarks."
+            "3 free previews, free US landed-cost & import-duty estimator, Dec 2026 benchmarks."
         ),
         "eyebrow": "Atelier Valuate · Japan luxury resale",
         "h1": "Japan Deals",
         "dek": (
             "15 live eBay watches, handbags and jewelry located in Japan — from high-feedback sellers, "
-            "screened against December 2026 US resale benchmarks. Two preview cards are free; Weekly "
+            "screened against December 2026 US resale benchmarks. Three preview cards are free; Weekly "
             "Undervalued Finds or Atelier Pro unlocks all 15."
         ),
         "price": "$4.99/mo",
@@ -6185,7 +6185,7 @@ JAPAN_DEALS_TEXT = {
         "dealsHeading": "This week's Japan shelf",
         "dealsSub": (
             "Live eBay fixed-price listings located in Japan (itemLocationCountry:JP), shippable to the "
-            "US, priced in USD, from sellers at 98%+ positive feedback with 100+ ratings. Two cards are free."
+            "US, priced in USD, from sellers at 98%+ positive feedback with 100+ ratings. Three cards are free."
         ),
         "sourceLive": "Live eBay listings · Japan",
         "sourceCurated": "Curated picks · Japan price-capped searches",
@@ -6195,7 +6195,7 @@ JAPAN_DEALS_TEXT = {
         "viewBtn": "View on eBay →",
         "benchLabel": "US benchmark",
         "belowLabel": "below benchmark",
-        "lockedTitle": "13 more Japan deals are locked",
+        "lockedTitle": "12 more Japan deals are locked",
         "lockedCopy": (
             "Unlock every Japan-located watch, bag and jewelry listing — plus all of Great Deals and "
             "Deals Under $1,000 — with Weekly Undervalued Finds ($4.99/mo) or Atelier Pro ($12/mo)."
@@ -6294,7 +6294,7 @@ JAPAN_DEALS_TEXT = {
         ),
         "faq2q": "What do I get for free, and what does unlocking cost?",
         "faq2a": (
-            "Two Japan-located listings are unlocked for every visitor, with photo, price, benchmark and "
+            "Three Japan-located listings are unlocked for every visitor, with photo, price, benchmark and "
             "eBay link, and the landed-cost estimator is free. Weekly Undervalued Finds ($4.99/mo) or "
             "Atelier Pro ($12/mo) unlocks all 15 Japan deals, all pages of Great Deals and The Vault, "
             "and the Deals Under $1,000 deck. Cancel anytime."
@@ -6369,13 +6369,13 @@ JAPAN_DEALS_TEXT = {
         "metaTitle": "Offres du Japon — annonces de luxe en direct | Atelier Valuate",
         "metaDescription": (
             "15 montres, sacs et bijoux eBay situés au Japon chez des vendeurs à forte réputation — "
-            "2 aperçus gratuits, estimateur de coût rendu et de droits de douane américains."
+            "3 aperçus gratuits, estimateur de coût rendu et de droits de douane américains."
         ),
         "eyebrow": "Atelier Valuate · Revente de luxe au Japon",
         "h1": "Offres du Japon",
         "dek": (
             "15 montres, sacs et bijoux en direct sur eBay, situés au Japon — auprès de vendeurs à "
-            "forte réputation, comparés aux repères de revente américains de décembre 2026. Deux "
+            "forte réputation, comparés aux repères de revente américains de décembre 2026. Trois "
             "annonces sont offertes ; Trouvailles hebdomadaires sous-évaluées ou Atelier Pro débloque "
             "les 15."
         ),
@@ -6399,7 +6399,7 @@ JAPAN_DEALS_TEXT = {
         "dealsHeading": "La sélection Japon de la semaine",
         "dealsSub": (
             "Annonces eBay à prix fixe situées au Japon (itemLocationCountry:JP), livrables aux "
-            "États-Unis, en USD, chez des vendeurs à 98 %+ d'avis positifs et 100 avis ou plus. Deux "
+            "États-Unis, en USD, chez des vendeurs à 98 %+ d'avis positifs et 100 avis ou plus. Trois "
             "annonces sont offertes."
         ),
         "sourceLive": "Annonces eBay en direct · Japon",
@@ -6410,7 +6410,7 @@ JAPAN_DEALS_TEXT = {
         "viewBtn": "Voir sur eBay →",
         "benchLabel": "Repère américain",
         "belowLabel": "sous le repère",
-        "lockedTitle": "13 autres offres du Japon sont verrouillées",
+        "lockedTitle": "12 autres offres du Japon sont verrouillées",
         "lockedCopy": (
             "Débloquez toutes les annonces du Japon — montres, sacs et bijoux — ainsi que toutes les "
             "pages de Bonnes Affaires et d'Offres à moins de 1 000 $, avec Trouvailles hebdomadaires "
@@ -6519,7 +6519,7 @@ JAPAN_DEALS_TEXT = {
         ),
         "faq2q": "Qu'est-ce qui est gratuit, et combien coûte le déblocage ?",
         "faq2a": (
-            "Deux annonces situées au Japon sont débloquées pour chaque visiteur, avec photo, prix, "
+            "Trois annonces situées au Japon sont débloquées pour chaque visiteur, avec photo, prix, "
             "repère et lien eBay, et l'estimateur de coût rendu est gratuit. Trouvailles hebdomadaires "
             "sous-évaluées (4,99 $/mois) ou Atelier Pro (12 $/mois) débloque les 15 offres du Japon, "
             "toutes les pages de Bonnes Affaires et The Vault, ainsi que les Offres à moins de "
