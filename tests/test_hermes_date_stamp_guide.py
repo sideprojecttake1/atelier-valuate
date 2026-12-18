@@ -55,7 +55,7 @@ def node_of(nodes, node_type):
 
 def test_guide_is_in_the_library_and_renders_on_its_own_url():
     assert SLUG in server.GUIDES
-    assert len(server.GUIDES) == 19
+    assert len(server.GUIDES) == 20
     html = fetch(URL)
     assert html.count("<h1>") == 1
     assert "Hermès Date Stamp" in tag(html, r"<h1>(.*?)</h1>")
@@ -183,7 +183,7 @@ def test_guide_links_related_guides_including_the_birkin_kelly_guide():
     prose = tag(html, r'<div class="prose">(.*?)</div>')
     assert 'href="/guides/hermes-birkin-vs-kelly-resale"' in prose
     assert 'href="/"' in prose and 'href="/field-guide"' in prose
-    assert 'href="/guides">See all 19 guides' in html
+    assert 'href="/guides">See all 20 guides' in html
 
 
 def test_guide_image_exists_at_the_expected_size():
@@ -206,17 +206,17 @@ def test_homepage_links_the_new_guide_and_shows_19_guides():
     html = fetch("/")
     assert f'href="{URL}"' in html
     assert 'href="/guides/hermes-date-stamps">Hermès Date Stamp Guide</a>' in html
-    assert 'All Price Guides (19)' in html
+    assert 'All Price Guides (20)' in html
     assert 'All Price Guides (18)' not in html
-    assert 'Tous les guides de prix (19)' in html
+    assert 'Tous les guides de prix (20)' in html
 
 
 def test_guides_index_lists_the_new_guide_and_counts_19():
     html = fetch("/guides")
     assert f'href="{URL}"' in html
     assert server.esc(server.GUIDES[SLUG]["title"]) in html
-    assert "19 editorial benchmarks" in html
-    assert "19 guides" in html
+    assert "20 editorial benchmarks" in html
+    assert "20 guides" in html
 
 
 def test_sitemap_includes_new_guide_with_today_lastmod():
