@@ -101,5 +101,7 @@ def test_japan_deals_and_field_guide_tap_targets():
     jp = fetch("/japan-deals")
     for sel in (".jp-theme-btn", ".jp-lang a", ".jp-chip", ".jp-signin", ".jp-secondary", ".jp-faq summary"):
         assert has_min44(jp, sel), sel
+    # .jp-price-box .jp-secondary (0,2,0) would otherwise keep its 40px height
+    assert ".jp-price-box .jp-secondary { min-height: 44px; }" in jp
     fg = fetch("/field-guide")
     assert has_min44(fg, ".fg-faq summary")

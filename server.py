@@ -6189,7 +6189,7 @@ JAPAN_DEALS_CSS = """
     .jp-theme-btn { width: 44px; height: 44px; }
     .jp-lang a { min-height: 44px; min-width: 44px; justify-content: center; }
     .jp-chip { min-height: 44px; }
-    .jp-signin, .jp-secondary { min-height: 44px; }
+    .jp-signin, .jp-secondary, .jp-price-box .jp-secondary { min-height: 44px; }
     .jp-faq summary { min-height: 44px; padding: 12px 0; }
   }
 """
