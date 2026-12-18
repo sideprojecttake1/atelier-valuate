@@ -272,7 +272,9 @@ def test_field_guide_has_valid_product_faq_and_breadcrumb_schema():
     assert faq_node is not None
     questions = [q["name"] for q in faq_node["mainEntity"]]
     assert questions == [q for q, _ in server.FIELD_GUIDE_FAQS]
-    assert len(questions) == 3
+    assert len(questions) >= 3
+    assert "What are the billing, cancellation and refund terms?" in questions
+    assert "Is the Field Guide affiliated with the brands it covers?" in questions
     for question in questions:
         assert server.esc(question) in html
 

@@ -56,17 +56,31 @@ GUIDE_VALUE_PROP = ("Instant PDF download · 2026–2027 benchmarks, net-payout 
 # so the structured data always matches what a reader sees on the page.
 FIELD_GUIDE_FAQS = [
     ("What do I get, exactly?",
-     "A single PDF, 22 pages, A4, designed to be read on a phone at an auction or printed "
+     "A single PDF, 20 pages, A4, designed to be read on a phone at an auction or printed "
      "and marked up. It is the 2026–2027 edition with December 2026 benchmarks."),
     ("Is this an authentication service?",
-     "No. The checklists are informational and educational only. The guide is not an "
-     "authentication, an authentication opinion, an appraisal, a certificate or a warranty, "
-     "and it is not affiliated with any brand named. Independent authentication is performed "
-     "solely by third-party providers."),
+     "No. The guide is informational and educational only, not an authentication service: "
+     "it does not verify authenticity and does not issue certificates, authentication "
+     "opinions, appraisals or warranties, and it is not affiliated with any brand named. "
+     "Independent authentication is performed solely by third-party providers."),
     ("How current are the numbers?",
      "Retail is the brands' US boutique price in December 2026. Resale is the December 2026 "
      "US market level — completed-sale medians where they exist, asking prices where they do "
      "not, and the guide says which for every table."),
+    ("What are the billing, cancellation and refund terms?",
+     "The Field Guide is a one-time $19 purchase ($4.75 with EARLY75), processed securely by "
+     "Stripe — not a subscription. If the download fails, you are charged twice, or you are "
+     "not satisfied, email hello@ateliervaluate.com within 14 days of purchase and we will "
+     "send a replacement or issue a refund to the original payment method. Atelier Pro is a "
+     "separate $12/month subscription ($3 first month with EARLY75) that you can cancel "
+     "anytime by emailing hello@ateliervaluate.com; cancellation stops future renewals and "
+     "access continues to the end of the period you paid for. See the Terms & Disclaimer "
+     "for full billing, cancellation and refund terms."),
+    ("Is the Field Guide affiliated with the brands it covers?",
+     "No. Atelier Valuate is an independent editorial publisher. All trademarks belong to "
+     "their respective owners and are used for identification and editorial reference only; "
+     "the guide is not affiliated with, endorsed by, sponsored by, or officially connected "
+     "to any brand or resale platform."),
 ]
 
 
@@ -491,14 +505,23 @@ def silk_flow_privacy():
 @app.get("/privacy")
 def privacy():
     return Response(
-        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8"><title>Privacy Policy — Atelier Valuate</title></head>
+        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Privacy Policy — Atelier Valuate</title></head>
         <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
         <h1>Privacy Policy</h1>
-        <p>Atelier Valuate processes uploaded product photos solely to identify luxury models and estimate market pricing. Photos are not sold to third parties.</p>
-        <p><strong>Advertising &amp; Cookies (Google AdSense):</strong> Third-party vendors, including Google, use cookies to serve ads based on prior visits to this or other websites. You may opt out of personalized advertising at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> or <a href="https://optout.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>. Outbound affiliate links (including eBay Partner Network and Sovrn Commerce) may also set referral cookies when clicked.</p>
+        <p><strong>Last updated:</strong> December 18, 2026</p>
+        <p>Atelier Valuate is an independent price-benchmarking website at <a href="https://ateliervaluate.com/">ateliervaluate.com</a>. This policy explains what data we process, why, who processes it, and how to ask for access or deletion. We do not sell your personal information.</p>
+        <p><strong>Uploaded photos &amp; AI valuation:</strong> Photos you upload or photograph are sent securely to OpenAI's API solely to identify the luxury model and estimate market pricing; they are not sold to third parties and are not used for authentication. Recent valuations are stored in your browser's local storage unless you sign in to save them to your account.</p>
+        <p><strong>Advertising &amp; Cookies (Google AdSense):</strong> Third-party vendors, including Google, use cookies to serve ads based on prior visits to this or other websites. You may opt out of personalized advertising at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> or <a href="https://optout.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>. Google's handling of advertising data is described in <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. Outbound affiliate links (including eBay Partner Network and Sovrn Commerce) may also set referral cookies when clicked.</p>
         <p><strong>Analytics:</strong> Atelier Valuate uses Google Analytics (Google Tag Manager container GTM-565BJ8TZ, measurement ID G-KGMF5346YJ) to understand how the site is used. Google Analytics sets first-party cookies (<code>_ga</code> and <code>_ga_*</code>) that help us measure aggregate traffic, page views, and general usage patterns; we do not use them to identify you personally. The usage data these cookies collect is processed by Google as our analytics provider under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. You can opt out of Google Analytics across all websites by installing Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Analytics Opt-out Browser Add-on</a>.</p>
+        <p><strong>Payments (Stripe):</strong> Paid products — the 2027 Resale Field Guide ($19 one-time), Atelier Pro ($12/month subscription) and Deals Under $1,000 ($1.99/month Early Bird or $9.99/month regular subscription) — are processed by Stripe through its secure checkout. Stripe receives your payment details and email address; we never see or store your full card number. Stripe's handling of your data is governed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener">Stripe's Privacy Policy</a>.</p>
         <p><strong>Google Sign-In &amp; Saved History:</strong> If you choose to sign in with Google (powered by Supabase Auth), we store your email/user ID and the valuations you save so you can access your history across devices. You can delete any saved valuation at any time.</p>
-        <p><a href="/">Back to Atelier Valuate</a></p></body></html>""",
+        <p><strong>Third-party links:</strong> Marketplace, affiliate and independent authentication links (for example eBay, Vestiaire Collective, The RealReal, Fashionphile, Chrono24, LegitGrails and Real Authentication) lead to sites we do not control; their privacy practices are governed by their own policies.</p>
+        <p><strong>Your choices, access &amp; deletion:</strong> You may ask us for a copy of the personal data you have provided, to correct it, or to delete it (including your saved valuations and sign-in record), and you may ask us to stop emailing you. Email <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> from the address associated with your account and we will respond within 30 days. Depending on where you live, you may also have the right to object to or restrict certain processing and to lodge a complaint with your local data protection authority.</p>
+        <p><strong>Children:</strong> Atelier Valuate is not directed to children under 13 and we do not knowingly collect their personal information.</p>
+        <p><strong>Changes:</strong> We will update this page when our practices change and revise the date above.</p>
+        <p><a href="/terms">Terms &amp; Disclaimer</a> · <a href="/">Back to Atelier Valuate</a></p></body></html>""",
         mimetype="text/html",
     )
 
@@ -506,14 +529,23 @@ def privacy():
 @app.get("/terms")
 def terms():
     return Response(
-        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8"><title>Terms & Disclaimer — Atelier Valuate</title></head>
+        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Terms & Disclaimer — Atelier Valuate</title></head>
         <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
         <h1>Terms &amp; Disclaimer</h1>
-        <p>Valuations, model identifications, and production year estimates are automated market estimates for informational purposes only. They do not guarantee authenticity or constitute a formal appraisal.</p>
+        <p><strong>Last updated:</strong> December 18, 2026</p>
+        <p>By using Atelier Valuate (ateliervaluate.com) you agree to these terms. If you do not agree, please do not use the site.</p>
+        <p><strong>Automated estimates only:</strong> Valuations, model identifications, production year estimates, price benchmarks and payout calculations are automated market estimates for informational and educational purposes only. They are not a formal appraisal, an offer, or a guarantee of value or accuracy, and actual offers move with condition, completeness, colour and market timing. Prices are shown in US dollars for the December 2026 US market unless stated otherwise.</p>
+        <p><strong>Not an authentication service:</strong> Atelier Valuate provides automated market-price benchmarks and educational resale reference only. It is not an authentication service, does not verify authenticity, and does not issue certificates, authentication opinions or appraisals. It gives no warranty and accepts no liability for any buying or selling decision.</p>
         <p><strong>Inspection Checklists &amp; Authentication:</strong> Any "What to Inspect" or pre-purchase checklist on this site is informational and educational only. It is not an authentication certificate, authentication opinion, appraisal, or warranty, and no result from this site should be read as confirming or denying that an item is genuine. Independent authentication and inspection are performed solely by third-party providers, including independent specialist authenticators. Atelier Valuate does not perform authentication, does not employ authenticators, and does not act as an intermediary for any authentication provider; any arrangement you make with a third-party authenticator is solely between you and that provider, on that provider's own terms and prices.</p>
-        <p><strong>Trademarks &amp; Independence:</strong> All luxury brand names, product names, and marketplace names (including Hermès, Chanel, Cartier, Rolex, Vestiaire Collective, Fashionphile, The RealReal, eBay, and Chrono24) are trademarks of their respective owners. Links to independent authentication services such as LegitGrails and Real Authentication are provided for convenience only. Atelier Valuate is an independent price-benchmarking tool and is not affiliated with, endorsed by, sponsored by, or partnered with any brand, resale platform, or authentication provider.</p>
-        <p><strong>FTC Affiliate Disclosure:</strong> As an eBay Partner and affiliate publisher, Atelier Valuate may earn a commission from qualifying purchases made through outbound marketplace links at no extra cost to you. Including a marketplace link does not imply sponsorship, affiliation, or endorsement by that platform.</p>
-        <p><a href="/">Back to Atelier Valuate</a></p></body></html>""",
+        <p><strong>Trademarks &amp; Independence:</strong> All luxury brand names, product names, model names and marketplace names (including Hermès, Birkin, Kelly, Chanel, Cartier, Rolex, Louis Vuitton, Vestiaire Collective, Fashionphile, The RealReal, eBay, and Chrono24) are trademarks of their respective owners and are used for identification and editorial reference only. Links to independent authentication services such as LegitGrails and Real Authentication are provided for convenience only and are not an endorsement. Atelier Valuate is an independent price-benchmarking tool and is not affiliated with, endorsed by, sponsored by, or officially connected to any brand, resale platform, or authentication provider.</p>
+        <p><strong>FTC Affiliate Disclosure:</strong> As an eBay Partner, Sovrn Commerce affiliate and affiliate publisher, Atelier Valuate may earn a commission or referral fee from qualifying purchases made through outbound marketplace and partner links (for example eBay, Vestiaire Collective, The RealReal, Fashionphile, Chrono24, Sotheby's, LegitGrails and Real Authentication) at no extra cost to you. Including a marketplace link does not imply sponsorship, affiliation, or endorsement by that platform.</p>
+        <p><strong>Billing, cancellation &amp; refunds:</strong> Payments are processed securely by Stripe. <em>Atelier Pro</em> is a recurring subscription of $12 per month (the EARLY75 promotion is $3 for the first month, then $12 per month) that renews automatically until canceled. <em>Deals Under $1,000</em> is a recurring subscription of $1.99 per month during the Early Bird Sale (regular $9.99 per month) that renews automatically until canceled. You can cancel either subscription at any time by emailing <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> from the address used at checkout; cancellation stops future renewals and paid access continues through the end of the billing period you already paid for. <em>The 2027 Resale Field Guide</em> is a one-time purchase of $19 ($4.75 with EARLY75) for a single digital PDF download; it is not a subscription. Promotional prices apply only as stated and later renewals use the regular price. If you were charged in error, did not receive the download, or are not satisfied, email hello@ateliervaluate.com within 14 days of the charge and we will review your request and, where appropriate, issue a refund to the original payment method through Stripe. Nothing in this section limits any non-waivable rights you have under applicable consumer law.</p>
+        <p><strong>No warranty; limitation of liability:</strong> The site and all content are provided "as is" and "as available" without warranties of any kind, express or implied, to the fullest extent permitted by law. To the fullest extent permitted by law, Atelier Valuate and its owner are not liable for any indirect, incidental, special or consequential damages, or for any loss arising from your reliance on a valuation, benchmark, checklist or third-party link — including any purchase or sale decision, lost profit or loss of value. Where liability cannot be excluded, our total liability for any claim relating to the service is limited to the amount you paid Atelier Valuate in the 12 months before the claim.</p>
+        <p><strong>Acceptable use:</strong> You may not scrape, overload, reverse-engineer, or use the site to infringe intellectual property or to misrepresent a valuation as an authentication or official appraisal.</p>
+        <p><strong>Changes:</strong> We may update these terms; the "Last updated" date above will change and continued use of the site means you accept the updated terms.</p>
+        <p><a href="/privacy">Privacy Policy</a> · <a href="/">Back to Atelier Valuate</a></p></body></html>""",
         mimetype="text/html",
     )
 
@@ -539,10 +571,15 @@ def contact():
 @app.get("/about")
 def about():
     return Response(
-        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8"><title>About — Atelier Valuate</title></head>
+        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>About — Atelier Valuate</title></head>
         <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
         <h1>About Atelier Valuate</h1>
-        <p>Atelier Valuate helps luxury buyers and resellers quickly identify designer pieces, estimate production years, and benchmark retail vs. secondary-market pricing.</p>
+        <p>Atelier Valuate helps luxury buyers and resellers quickly identify designer pieces, estimate production years, and benchmark retail vs. secondary-market pricing alongside live marketplace comps, net-payout math and editorial resale guides.</p>
+        <p><strong>Trademarks &amp; independence:</strong> Atelier Valuate is an independent price-benchmarking tool. All brand, model and marketplace names (including Hermès, Chanel, Cartier, Rolex, Louis Vuitton and others) are trademarks of their respective owners and are used for identification and editorial reference only. Atelier Valuate is not affiliated with, endorsed by, sponsored by, or officially connected to any brand, resale platform, or authentication provider.</p>
+        <p><strong>Not an authentication service:</strong> Atelier Valuate provides automated market-price benchmarks and editorial resale reference only. It is not an authentication service, does not verify authenticity, and does not issue certificates, authentication opinions or appraisals. It gives no warranty and accepts no liability for any buying or selling decision. For authentication, consult an independent specialist.</p>
+        <p><strong>Contact:</strong> <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms &amp; Disclaimer</a></p>
         <p><a href="/">Back to Atelier Valuate</a></p></body></html>""",
         mimetype="text/html",
     )
@@ -553,10 +590,25 @@ def about():
 # ---------------------------------------------------------------------------
 
 TRADEMARK_NOTE = (
-    "Atelier Valuate is an independent price-benchmarking tool. All brand and product names "
-    "are trademarks of their respective owners; this guide is not affiliated with, endorsed by, "
-    "or sponsored by any brand or resale platform. Benchmarks are editorial estimates, not "
-    "appraisals or authentication opinions."
+    "Atelier Valuate is an independent price-benchmarking tool. All brand, model and "
+    "marketplace names are trademarks of their respective owners and are used for "
+    "identification and editorial reference only; this guide is not affiliated with, endorsed "
+    "by, sponsored by, or officially connected to any brand or resale platform. Benchmarks "
+    "are editorial estimates for research and education, not appraisals or offers."
+)
+
+AUTHENTICATION_DISCLAIMER = (
+    "Atelier Valuate provides automated market-price benchmarks and editorial resale "
+    "reference only. It is not an authentication service, does not verify authenticity, and "
+    "does not issue certificates, authentication opinions or appraisals. It gives no warranty "
+    "and accepts no liability for any buying or selling decision; for authentication, consult "
+    "an independent specialist."
+)
+
+AFFILIATE_DISCLOSURE = (
+    "Atelier Valuate participates in the eBay Partner Network, Sovrn Commerce and other "
+    "affiliate programs. We may earn a commission from qualifying purchases made through "
+    "marketplace or partner links on this site, at no extra cost to you."
 )
 
 GUIDES = {
@@ -646,7 +698,7 @@ GUIDES = {
              "Stainless steel keeps the highest retention at 85%–87% of retail and sells fastest. Two-tone steel and 18k yellow gold holds 82% and has a gold floor under it; full 18k yellow gold has the highest absolute resale value at about $22,500."),
         ],
         "related": ["cartier-love-bracelet-resale", "tiffany-hardwear-vs-cartier-juste-un-clou", "rolex-datejust-26mm-vs-31mm", "van-cleef-alhambra-resale-value"],
-        "body": "<p>The <strong>Panthère de Cartier</strong> holds value best in recent post-2017 production (updated solid-link bracelet) compared to 1990s vintage examples that may show bracelet stretch. Two-tone steel/18k yellow gold and full 18k gold models command higher absolute resale prices—the two-tone Small is now $10,000 new, so its gold content sets a floor under used examples—while stainless steel offers the fastest turnover.</p><p><a href=\"https://sovrn.co/zcidgw0\" target=\"_blank\" rel=\"sponsored noopener\">Browse authenticated Cartier Panthère comps on The RealReal →</a></p><p>To price a specific watch, <a href=\"/\">scan a photo in the free valuation tool</a> or work through the condition checks in the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
+        "body": "<p>The <strong>Panthère de Cartier</strong> holds value best in recent post-2017 production (updated solid-link bracelet) compared to 1990s vintage examples that may show bracelet stretch. Two-tone steel/18k yellow gold and full 18k gold models command higher absolute resale prices—the two-tone Small is now $10,000 new, so its gold content sets a floor under used examples—while stainless steel offers the fastest turnover.</p><p><a href=\"https://sovrn.co/zcidgw0\" target=\"_blank\" rel=\"sponsored noopener\">Browse authenticated Cartier Panthère comps on The RealReal (affiliate) →</a></p><p>To price a specific watch, <a href=\"/\">scan a photo in the free valuation tool</a> or work through the condition checks in the <a href=\"/field-guide\">2027 Resale Field Guide</a>.</p>",
         "drivers": [
             ("Bracelet generation.", "Post-2017 solid-link bracelets are the version the market wants; 1990s examples with stretch trade well below current references."),
             ("Metal mix.", "Steel sells fastest and now resells within about 15% of its $5,300–$6,250 list; two-tone is the volume leader and holds a gold floor, and full 18k gold carries the highest absolute resale value."),
@@ -1185,7 +1237,7 @@ GUIDES = {
              "Usually, in the same condition. Sotheby's says bags with a recent stamp — especially made within the last five years — sell for more than older ones, and prices decline with older stamps. Rare vintage leathers and discontinued models are the exception, where rarity decides the price."),
         ],
         "related": ["hermes-birkin-vs-kelly-resale", "chanel-classic-flap-sizes", "goyard-saint-louis-resale", "louis-vuitton-neverfull-resale-value"],
-        "body": "<p>A <strong>Hermès blind stamp</strong> is a small letter pressed into the leather without ink — \"blind\" because it carries no colour. The letter gives the production year and the shape around it, or the lack of one, tells you which era the bag belongs to. Hermès has run the alphabet four times since 1945, and since 2015 the letters no longer follow the alphabet. This guide is a pre-purchase verification and resale-valuation reference: it helps you date a piece and price it against the 2026–2027 market, and it is not an authentication service.</p><h2>How to read a Hermès blind stamp</h2><ul><li><strong>Plain letter, no frame (1945–1970):</strong> A to Z in order, one letter per year — A is 1945 and Z is 1970.</li><li><strong>Letter inside a circle (1971–1996):</strong> the alphabet again, A (1971) to Z (1996). A circled W, for instance, is 1993.</li><li><strong>Letter inside a square (1997–2014):</strong> the alphabet stops at R — A is 1997 and R is 2014. Letters S to Z are not used in this cycle; a plain R appears on some late-2014 pieces as the frame was dropped.</li><li><strong>Plain letter again (2015–2026):</strong> out of alphabetical order — T (2015), X (2016), A (2017), C (2018), D (2019), Y (2020), Z (2021), U (2022), B (2023), W (2024), K (2025) and G for 2026, the newest and least corroborated entry.</li></ul><p>Read the shape before the letter: a W in a circle is 1993, a W in a square is 2007 and a bare W is either 1967 or 2024 — the leather, hardware and construction of the bag settle which. Beside the year letter sit one or more craftsman or workshop characters (since 2015 a string in roughly the format L LL NNN LL); there is no public key that turns them into an artisan's name, so be wary of anyone who claims one.</p><h2>Where to find the stamp by model</h2><p>Placement varies by model and era. Since late 2015 Hermès has moved the stamp on Birkins and Kellys off the exterior closure straps and into the bag; a stamp in the wrong place for its model and year is a warning sign.</p><ul><li><strong>Birkin and Kelly (pre-2015):</strong> on the underside of the exterior sangles — the front closure straps — near the hardware end.</li><li><strong>Birkin and Kelly (late 2015 to 2026):</strong> inside the bag, on the upper left-hand interior gusset near the top edge. On the Mini Kelly look beside the interior pocket.</li><li><strong>Constance:</strong> inside, on the interior leather partition or side panel near the top seam.</li><li><strong>Evelyne:</strong> on the underside of the perforated leather tab or inside the closure strap.</li><li><strong>Picotin Lock:</strong> on the inner side of the leather closure strap or the small interior leather tab.</li><li><strong>Lindy and Mini Lindy:</strong> the Lindy inside on the interior side wall; the Mini Lindy tucked inside the interior side pocket.</li><li><strong>Bolide and Garden Party:</strong> the Bolide on its interior leather tab; the Garden Party on the centre of the interior leather strip.</li><li><strong>Wallets, card holders and small leather goods:</strong> inside, near a seam, pocket or hardware anchor. Belts and straps are stamped on the reverse.</li></ul><p>A stamp should be crisp, evenly pressed and slightly recessed into the grain. A mark that looks printed, smudged or sits on top of the leather is one more reason to have the piece inspected before you pay.</p><h2>Special marks and atelier symbols</h2><p>These marks sit beside the &ldquo;Hermès / Paris / Made in France&rdquo; house stamp, not in the year position. They change what a piece is — and sometimes what it is worth.</p><ul><li><strong>Horseshoe (HSS · Special Order):</strong> a horseshoe beside the house signature marks a client special order — the configuration, lining or stitching the client chose. Sotheby's dates the mark to 2006; before that a custom bag could only be recognised by its specification.</li><li><strong>Shooting star (★):</strong> a star with a trailing streak that resellers associate with a piece made by an artisan for personal use. Hermès has not confirmed the mark, so treat it as collector lore that adds interest rather than a warranty.</li><li><strong>Separate S:</strong> a sale or employee-sale mark, sometimes with numbers after it. An S in the date position is a different thing — 1963 plain or 1989 in a circle. Either way the mark is permanent and follows the bag through every later sale.</li><li><strong>Exotic skins:</strong> an open square (□) for American alligator, a caret (^) for Porosus crocodile, two dots (··) for Nile crocodile, a single dash (–) for Nile monitor lizard, two bars for water monitor lizard and three dots for Morelet's crocodile. Ostrich usually carries no species stamp — the quill follicles in the hide identify it.</li><li><strong>Craftsperson and workshop marks:</strong> the characters next to the year letter record the workshop or maker. Hermès builds each bag with one artisan from start to finish, but the code is not published.</li></ul><h2>How the stamp year affects 2026–2027 resale value</h2><p>Condition comes first, then size and material; the date stamp is the next lever. Sotheby's notes that bags with newer stamps — above all those made within the last five years — typically sell for more than older examples in the same condition, and that prices decline as the stamp gets older. Our 2026–2027 benchmarks show the same pattern: a Togo Birkin 25 asks near $27,000 against $13,500 retail (200%), a Birkin 30 near $21,000 against $14,900 (141%), while a Birkin 35 settles around $17,700 (109%).</p><ul><li><strong>Recent stamp (2022–2026 · U, B, W, K, G):</strong> carries the full premium. In late 2026 a 2026 G-stamp Black Togo Birkin 30 in new condition sold for $36,500, against $29,500 for an excellent example of the same year — about 24% less for the wear.</li><li><strong>2015–2021 (T, X, A, C, D, Y, Z):</strong> the current plain-letter format, so easy to list and date, but now five or more years old — behind a 2025–2026 bag in the same condition.</li><li><strong>1997–2014 boxed letters:</strong> the entry point to a recognised Birkin or Kelly. They trade below a comparable recent stamp, and buyers watch for corner wear, handle darkening and hardware scratches that a newer bag has not had time to collect.</li><li><strong>1971–1996 circled letters and 1945–1970 plain letters:</strong> the vintage collector market. Value is driven by rarity, leather (early Box calf, Barenia, Chèvre), colour and provenance more than by the letter itself; a well-preserved early Kelly can outperform a newer bag.</li><li><strong>Condition and completeness:</strong> a Birkin with visible wear sells for about 30%+ less than a store-fresh example. The lock, two keys and clochette matter more than the box; a missing set costs value and slows the sale, and a full set with receipt and dust bag adds to the price.</li></ul><h2>How to use this guide</h2><p>Use the chart to date a piece before you buy it, then price it against the 2026–2027 benchmarks in our <a href=\"/guides/hermes-birkin-vs-kelly-resale\">Birkin vs. Kelly resale guide</a>. To price a specific bag in today's market, <a href=\"/\">scan a photo in the free valuation tool</a> or work through the inspection checklists in the <a href=\"/field-guide\">2027 Resale Field Guide</a>. A date stamp can be copied as easily as a logo: this page is a reference for pre-purchase verification and valuation, not an authentication, an appraisal or a warranty, and Atelier Valuate is not affiliated with Hermès. For a purchase of this size, use a professional authenticator.</p>",
+        "body": "<p>A <strong>Hermès blind stamp</strong> is a small letter pressed into the leather without ink — \"blind\" because it carries no colour. The letter gives the production year and the shape around it, or the lack of one, tells you which era the bag belongs to. Hermès has run the alphabet four times since 1945, and since 2015 the letters no longer follow the alphabet. This guide is a pre-purchase verification and resale-valuation reference: it helps you date a piece and price it against the 2026–2027 market, and it is not an authentication service.</p><h2>How to read a Hermès blind stamp</h2><ul><li><strong>Plain letter, no frame (1945–1970):</strong> A to Z in order, one letter per year — A is 1945 and Z is 1970.</li><li><strong>Letter inside a circle (1971–1996):</strong> the alphabet again, A (1971) to Z (1996). A circled W, for instance, is 1993.</li><li><strong>Letter inside a square (1997–2014):</strong> the alphabet stops at R — A is 1997 and R is 2014. Letters S to Z are not used in this cycle; a plain R appears on some late-2014 pieces as the frame was dropped.</li><li><strong>Plain letter again (2015–2026):</strong> out of alphabetical order — T (2015), X (2016), A (2017), C (2018), D (2019), Y (2020), Z (2021), U (2022), B (2023), W (2024), K (2025) and G for 2026, the newest and least corroborated entry.</li></ul><p>Read the shape before the letter: a W in a circle is 1993, a W in a square is 2007 and a bare W is either 1967 or 2024 — the leather, hardware and construction of the bag settle which. Beside the year letter sit one or more craftsman or workshop characters (since 2015 a string in roughly the format L LL NNN LL); there is no public key that turns them into an artisan's name, so be wary of anyone who claims one.</p><h2>Where to find the stamp by model</h2><p>Placement varies by model and era. Since late 2015 Hermès has moved the stamp on Birkins and Kellys off the exterior closure straps and into the bag; a stamp in the wrong place for its model and year is a warning sign.</p><ul><li><strong>Birkin and Kelly (pre-2015):</strong> on the underside of the exterior sangles — the front closure straps — near the hardware end.</li><li><strong>Birkin and Kelly (late 2015 to 2026):</strong> inside the bag, on the upper left-hand interior gusset near the top edge. On the Mini Kelly look beside the interior pocket.</li><li><strong>Constance:</strong> inside, on the interior leather partition or side panel near the top seam.</li><li><strong>Evelyne:</strong> on the underside of the perforated leather tab or inside the closure strap.</li><li><strong>Picotin Lock:</strong> on the inner side of the leather closure strap or the small interior leather tab.</li><li><strong>Lindy and Mini Lindy:</strong> the Lindy inside on the interior side wall; the Mini Lindy tucked inside the interior side pocket.</li><li><strong>Bolide and Garden Party:</strong> the Bolide on its interior leather tab; the Garden Party on the centre of the interior leather strip.</li><li><strong>Wallets, card holders and small leather goods:</strong> inside, near a seam, pocket or hardware anchor. Belts and straps are stamped on the reverse.</li></ul><p>A stamp should be crisp, evenly pressed and slightly recessed into the grain. A mark that looks printed, smudged or sits on top of the leather is one more reason to have the piece inspected before you pay.</p><h2>Special marks and atelier symbols</h2><p>These marks sit beside the &ldquo;Hermès / Paris / Made in France&rdquo; house stamp, not in the year position. They change what a piece is — and sometimes what it is worth.</p><ul><li><strong>Horseshoe (HSS · Special Order):</strong> a horseshoe beside the house signature marks a client special order — the configuration, lining or stitching the client chose. Sotheby's dates the mark to 2006; before that a custom bag could only be recognised by its specification.</li><li><strong>Shooting star (★):</strong> a star with a trailing streak that resellers associate with a piece made by an artisan for personal use. Hermès has not confirmed the mark, so treat it as collector lore that adds interest rather than a warranty.</li><li><strong>Separate S:</strong> a sale or employee-sale mark, sometimes with numbers after it. An S in the date position is a different thing — 1963 plain or 1989 in a circle. Either way the mark is permanent and follows the bag through every later sale.</li><li><strong>Exotic skins:</strong> an open square (□) for American alligator, a caret (^) for Porosus crocodile, two dots (··) for Nile crocodile, a single dash (–) for Nile monitor lizard, two bars for water monitor lizard and three dots for Morelet's crocodile. Ostrich usually carries no species stamp — the quill follicles in the hide identify it.</li><li><strong>Craftsperson and workshop marks:</strong> the characters next to the year letter record the workshop or maker. Hermès builds each bag with one artisan from start to finish, but the code is not published.</li></ul><h2>How the stamp year affects 2026–2027 resale value</h2><p>Condition comes first, then size and material; the date stamp is the next lever. Sotheby's notes that bags with newer stamps — above all those made within the last five years — typically sell for more than older examples in the same condition, and that prices decline as the stamp gets older. Our 2026–2027 benchmarks show the same pattern: a Togo Birkin 25 asks near $27,000 against $13,500 retail (200%), a Birkin 30 near $21,000 against $14,900 (141%), while a Birkin 35 settles around $17,700 (109%).</p><ul><li><strong>Recent stamp (2022–2026 · U, B, W, K, G):</strong> carries the full premium. In late 2026 a 2026 G-stamp Black Togo Birkin 30 in new condition sold for $36,500, against $29,500 for an excellent example of the same year — about 24% less for the wear.</li><li><strong>2015–2021 (T, X, A, C, D, Y, Z):</strong> the current plain-letter format, so easy to list and date, but now five or more years old — behind a 2025–2026 bag in the same condition.</li><li><strong>1997–2014 boxed letters:</strong> the entry point to a recognised Birkin or Kelly. They trade below a comparable recent stamp, and buyers watch for corner wear, handle darkening and hardware scratches that a newer bag has not had time to collect.</li><li><strong>1971–1996 circled letters and 1945–1970 plain letters:</strong> the vintage collector market. Value is driven by rarity, leather (early Box calf, Barenia, Chèvre), colour and provenance more than by the letter itself; a well-preserved early Kelly can outperform a newer bag.</li><li><strong>Condition and completeness:</strong> a Birkin with visible wear sells for about 30%+ less than a store-fresh example. The lock, two keys and clochette matter more than the box; a missing set costs value and slows the sale, and a full set with receipt and dust bag adds to the price.</li></ul><h2>How to use this guide</h2><p>Use the chart to date a piece before you buy it, then price it against the 2026–2027 benchmarks in our <a href=\"/guides/hermes-birkin-vs-kelly-resale\">Birkin vs. Kelly resale guide</a>. To price a specific bag in today's market, <a href=\"/\">scan a photo in the free valuation tool</a> or work through the inspection checklists in the <a href=\"/field-guide\">2027 Resale Field Guide</a>. A date stamp can be copied as easily as a logo: this page is a reference for pre-purchase verification and valuation, not an authentication, an appraisal or a warranty, and Atelier Valuate is not affiliated with Hermès. This guide is independent editorial reference only; it is not endorsed by, sponsored by, or officially connected to Hermès or any other brand, and it is not an official Hermès publication. For a purchase of this size, use a professional authenticator.</p>",
         "drivers_heading": "What moves a Hermès resale price besides the stamp",
         "table_heading": "Hermès Blind Date Stamp Year Chart, 1945–2026",
         "drivers": [
@@ -1472,6 +1524,8 @@ LAYOUT_CSS = """
     color: var(--gold); font-weight: 600; margin: 0 0 8px;
   }
   .disclaimer p { font-size: 11.5px; line-height: 1.6; color: var(--muted); margin: 0; }
+  .disclaimer p + p { margin-top: 8px; }
+  .disclaimer p strong { color: var(--ink); font-weight: 600; }
 
   .site-footer {
     margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border);
@@ -1519,7 +1573,7 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
   </header>
 {body}
   <footer class="site-footer">
-    <div>© 2026 Atelier Valuate · Independent tool; all trademarks belong to their respective owners.</div>
+    <div>© 2026 Atelier Valuate · Independent price-benchmark tool — not an authentication service; all trademarks belong to their respective owners. As an eBay Partner and affiliate publisher, Atelier Valuate may earn a commission from qualifying purchases made through marketplace links, at no extra cost to you.</div>
     <div>
       <a href="/about">About</a>
       <a href="/contact">Contact</a>
@@ -1572,6 +1626,8 @@ def guides_index():
   <section class="disclaimer">
     <h3>Trademark &amp; independence</h3>
     <p>{esc(TRADEMARK_NOTE)}</p>
+    <p><strong>Not an authentication service:</strong> {esc(AUTHENTICATION_DISCLAIMER)}</p>
+    <p><strong>Affiliate disclosure:</strong> {esc(AFFILIATE_DISCLOSURE)}</p>
   </section>
 """
     guides_desc = (
@@ -1754,6 +1810,8 @@ def guide(slug):
   <section class="disclaimer">
     <h3>Trademark &amp; independence</h3>
     <p>{esc(TRADEMARK_NOTE)}</p>
+    <p><strong>Not an authentication service:</strong> {esc(AUTHENTICATION_DISCLAIMER)}</p>
+    <p><strong>Affiliate disclosure:</strong> {esc(AFFILIATE_DISCLOSURE)}</p>
   </section>
   </article>
 """
@@ -1875,7 +1933,7 @@ def _field_guide_body():
       checks that decide whether a lot is a buy.</p>
       <div class="fg-price-row">
         <span class="fg-price">{esc(GUIDE_PRICE)}</span>
-        <span class="fg-price-meta">One-time · PDF · 22 pages · 2026–2027 edition</span>
+        <span class="fg-price-meta">One-time · PDF · 20 pages · 2026–2027 edition</span>
       </div>
       <p class="promo-pill">{promo_line(PROMO_GUIDE_PRICE)}</p>
       <a class="fg-cta" id="fgBuyTop" href="{esc(cta["href"])}"{" target=\"_blank\" rel=\"noopener\"" if cta["ready"] else ""}{cta_event_attrs}>{esc(cta["label"])}</a>
@@ -1890,9 +1948,10 @@ def _field_guide_body():
   <section class="fg-inside">
     <h2>What is inside</h2>
     <ul class="fg-list">
-      <li><span class="n">01</span><span><strong>The retention ladder</strong>
-        Nineteen pieces ranked by what the December 2026 market pays against the
-        December 2026 boutique price.</span></li>
+      <li><span class="n">01</span><span><strong>18 brand and category playbooks</strong>
+        Rolex, Chanel, Cartier, Hermès, Louis Vuitton, Omega, Van Cleef &amp; Arpels,
+        Bottega Veneta, Tiffany, Prada, Patek Philippe, Dior and Goyard — each with
+        December 2026 retail and resale benchmarks.</span></li>
       <li><span class="n">02</span><span><strong>2026–2027 benchmarks</strong>
         Hermès Birkin and Kelly, Chanel Classic Flap, Goyard Saint Louis, Louis Vuitton
         Neverfull, Dior Lady Dior, Rolex Datejust 26/28/31/36, Cartier Love and Tank,
@@ -1914,9 +1973,26 @@ def _field_guide_body():
   <section class="fg-faq">
     <h2>Questions</h2>
     {faq_html}
-    <p class="fg-fine">Atelier Valuate is an independent editorial tool. All trademarks belong
-    to their respective owners. Prices in the guide are estimates for education and planning,
-    not offers, and they move daily.</p>
+    <p class="fg-fine">Atelier Valuate is an independent editorial publisher. All trademarks belong
+    to their respective owners and are used for identification and editorial reference only; this
+    guide is not affiliated with, endorsed by, sponsored by, or officially connected to any brand
+    or resale platform. Prices in the guide are estimates for education and planning, not offers,
+    and they move daily.</p>
+  </section>
+
+  <section class="fg-faq">
+    <h2>Billing, cancellation &amp; refunds</h2>
+    <p class="fg-fine" style="margin-top:0">The 2027 Resale Field Guide is a one-time $19 purchase
+    (EARLY75 brings it to $4.75) for a single digital PDF download, processed securely by Stripe —
+    not a subscription. If the download fails, you are charged twice, or you are not satisfied,
+    email <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> within 14 days of
+    purchase and we will send a replacement or issue a refund to the original payment method.
+    Atelier Pro is a separate recurring subscription ($12/month; $3 for the first month with
+    EARLY75) that you can cancel anytime by emailing hello@ateliervaluate.com; cancellation stops
+    future renewals and access continues through the end of the period you paid for. See the
+    <a href="/terms">Terms &amp; Disclaimer</a> for full billing, cancellation and refund terms.</p>
+    <p class="fg-fine"><strong>Not an authentication service:</strong> {esc(AUTHENTICATION_DISCLAIMER)}</p>
+    <p class="fg-fine"><strong>Affiliate disclosure:</strong> {esc(AFFILIATE_DISCLOSURE)}</p>
   </section>
   """
 
@@ -1925,7 +2001,7 @@ def _field_guide_body():
 def field_guide():
     title = "2027 Luxury Resale Pricing Field Guide — $19 PDF"
     description = (
-        "22-page PDF: 2026–2027 resale benchmarks for Hermès, Chanel, Rolex, Cartier & LV, "
+        "20-page PDF: 2026–2027 resale benchmarks for Hermès, Chanel, Rolex, Cartier & LV, "
         "platform fee math and inspection checklists — $19 instant download."
     )
     product_image = f"{SITE_URL}{GUIDE_COVER}"
@@ -1935,7 +2011,7 @@ def field_guide():
             "@id": f"{SITE_URL}/field-guide#product",
             "name": GUIDE_TITLE,
             "description": (
-                "A 22-page PDF field guide with December 2026 US retail and resale benchmarks "
+                "A 20-page PDF field guide with December 2026 US retail and resale benchmarks "
                 "for Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef, "
                 "platform net-payout math, inspection checklists and the Buy or Pass formula."
             ),

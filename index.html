@@ -291,6 +291,7 @@
     text-decoration: none;
   }
   .partner-chip:hover { border-color: var(--gold); }
+  .partner-disc { flex: 1 0 100%; margin: 2px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
 
   .alt-box {
     margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
@@ -954,7 +955,7 @@
       </div>
 
       <div class="inspect-box" id="inspectBox" style="display:none;">
-        <div class="ins-head" data-i18n="insTitle">Authentication &amp; Inspection</div>
+        <div class="ins-head" data-i18n="insTitle">Inspection &amp; Third-Party Authentication</div>
         <div class="alt-title" style="margin-bottom:0;" data-i18n="insWhat">Points to Inspect — Informational Only</div>
         <ul class="inspect-list" id="inspectList"></ul>
         <div class="inspect-actions">
@@ -965,7 +966,7 @@
             <span data-i18n="insBtnReal">Real Authentication — third-party authentication</span><span class="ext" aria-hidden="true">↗</span>
           </a>
         </div>
-        <p class="inspect-disclaimer" data-i18n="insDisc">Informational checklist only — not an authentication certificate, opinion, or warranty. Independent authentication is performed solely by third-party providers; Atelier Valuate is not affiliated with any luxury brand.</p>
+        <p class="inspect-disclaimer" data-i18n="insDisc">Informational checklist only — not an authentication service, certificate, opinion, or warranty. Atelier Valuate does not verify authenticity or issue certificates. Independent authentication is performed solely by third-party providers; Atelier Valuate is not affiliated with any luxury brand.</p>
       </div>
 
       <div class="partner-bar" id="partnerBar" style="display:none;">
@@ -976,6 +977,7 @@
         <a class="partner-chip" id="linkRealReal" target="_blank" rel="sponsored noopener">The RealReal</a>
         <a class="partner-chip" id="linkChrono24" target="_blank" rel="sponsored noopener">Chrono24</a>
         <a class="partner-chip" id="linkSothebys" target="_blank" rel="sponsored noopener">Sotheby's</a>
+        <p class="partner-disc" data-i18n="compsDisc">Affiliate links: Atelier Valuate may earn a commission from qualifying purchases at no extra cost to you.</p>
       </div>
 
       <div class="alt-box" id="altBox" style="display:none;">
@@ -1067,7 +1069,7 @@
         <h2 class="fg-title" id="fgTitle" data-i18n="fgTitle">The 2027 Luxury Resale Pricing &amp; Inspection Field Guide</h2>
         <p class="fg-sub" data-i18n="fgSub">Instant PDF download · 2026–2027 benchmarks, net-payout math &amp; inspection checklists</p>
         <ul class="fg-points">
-          <li data-i18n="fgPoint1">Nineteen pieces ranked by what the market pays against the boutique price</li>
+          <li data-i18n="fgPoint1">18 brand and category playbooks with December 2026 retail and resale benchmarks</li>
           <li data-i18n="fgPoint2">Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef benchmarks</li>
           <li data-i18n="fgPoint3">What eBay, Vestiaire, Whatnot, The RealReal and a dealer really leave you</li>
           <li data-i18n="fgPoint4">Bag, watch and jewelry checklists — what to look at and what it costs when it fails</li>
@@ -1075,12 +1077,12 @@
         </ul>
         <div class="fg-price-row">
           <span class="fg-price" id="fgPrice">$19</span>
-          <span class="fg-price-meta" data-i18n="fgMeta">One-time · PDF · 22 pages</span>
+          <span class="fg-price-meta" data-i18n="fgMeta">One-time · PDF · 20 pages</span>
         </div>
         <p class="promo-pill fg-promo" id="fgPromo">Use code <strong>EARLY75</strong> for 75% off ($4.75)</p>
         <a class="fg-btn" id="fgCta" href="mailto:hello@ateliervaluate.com?subject=2027%20Resale%20Field%20Guide">Notify me when it&#39;s live</a>
         <p class="fg-note" id="fgNote">Coming soon — or email hello@ateliervaluate.com and we will send it the day it opens.</p>
-        <p class="fg-fine" data-i18n="fgFine">Informational only: not an authentication service, appraisal, or affiliated with any brand named.</p>
+        <p class="fg-fine" data-i18n="fgFine">Informational only: not an authentication service, appraisal, or affiliated with any brand named. No warranty for buying or selling decisions.</p>
       </div>
       <figure class="fg-cover" style="margin:0;">
         <img src="/static/guides/field-guide-cover.jpg" width="910" height="1287" loading="lazy"
@@ -1106,6 +1108,7 @@
       <li data-i18n="ver1"><strong>Watches:</strong> Confirm reference &amp; serial engraving between the lugs or on the rehaut, plus original warranty card matching the case size.</li>
       <li data-i18n="ver2"><strong>Handbags:</strong> Check heat stamps, hardware engravings, and date codes or microchips (newer Chanel/LV) before finalizing resale offers.</li>
       <li data-i18n="ver3"><strong>Disclaimer:</strong> Atelier Valuate provides automated market price benchmarks only and does not authenticate items. For physical authentication, use specialist platforms such as Fashionphile, Vestiaire Collective, or Chrono24 Escrow.</li>
+      <li data-i18n="ver4"><strong>No warranty:</strong> Atelier Valuate provides automated market-price benchmarks and educational resale reference only. It is not an authentication service, does not verify authenticity or issue certificates, and accepts no liability or warranty for buying or selling decisions.</li>
     </ul>
     <h2 style="margin-top:18px;" data-i18n="guidesLinksTitle">Luxury Resale Price Guides</h2>
     <div class="guides-links">
@@ -1133,7 +1136,7 @@
   </section>
 
   <footer>
-    <div data-i18n="footLegal">© 2026 Atelier Valuate · Independent tool; all trademarks belong to their respective owners. As an eBay Partner and affiliate publisher, Atelier Valuate may earn a commission from qualifying purchases.</div>
+    <div data-i18n="footLegal">© 2026 Atelier Valuate · Independent price-benchmark tool — not an authentication service; all trademarks belong to their respective owners. As an eBay Partner and Sovrn Commerce affiliate, Atelier Valuate may earn a commission from qualifying purchases made through affiliate links, at no extra cost to you.</div>
     <div>
       <a href="https://sovrn.co/zcidgw0" target="_blank" rel="sponsored noopener" data-i18n="footCompsRealReal">Browse Comps on The RealReal (Affiliate)</a>
       <a href="/about" data-i18n="footAbout">About</a>
@@ -1188,6 +1191,7 @@ const I18N = {
     lblRec: "Recommended Sell",
     defaultNote: "Built for luxury buyers and resellers: pair clear natural-light photos (front, hardware, stamp/serial if visible) for the sharpest model and year match.",
     compsLabel: "Check live comps:",
+    compsDisc: "Affiliate links: Atelier Valuate may earn a commission from qualifying purchases at no extra cost to you.",
     altTitle: "Close size / model / year alternatives (tap to switch)",
     adLabel: "Advertisement",
     edTitle: "How Luxury Resale Pricing Works",
@@ -1196,11 +1200,12 @@ const I18N = {
     ver1: "Watches: Confirm reference & serial engraving between the lugs or on the rehaut, plus original warranty card matching the case size.",
     ver2: "Handbags: Check heat stamps, hardware engravings, and date codes or microchips (newer Chanel/LV) before finalizing resale offers.",
     ver3: "Disclaimer: Atelier Valuate provides automated market price benchmarks only and does not authenticate items. For physical authentication, use specialist platforms such as Fashionphile, Vestiaire Collective, or Chrono24 Escrow.",
-    insTitle: "Authentication & Inspection",
+    ver4: "No warranty: Atelier Valuate provides automated market-price benchmarks and educational resale reference only. It is not an authentication service, does not verify authenticity or issue certificates, and accepts no liability or warranty for buying or selling decisions.",
+    insTitle: "Inspection & Third-Party Authentication",
     insWhat: "Points to Inspect — Informational Only",
     insBtnLegit: "LegitGrails — third-party authentication",
     insBtnReal: "Real Authentication — third-party authentication",
-    insDisc: "Informational checklist only — not an authentication certificate, opinion, or warranty. Independent authentication is performed solely by third-party providers; Atelier Valuate is not affiliated with any luxury brand.",
+    insDisc: "Informational checklist only — not an authentication service, certificate, opinion, or warranty. Atelier Valuate does not verify authenticity or issue certificates. Independent authentication is performed solely by third-party providers; Atelier Valuate is not affiliated with any luxury brand.",
     insFb1: "Confirm the reference, serial, or date code and check that it matches the paperwork or card.",
     insFb2: "Inspect heat-stamp, hallmark, or engraving lettering under bright light — spacing, depth, and crispness.",
     insFb3: "Check hardware engraving, clasp or turnlock action, stitching, edge paint, and overall wear consistency.",
@@ -1302,21 +1307,21 @@ const I18N = {
     fgEyebrow: "Atelier Valuate · Digital edition",
     fgTitle: "The 2027 Luxury Resale Pricing & Inspection Field Guide",
     fgSub: "Instant PDF download · 2026–2027 benchmarks, net-payout math & inspection checklists",
-    fgPoint1: "Nineteen pieces ranked by what the market pays against the boutique price",
+    fgPoint1: "18 brand and category playbooks with December 2026 retail and resale benchmarks",
     fgPoint2: "Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier and Van Cleef benchmarks",
     fgPoint3: "What eBay, Vestiaire, Whatnot, The RealReal and a dealer really leave you",
     fgPoint4: "Bag, watch and jewelry checklists — what to look at and what it costs when it fails",
     fgPoint5: "The Buy or Pass formula and a printable live-auction worksheet",
-    fgMeta: "One-time · PDF · 22 pages",
+    fgMeta: "One-time · PDF · 20 pages",
     fgFigcaption: "2026–2027 edition · December 2026 benchmarks",
-    fgFine: "Informational only: not an authentication service, appraisal, or affiliated with any brand named.",
+    fgFine: "Informational only: not an authentication service, appraisal, or affiliated with any brand named. No warranty for buying or selling decisions.",
     fgCtaNotify: "Notify me when it's live",
     fgNoteNotify: "Coming soon — or email hello@ateliervaluate.com and we will send it the day it opens.",
     fgCtaBuy: "Get the guide — {price}",
     fgNoteBuy: "Instant download after checkout · secure payment",
     primaryMatch: "Primary AI match",
     previewAlt: "Uploaded luxury item",
-    footLegal: "© 2026 Atelier Valuate · Independent tool; all trademarks belong to their respective owners. As an eBay Partner and affiliate publisher, Atelier Valuate may earn a commission from qualifying purchases.",
+    footLegal: "© 2026 Atelier Valuate · Independent price-benchmark tool — not an authentication service; all trademarks belong to their respective owners. As an eBay Partner and Sovrn Commerce affiliate, Atelier Valuate may earn a commission from qualifying purchases made through affiliate links, at no extra cost to you.",
     sampleConfidence: "Sample Demo",
     sampleNotes: "Sample benchmark: a current 31mm fluted/Jubilee Datejust trades above its $9,550 boutique price because allocation is short, especially as a full set with box and warranty card.",
     samplePoint1: "Check the rehaut engraving — “ROLEX ROLEX ROLEX” should repeat evenly, with sharp edges and clean alignment to the minute track.",
@@ -1523,6 +1528,7 @@ const I18N = {
     lblRec: "Prix Conseillé",
     defaultNote: "Pensé pour les acheteurs et revendeurs de luxe : privilégiez des photos nettes en lumière naturelle (face, quincaillerie, marquage ou numéro de série bien visible) pour un modèle et une année au plus juste.",
     compsLabel: "Comparer en direct :",
+    compsDisc: "Liens d'affiliation : Atelier Valuate peut percevoir une commission sur les achats éligibles, sans surcoût pour vous.",
     altTitle: "Tailles / modèles / années proches (touchez pour changer)",
     adLabel: "Publicité",
     edTitle: "Comment fonctionne la cote de revente de luxe",
@@ -1531,11 +1537,12 @@ const I18N = {
     ver1: "Montres : vérifiez la référence et la gravure du numéro de série entre les cornes ou sur le rehaut, ainsi que la carte de garantie d'origine correspondant à la taille du boîtier.",
     ver2: "Sacs : contrôlez les marquages à chaud, les gravures de la quincaillerie et les codes date ou puces (Chanel/LV récents) avant de finaliser une offre de revente.",
     ver3: "Avertissement : Atelier Valuate fournit des estimations de marché et n'authentifie pas les articles. Passez par Fashionphile, Vestiaire Collective ou Chrono24 pour l'authentification.",
-    insTitle: "Authentification et inspection",
+    ver4: "Aucune garantie : Atelier Valuate fournit uniquement des estimations de marché automatisées et des repères de revente à titre éducatif. Ce n'est pas un service d'authentification, il ne vérifie pas l'authenticité et ne délivre aucun certificat, et il n'accepte aucune responsabilité ni garantie quant aux décisions d'achat ou de vente.",
+    insTitle: "Inspection et authentification tierce",
     insWhat: "Points à vérifier — à titre informatif",
     insBtnLegit: "LegitGrails — authentification tierce",
     insBtnReal: "Real Authentication — authentification tierce",
-    insDisc: "Liste à titre informatif uniquement — ni certificat d'authenticité, ni avis d'expertise, ni garantie. L'authentification indépendante est assurée uniquement par des prestataires tiers ; Atelier Valuate n'est affilié à aucune marque de luxe.",
+    insDisc: "Liste à titre informatif uniquement — ni service d'authentification, ni certificat, ni avis d'expertise, ni garantie. Atelier Valuate ne vérifie pas l'authenticité et ne délivre aucun certificat. L'authentification indépendante est assurée uniquement par des prestataires tiers ; Atelier Valuate n'est affilié à aucune marque de luxe.",
     insFb1: "Vérifiez la référence, le numéro de série ou le code date et comparez-les aux papiers ou à la carte.",
     insFb2: "Examinez le marquage, le poinçon ou la gravure à la lumière : espacement, profondeur et netteté.",
     insFb3: "Contrôlez la gravure de la quincaillerie, le jeu du fermoir ou du tourniquet, la couture, la finition des bords et la cohérence de l'usure.",
@@ -1637,21 +1644,21 @@ const I18N = {
     fgEyebrow: "Atelier Valuate · Édition numérique",
     fgTitle: "Guide 2027 des prix de la revente de luxe et de l'inspection",
     fgSub: "Téléchargement PDF immédiat · repères 2026–2027, calcul du net et listes de contrôle",
-    fgPoint1: "Dix-neuf pièces classées selon ce que le marché paie face au prix boutique",
+    fgPoint1: "18 fiches de marques et catégories avec repères de prix boutique et de revente de décembre 2026",
     fgPoint2: "Repères Hermès, Chanel, Goyard, Louis Vuitton, Dior, Rolex, Cartier et Van Cleef",
     fgPoint3: "Ce qu'eBay, Vestiaire, Whatnot, The RealReal et un professionnel vous laissent vraiment",
     fgPoint4: "Listes de contrôle sacs, montres et bijoux — quoi regarder et ce que coûte un défaut",
     fgPoint5: "La formule Acheter ou passer et une fiche imprimable pour les ventes en direct",
-    fgMeta: "Paiement unique · PDF · 22 pages",
+    fgMeta: "Paiement unique · PDF · 20 pages",
     fgFigcaption: "Édition 2026–2027 · repères de décembre 2026",
-    fgFine: "À titre informatif : ni service d'authentification, ni expertise, sans affiliation avec les marques citées.",
+    fgFine: "À titre informatif : ni service d'authentification, ni expertise, sans affiliation avec les marques citées ; aucune garantie pour vos décisions d'achat ou de vente.",
     fgCtaNotify: "Prévenez-moi à la sortie",
     fgNoteNotify: "Bientôt disponible — ou écrivez à hello@ateliervaluate.com et nous vous l'enverrons dès l'ouverture.",
     fgCtaBuy: "Obtenir le guide — {price}",
     fgNoteBuy: "Téléchargement immédiat après paiement · paiement sécurisé",
     primaryMatch: "Correspondance IA principale",
     previewAlt: "Pièce importée",
-    footLegal: "© 2026 Atelier Valuate · Outil indépendant ; toutes les marques appartiennent à leurs propriétaires respectifs. En tant que Partenaire eBay et éditeur affilié, Atelier Valuate peut percevoir une commission sur les achats éligibles.",
+    footLegal: "© 2026 Atelier Valuate · Outil indépendant d'estimation des prix — pas un service d'authentification ; toutes les marques appartiennent à leurs propriétaires respectifs. Partenaire eBay et affilié Sovrn Commerce, Atelier Valuate peut percevoir une commission sur les achats éligibles effectués via nos liens d'affiliation, sans surcoût pour vous.",
     sampleConfidence: "Exemple de démonstration",
     sampleNotes: "Repères indicatifs : une Datejust 31 mm à lunette cannelée et bracelet Jubilé se négocie au-dessus de son prix boutique de 9 550 $, car les allocations sont rares — surtout en ensemble complet avec boîte et carte de garantie.",
     samplePoint1: "Vérifiez la gravure du rehaut — « ROLEX ROLEX ROLEX » doit se répéter régulièrement, avec des arêtes nettes et un alignement propre sur la piste des minutes.",
