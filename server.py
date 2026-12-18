@@ -1160,6 +1160,72 @@ GUIDES = {
             "note": "Editorial estimates for the 2027 season, excellent condition with box where applicable. Vintage watch figures reflect original dial, hands and crown; service parts pull them down.",
         },
     },
+    "hermes-date-stamps": {
+        "brand": "Hermès",
+        "title": "Hermès Date Stamp Guide 1945–2026: Year Chart & Resale",
+        "seo_title": "Hermès Date Stamp Guide 1945–2026: Year Chart & Resale",
+        "h1": "Hermès Date Stamp Guide: Blind Stamp Year Chart 1945–2026",
+        "desc": "Hermès date stamp chart 1945–2026: 2026 = G, 2025 = K, 2024 = W, where the stamp sits on a Birkin or Kelly, and how the year moves a $27,000 resale.",
+        "kicker": "Handbags · Date stamps",
+        "updated": "2026-12-18",
+        "quick_answer": "<strong>The short answer.</strong> Hermès blind stamps run in four eras: a plain letter A–Z for 1945–1970, the same letters inside a circle for 1971–1996, A–R inside a square for 1997–2014, and plain letters out of order since 2015 — T, X, A, C, D, Y, Z, U, B, W, K and, for 2026, a reported G. Hermès does not publish this table; collectors compile it from dated bags, so read a matching stamp as a pre-purchase consistency check for valuation — never as proof of authenticity.",
+        "faq_heading": "Hermès date stamps: common questions",
+        "faq": [
+            ("What is the Hermès date stamp for 2026?",
+             "2026 is reported as a plain G with no frame, following K for 2025 and W for 2024. Hermès does not publish the code, so G is compiled from collector and reseller reports of new 2026 stock and is the least corroborated entry on the chart — read it as consensus, not documentation."),
+            ("What is the Hermès date stamp for 2025?",
+             "K, with no frame. 2024 was W, 2023 B and 2022 U. The modern sequence runs T (2015), X (2016), A (2017), C (2018), D (2019), Y (2020), Z (2021), U (2022), B (2023), W (2024), K (2025) and G (2026)."),
+            ("Where is the blind stamp on a Hermès Birkin or Kelly?",
+             "From late 2015 onward it sits inside the bag on the upper left-hand interior gusset, near the top edge (beside the interior pocket on the Mini Kelly). On earlier Birkins and Kellys it is on the underside of the exterior sangles, the front closure straps."),
+            ("What does a horseshoe stamp mean on Hermès?",
+             "A horseshoe beside the Hermès Paris house stamp marks a Special Order (HSS) made to a client's specification; Sotheby's dates the mark to 2006. A shooting star is a reseller convention for a piece made by an artisan for personal use, which Hermès has not confirmed."),
+            ("Does the Hermès date stamp prove a bag is authentic?",
+             "No. It is a production-date clue and a consistency check only. Counterfeiters copy plausible stamps and Hermès publishes no official letter table, so neither this chart nor a matching stamp authenticates a bag. Atelier Valuate is not an authentication service; for a purchase at this level use a professional authenticator."),
+            ("Does an older Hermès stamp mean a lower resale price?",
+             "Usually, in the same condition. Sotheby's says bags with a recent stamp — especially made within the last five years — sell for more than older ones, and prices decline with older stamps. Rare vintage leathers and discontinued models are the exception, where rarity decides the price."),
+        ],
+        "related": ["hermes-birkin-vs-kelly-resale", "chanel-classic-flap-sizes", "goyard-saint-louis-resale", "louis-vuitton-neverfull-resale-value"],
+        "body": "<p>A <strong>Hermès blind stamp</strong> is a small letter pressed into the leather without ink — \"blind\" because it carries no colour. The letter gives the production year and the shape around it, or the lack of one, tells you which era the bag belongs to. Hermès has run the alphabet four times since 1945, and since 2015 the letters no longer follow the alphabet. This guide is a pre-purchase verification and resale-valuation reference: it helps you date a piece and price it against the 2026–2027 market, and it is not an authentication service.</p><h2>How to read a Hermès blind stamp</h2><ul><li><strong>Plain letter, no frame (1945–1970):</strong> A to Z in order, one letter per year — A is 1945 and Z is 1970.</li><li><strong>Letter inside a circle (1971–1996):</strong> the alphabet again, A (1971) to Z (1996). A circled W, for instance, is 1993.</li><li><strong>Letter inside a square (1997–2014):</strong> the alphabet stops at R — A is 1997 and R is 2014. Letters S to Z are not used in this cycle; a plain R appears on some late-2014 pieces as the frame was dropped.</li><li><strong>Plain letter again (2015–2026):</strong> out of alphabetical order — T (2015), X (2016), A (2017), C (2018), D (2019), Y (2020), Z (2021), U (2022), B (2023), W (2024), K (2025) and G for 2026, the newest and least corroborated entry.</li></ul><p>Read the shape before the letter: a W in a circle is 1993, a W in a square is 2007 and a bare W is either 1967 or 2024 — the leather, hardware and construction of the bag settle which. Beside the year letter sit one or more craftsman or workshop characters (since 2015 a string in roughly the format L LL NNN LL); there is no public key that turns them into an artisan's name, so be wary of anyone who claims one.</p><h2>Where to find the stamp by model</h2><p>Placement varies by model and era. Since late 2015 Hermès has moved the stamp on Birkins and Kellys off the exterior closure straps and into the bag; a stamp in the wrong place for its model and year is a warning sign.</p><ul><li><strong>Birkin and Kelly (pre-2015):</strong> on the underside of the exterior sangles — the front closure straps — near the hardware end.</li><li><strong>Birkin and Kelly (late 2015 to 2026):</strong> inside the bag, on the upper left-hand interior gusset near the top edge. On the Mini Kelly look beside the interior pocket.</li><li><strong>Constance:</strong> inside, on the interior leather partition or side panel near the top seam.</li><li><strong>Evelyne:</strong> on the underside of the perforated leather tab or inside the closure strap.</li><li><strong>Picotin Lock:</strong> on the inner side of the leather closure strap or the small interior leather tab.</li><li><strong>Lindy and Mini Lindy:</strong> the Lindy inside on the interior side wall; the Mini Lindy tucked inside the interior side pocket.</li><li><strong>Bolide and Garden Party:</strong> the Bolide on its interior leather tab; the Garden Party on the centre of the interior leather strip.</li><li><strong>Wallets, card holders and small leather goods:</strong> inside, near a seam, pocket or hardware anchor. Belts and straps are stamped on the reverse.</li></ul><p>A stamp should be crisp, evenly pressed and slightly recessed into the grain. A mark that looks printed, smudged or sits on top of the leather is one more reason to have the piece inspected before you pay.</p><h2>Special marks and atelier symbols</h2><p>These marks sit beside the &ldquo;Hermès / Paris / Made in France&rdquo; house stamp, not in the year position. They change what a piece is — and sometimes what it is worth.</p><ul><li><strong>Horseshoe (HSS · Special Order):</strong> a horseshoe beside the house signature marks a client special order — the configuration, lining or stitching the client chose. Sotheby's dates the mark to 2006; before that a custom bag could only be recognised by its specification.</li><li><strong>Shooting star (★):</strong> a star with a trailing streak that resellers associate with a piece made by an artisan for personal use. Hermès has not confirmed the mark, so treat it as collector lore that adds interest rather than a warranty.</li><li><strong>Separate S:</strong> a sale or employee-sale mark, sometimes with numbers after it. An S in the date position is a different thing — 1963 plain or 1989 in a circle. Either way the mark is permanent and follows the bag through every later sale.</li><li><strong>Exotic skins:</strong> an open square (□) for American alligator, a caret (^) for Porosus crocodile, two dots (··) for Nile crocodile, a single dash (–) for Nile monitor lizard, two bars for water monitor lizard and three dots for Morelet's crocodile. Ostrich usually carries no species stamp — the quill follicles in the hide identify it.</li><li><strong>Craftsperson and workshop marks:</strong> the characters next to the year letter record the workshop or maker. Hermès builds each bag with one artisan from start to finish, but the code is not published.</li></ul><h2>How the stamp year affects 2026–2027 resale value</h2><p>Condition comes first, then size and material; the date stamp is the next lever. Sotheby's notes that bags with newer stamps — above all those made within the last five years — typically sell for more than older examples in the same condition, and that prices decline as the stamp gets older. Our 2026–2027 benchmarks show the same pattern: a Togo Birkin 25 asks near $27,000 against $13,500 retail (200%), a Birkin 30 near $21,000 against $14,900 (141%), while a Birkin 35 settles around $17,700 (109%).</p><ul><li><strong>Recent stamp (2022–2026 · U, B, W, K, G):</strong> carries the full premium. In late 2026 a 2026 G-stamp Black Togo Birkin 30 in new condition sold for $36,500, against $29,500 for an excellent example of the same year — about 24% less for the wear.</li><li><strong>2015–2021 (T, X, A, C, D, Y, Z):</strong> the current plain-letter format, so easy to list and date, but now five or more years old — behind a 2025–2026 bag in the same condition.</li><li><strong>1997–2014 boxed letters:</strong> the entry point to a recognised Birkin or Kelly. They trade below a comparable recent stamp, and buyers watch for corner wear, handle darkening and hardware scratches that a newer bag has not had time to collect.</li><li><strong>1971–1996 circled letters and 1945–1970 plain letters:</strong> the vintage collector market. Value is driven by rarity, leather (early Box calf, Barenia, Chèvre), colour and provenance more than by the letter itself; a well-preserved early Kelly can outperform a newer bag.</li><li><strong>Condition and completeness:</strong> a Birkin with visible wear sells for about 30%+ less than a store-fresh example. The lock, two keys and clochette matter more than the box; a missing set costs value and slows the sale, and a full set with receipt and dust bag adds to the price.</li></ul><h2>How to use this guide</h2><p>Use the chart to date a piece before you buy it, then price it against the 2026–2027 benchmarks in our <a href=\"/guides/hermes-birkin-vs-kelly-resale\">Birkin vs. Kelly resale guide</a>. To price a specific bag in today's market, <a href=\"/\">scan a photo in the free valuation tool</a> or work through the inspection checklists in the <a href=\"/field-guide\">2027 Resale Field Guide</a>. A date stamp can be copied as easily as a logo: this page is a reference for pre-purchase verification and valuation, not an authentication, an appraisal or a warranty, and Atelier Valuate is not affiliated with Hermès. For a purchase of this size, use a professional authenticator.</p>",
+        "drivers_heading": "What moves a Hermès resale price besides the stamp",
+        "table_heading": "Hermès Blind Date Stamp Year Chart, 1945–2026",
+        "drivers": [
+            ("Condition first.", "Sotheby's ranks condition ahead of everything else: a Birkin with visible wear sells for about 30%+ less than a store-fresh example in the same specification."),
+            ("Size and leather.", "The market pays most for small bags in Togo or Epsom — a Birkin 25 in Togo asks near $27,000 against $13,500 retail — while 35 cm bags trade close to the sticker."),
+            ("Stamp era and completeness.", "A recent stamp (made within five years) sells for more than the same bag with an older stamp, and the lock, keys, clochette, box and receipt add to the price and speed the sale."),
+        ],
+        "table": {
+            "columns": ["Letter", "Plain 1945–1970", "Circled 1971–1996", "Boxed 1997–2014", "Plain 2015–2026"],
+            "rows": [
+                ["A", "1945", "1971", "1997", "2017"],
+                ["B", "1946", "1972", "1998", "2023"],
+                ["C", "1947", "1973", "1999", "2018"],
+                ["D", "1948", "1974", "2000", "2019"],
+                ["E", "1949", "1975", "2001", "—"],
+                ["F", "1950", "1976", "2002", "—"],
+                ["G", "1951", "1977", "2003", "2026*"],
+                ["H", "1952", "1978", "2004", "—"],
+                ["I", "1953", "1979", "2005", "—"],
+                ["J", "1954", "1980", "2006", "—"],
+                ["K", "1955", "1981", "2007", "2025"],
+                ["L", "1956", "1982", "2008", "—"],
+                ["M", "1957", "1983", "2009", "—"],
+                ["N", "1958", "1984", "2010", "—"],
+                ["O", "1959", "1985", "2011", "—"],
+                ["P", "1960", "1986", "2012", "—"],
+                ["Q", "1961", "1987", "2013", "—"],
+                ["R", "1962", "1988", "2014", "Late 2014†"],
+                ["S", "1963", "1989", "—", "—"],
+                ["T", "1964", "1990", "—", "2015"],
+                ["U", "1965", "1991", "—", "2022"],
+                ["V", "1966", "1992", "—", "—"],
+                ["W", "1967", "1993", "—", "2024"],
+                ["X", "1968", "1994", "—", "2016"],
+                ["Y", "1969", "1995", "—", "2020"],
+                ["Z", "1970", "1996", "—", "2021"],
+            ],
+            "note": "Hermès does not publish a date-letter table. The 1945–2014 cycles follow the alphabet and are settled; the 2015–2026 sequence is compiled by collectors and resellers from bags with dated receipts. * 2026 = G is reported from new stock and is the newest, least corroborated entry. † A plain R appears on some late-2014 pieces as the square frame was dropped. Read the shape with the letter: a bare W is 1967 or 2024, a square W is 2007, a circled W is 1993.",
+        },
+    },
 }
 
 
@@ -1267,6 +1333,14 @@ LAYOUT_CSS = """
   .prose p { font-size: 15.5px; line-height: 1.78; margin: 0 0 16px; }
   .prose p:last-child { margin-bottom: 0; }
   .prose strong { font-weight: 600; }
+  .prose h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px;
+    line-height: 1.2; font-weight: 600; margin: 30px 0 10px;
+  }
+  .prose h3 { font-size: 14px; font-weight: 600; margin: 20px 0 8px; }
+  .prose ul { margin: 0 0 16px; padding-left: 18px; }
+  .prose li { font-size: 14.8px; line-height: 1.68; margin-bottom: 9px; }
+  .prose li:last-child { margin-bottom: 0; }
 
   .table-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -1501,7 +1575,7 @@ def guides_index():
   </section>
 """
     guides_desc = (
-        "18 luxury resale price guides for 2026–2027: Rolex, Hermès, Chanel, Cartier, "
+        f"{len(GUIDES)} luxury resale price guides for 2026–2027: Rolex, Hermès, Chanel, Cartier, "
         "Louis Vuitton, Van Cleef & Arpels, Dior & more — with live comps & fee calculator."
     )
     guides_ld = json.dumps({
@@ -1546,7 +1620,7 @@ def render_table(table, heading="Size & Value Comparison"):
                 pct = str(value).strip()
                 hot = ""
                 try:
-                    if float(pct.rstrip("%")) > 100:
+                    if pct.endswith("%") and float(pct.rstrip("%")) > 100:
                         hot = " hot"
                 except ValueError:
                     hot = ""
@@ -2179,11 +2253,11 @@ def sitemap():
     ) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/"/>'
     home_items = "".join(
         f'<url><loc>{SITE_URL}/{"?lang=" + code if code != "en" else ""}</loc>'
-        f'<lastmod>2026-12-17</lastmod>{alternates}</url>'
+        f'<lastmod>2026-12-18</lastmod>{alternates}</url>'
         for code in HOME_LANGS
     )
     urls = [(f"{SITE_URL}/field-guide", "2026-12-17"),
-            (f"{SITE_URL}/guides", "2026-12-17")]
+            (f"{SITE_URL}/guides", "2026-12-18")]
     urls += [(f"{SITE_URL}/guides/{s}", g.get("updated") or "2026-12-12")
              for s, g in GUIDES.items()]
     urls.append((f"{SITE_URL}/contact", None))
@@ -2341,6 +2415,11 @@ def security_headers(response):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", PERMISSIONS_POLICY)
     response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+    # Phone browsers otherwise keep serving a previously loaded copy of the
+    # homepage or a guide from cache after a deploy, so a fixed page never
+    # reaches the reader until they clear the tab. HTML always revalidates.
+    if response.mimetype == "text/html":
+        response.headers.setdefault("Cache-Control", "no-cache, max-age=0, must-revalidate")
     return response
 
 

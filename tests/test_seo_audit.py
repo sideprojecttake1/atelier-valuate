@@ -81,7 +81,7 @@ def node_of(nodes, node_type):
 # ---------------------------------------------------------------------------
 
 def test_every_guide_title_and_description_fit_the_result_line():
-    assert len(server.GUIDES) == 18
+    assert len(server.GUIDES) == 19
     for slug, guide in server.GUIDES.items():
         html = fetch(f"/guides/{slug}")
         title = tag(html, r"<title>(.*?)</title>")
@@ -387,7 +387,7 @@ def test_sitemap_declares_language_cluster_and_lastmod():
         assert loc in locs, loc
         entry = locs[loc]
         lastmod = entry.find(f"{{{SITEMAP_NS}}}lastmod")
-        assert lastmod is not None and lastmod.text == "2026-12-17"
+        assert lastmod is not None and lastmod.text == "2026-12-18"
         links = {
             link.attrib["hreflang"]: link.attrib["href"]
             for link in entry.findall(f"{{{XHTML_NS}}}link")
@@ -397,8 +397,12 @@ def test_sitemap_declares_language_cluster_and_lastmod():
     for slug, guide in server.GUIDES.items():
         loc = f"https://ateliervaluate.com/guides/{slug}"
         assert loc in locs, slug
-        assert locs[loc].find(f"{{{SITEMAP_NS}}}lastmod").text == "2026-12-17"
+        expected = guide.get("updated") or "2026-12-12"
+        assert locs[loc].find(f"{{{SITEMAP_NS}}}lastmod").text == expected
     assert "https://ateliervaluate.com/guides" in locs
+    assert locs["https://ateliervaluate.com/guides"].find(
+        f"{{{SITEMAP_NS}}}lastmod"
+    ).text == "2026-12-18"
     assert "https://ateliervaluate.com/field-guide" in locs
 
 

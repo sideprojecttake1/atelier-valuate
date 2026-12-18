@@ -148,6 +148,11 @@
     background-size: 200% 100%;
   }
   .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
+  /* Keep the bottom guide links clear of a phone browser's toolbar, an in-app
+     bottom bar, or a sticky ad banner: extra room below the last section. */
+  @media (max-width: 780px) {
+    .wrap { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  }
   header {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 28px;
@@ -386,14 +391,23 @@
   .adj-pill em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--gold); }
   .adj-pill.active { background: var(--gold-soft); border-color: var(--gold); font-weight: 700; }
   .adj-hint { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
-  .guides-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .guides-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; position: relative; z-index: 2; }
   .guide-pill {
-    display: inline-flex; align-items: center; min-height: 40px;
-    font-size: 13px; padding: 8px 14px; border-radius: 999px;
+    display: inline-flex; align-items: center; min-height: 44px;
+    font-size: 13px; padding: 10px 16px; border-radius: 999px;
     border: 1px solid var(--border); background: var(--bg); color: var(--ink);
     text-decoration: none; cursor: pointer; touch-action: manipulation;
+    position: relative; z-index: 2; -webkit-tap-highlight-color: rgba(166,124,82,0.18);
   }
-  .guide-pill:hover { border-color: var(--gold); }
+  .guide-pill:hover, .guide-pill:active { border-color: var(--gold); }
+  .guide-pill:active { background: var(--gold-soft); }
+  /* On a phone each guide is its own full-width row: a thumb-sized target
+     that cannot be missed, with a trailing arrow so it reads as a link. */
+  @media (max-width: 640px) {
+    .guides-links { flex-direction: column; align-items: stretch; gap: 8px; }
+    .guide-pill { width: 100%; justify-content: space-between; border-radius: 12px; }
+    .guide-pill::after { content: "\2192"; color: var(--gold); font-weight: 600; margin-left: 12px; }
+  }
 
   .ad-slot {
     margin-top: 28px; padding: 14px; border-radius: 12px;
@@ -411,7 +425,7 @@
 
   .editorial {
     margin-top: 24px; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; padding: 24px;
+    border-radius: 16px; padding: 24px; position: relative; z-index: 1;
   }
   .editorial h2 {
     font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; margin: 0 0 10px;
@@ -1093,10 +1107,12 @@
       <li data-i18n="ver2"><strong>Handbags:</strong> Check heat stamps, hardware engravings, and date codes or microchips (newer Chanel/LV) before finalizing resale offers.</li>
       <li data-i18n="ver3"><strong>Disclaimer:</strong> Atelier Valuate provides automated market price benchmarks only and does not authenticate items. For physical authentication, use specialist platforms such as Fashionphile, Vestiaire Collective, or Chrono24 Escrow.</li>
     </ul>
+    <h2 style="margin-top:18px;" data-i18n="guidesLinksTitle">Luxury Resale Price Guides</h2>
     <div class="guides-links">
-      <a class="guide-pill" href="/guides" data-i18n="guidesPill">All Price Guides (18)</a>
+      <a class="guide-pill" href="/guides" data-i18n="guidesPill">All Price Guides (19)</a>
       <a class="guide-pill" href="/guides/louis-vuitton-neverfull-resale-value">LV Neverfull Resale Value</a>
       <a class="guide-pill" href="/guides/hermes-birkin-vs-kelly-resale">Birkin vs. Kelly Resale Value</a>
+      <a class="guide-pill" href="/guides/hermes-date-stamps">Hermès Date Stamp Guide</a>
       <a class="guide-pill" href="/guides/tiffany-hardwear-vs-cartier-juste-un-clou">Tiffany vs. Cartier Resale</a>
       <a class="guide-pill" href="/guides/van-cleef-alhambra-resale-value">Van Cleef Alhambra Resale</a>
       <a class="guide-pill" href="/guides/bottega-veneta-jodie-resale">Bottega Jodie Resale Value</a>
@@ -1266,7 +1282,8 @@ const I18N = {
     historyCloud: "Saved Cloud History (Synced)",
     signInGoogle: "Sign in with Google",
     signOut: "Sign out",
-    guidesPill: "All Price Guides (18)",
+    guidesPill: "All Price Guides (19)",
+    guidesLinksTitle: "Luxury Resale Price Guides",
     footCompsRealReal: "Browse Comps on The RealReal (Affiliate)",
     verdictGreat: "🔥 Great Deal — {pct}% ({amount}) below avg resale",
     verdictFair: "👍 Fair Market — within {pct}% of avg resale ({amount})",
@@ -1600,7 +1617,8 @@ const I18N = {
     historyCloud: "Historique cloud (synchronisé)",
     signInGoogle: "Se connecter avec Google",
     signOut: "Se déconnecter",
-    guidesPill: "Tous les guides de prix (18)",
+    guidesPill: "Tous les guides de prix (19)",
+    guidesLinksTitle: "Guides de prix de la revente de luxe",
     footCompsRealReal: "Voir les comparables sur The RealReal (affiliation)",
     verdictGreat: "🔥 Excellente affaire — {pct} % ({amount}) sous la cote moyenne",
     verdictFair: "👍 Prix de marché — à {pct} % de la cote moyenne ({amount})",
@@ -3435,6 +3453,30 @@ function renderU1kPagination() {
 }
 
 loadUnder1k();
+
+/* Guide links at the bottom of the page: make navigation unconditional.
+   A phone tap on a .guide-pill fires click; we take over and navigate
+   ourselves, so even if a third-party script or layer cancels the anchor's
+   default action the reader still lands on the guide. Keyboard, middle-click
+   and modifier clicks keep their native behaviour. */
+document.addEventListener("click", function (ev) {
+  try {
+    var target = ev.target;
+    var link = target && target.closest ? target.closest(".guides-links a.guide-pill[href]") : null;
+    if (!link) return;
+    if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var href = link.getAttribute("href");
+    if (!href) return;
+    ev.preventDefault();
+    window.location.assign(href);
+  } catch (e) {
+    /* Never swallow the tap: if anything above throws, fall back to the href. */
+    try {
+      var fallback = ev.target && ev.target.closest ? ev.target.closest(".guides-links a.guide-pill[href]") : null;
+      if (fallback && fallback.href) window.location.href = fallback.href;
+    } catch (e2) {}
+  }
+});
 </script>
 </body>
 </html>
