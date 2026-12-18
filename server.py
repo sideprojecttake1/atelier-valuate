@@ -1416,19 +1416,21 @@ LAYOUT_CSS = """
     font-weight: 600; margin: 0 0 5px;
   }
   .table-head p { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin: 0; }
+  /* Scoped to .table-scroll so guide comparison tables stay wide while the
+     inline-styled digest preview tables on /weekly-finds can fit a 320px phone. */
   .table-scroll { overflow-x: auto; margin-top: 14px; }
-  table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 13.5px; }
-  thead th {
+  .table-scroll table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 13.5px; }
+  .table-scroll thead th {
     background: var(--gold-soft); color: var(--ink);
     font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;
     text-align: left; padding: 11px 16px; border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border); white-space: nowrap;
   }
-  tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  tbody tr:nth-child(even) td { background: #FDFCFA; }
-  tbody tr:last-child td { border-bottom: none; }
-  tbody td:first-child { font-weight: 600; }
-  tbody td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .table-scroll tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .table-scroll tbody tr:nth-child(even) td { background: #FDFCFA; }
+  .table-scroll tbody tr:last-child td { border-bottom: none; }
+  .table-scroll tbody td:first-child { font-weight: 600; }
+  .table-scroll tbody td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ret {
     display: inline-block; padding: 2px 9px; border-radius: 999px;
     background: var(--bg); border: 1px solid var(--border);
@@ -1574,6 +1576,19 @@ LAYOUT_CSS = """
   }
   .site-footer a { color: var(--muted); text-decoration: none; margin-right: 14px; }
   .site-footer a:hover { color: var(--ink); }
+
+  /* Phone tap targets: header, footer, CTA and FAQ rows reach 44px. */
+  @media (max-width: 640px) {
+    .brand { display: inline-flex; align-items: center; min-height: 44px; }
+    .site-nav { gap: 2px 10px; }
+    .site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+    .site-footer a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; margin-right: 12px; }
+    .btn, .all-guides { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+    .all-guides { padding: 0 2px; }
+    .faq summary { display: flex; align-items: center; min-height: 44px; padding: 4px 26px 4px 0; }
+    .faq summary::after { top: 12px; }
+    .rel { min-height: 44px; }
+  }
 """
 
 
@@ -1997,6 +2012,9 @@ FIELD_GUIDE_CSS = """
   .fg-faq summary { cursor: pointer; font-size: 14.5px; font-weight: 600; }
   .fg-faq p { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 10px 0 0; max-width: 640px; }
   .fg-fine { margin-top: 34px; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+  @media (max-width: 640px) {
+    .fg-faq summary { min-height: 44px; padding: 12px 0; }
+  }
 """
 
 
@@ -2496,6 +2514,14 @@ WEEKLY_FINDS_CSS = """
   .wf-theme-btn { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     width: 42px; height: 42px; border-radius: 999px; cursor: pointer; z-index: 20;
     border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 16px; }
+  /* The digest preview email is an inline-styled table: keep it inside the
+     phone column instead of requiring a sideways scroll. */
+  .wf-email-frame table { min-width: 0 !important; }
+  @media (max-width: 640px) {
+    .wf-email-frame { min-width: 0; }
+    .wf-theme-btn { width: 44px; height: 44px; }
+    .wf-faq summary { min-height: 44px; padding: 12px 0; }
+  }
 """
 
 
@@ -6158,6 +6184,13 @@ JAPAN_DEALS_CSS = """
     position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     width: 42px; height: 42px; border-radius: 999px; cursor: pointer; z-index: 20;
     border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 16px;
+  }
+  @media (max-width: 640px) {
+    .jp-theme-btn { width: 44px; height: 44px; }
+    .jp-lang a { min-height: 44px; min-width: 44px; justify-content: center; }
+    .jp-chip { min-height: 44px; }
+    .jp-signin, .jp-secondary { min-height: 44px; }
+    .jp-faq summary { min-height: 44px; padding: 12px 0; }
   }
 """
 

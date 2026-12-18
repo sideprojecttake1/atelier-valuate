@@ -1038,6 +1038,36 @@
     .lang-switch { flex-wrap: wrap; max-width: 100%; }
     .lang-btn { padding: 5px 7px; font-size: 10.5px; border-radius: 12px; }
   }
+  /* ── Phone tap targets: every key control reaches 44px ── */
+  @media (max-width: 640px) {
+    .head-right .tag { order: 1; }
+    .head-right .cur-switch { order: 2; }
+    .head-right .theme-btn { order: 3; }
+    .head-right .lang-switch { order: 4; }
+    .head-right .auth-btn { order: 5; }
+    .cur-btn { min-width: 44px; min-height: 44px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; }
+    .lang-btn { min-width: 44px; min-height: 44px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; }
+    .theme-btn { width: 44px; height: 44px; }
+    .auth-btn { min-height: 44px; padding: 0 14px; }
+    .btn { min-height: 44px; padding: 12px 18px; }
+    .dropzone label { min-height: 44px; display: inline-flex; align-items: center; }
+    .reset-link { min-height: 44px; padding: 11px 14px; }
+    .adj-pill { min-height: 44px; padding: 9px 12px; }
+    .deal-input { min-height: 44px; padding: 10px 12px; }
+    .share-btn { min-height: 44px; }
+    .partner-chip { min-height: 44px; padding: 10px 12px; display: inline-flex; align-items: center; }
+    .history-pill { min-height: 44px; padding: 9px 12px; }
+    .gd-scope-reset { min-height: 44px; padding: 9px 12px; }
+    .gd-cta { min-height: 44px; }
+    .gd-lock-cta { min-height: 44px; }
+    .u1k-cta { min-height: 44px; }
+    .gd-page-btn { min-height: 44px; padding: 9px 14px; }
+    .gd-page-num { width: 44px; height: 44px; }
+    .u1k-pagination .gd-page-num { width: 44px; height: 44px; }
+    .u1k-pagination .gd-page-btn { min-height: 44px; padding: 8px 12px; }
+    .auth-link { min-height: 44px; }
+    footer a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  }
 
 </style>
 </head>
