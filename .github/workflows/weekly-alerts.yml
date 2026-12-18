@@ -1,0 +1,77 @@
+# Weekly Alerts Monday Cron — copy this file to .github/workflows/weekly-alerts.yml
+# (GitHub blocks the Pickle GitHub App from writing under .github/workflows/ directly.)
+# Create it here: https://github.com/sideprojecttake1/atelier-valuate/new/main?filename=.github/workflows/weekly-alerts.yml
+name: Weekly Alerts Monday Cron
+
+on:
+  schedule:
+    # Every Monday at 14:00 UTC = 8:00 AM CST / 9:00 AM CDT
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run: build the digest and report without sending emails'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-alerts-cron
+  cancel-in-progress: false
+
+jobs:
+  weekly-alerts:
+    name: Trigger Weekly Undervalued Finds digest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: POST /api/cron/weekly-alerts
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run == true }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CRON_SECRET:-}" ]; then
+            echo "::error::CRON_SECRET repository secret is missing (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+          url="https://ateliervaluate.com/api/cron/weekly-alerts"
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            url="${url}?dry_run=1"
+          fi
+          echo "POST ${url} (dry_run=${DRY_RUN:-false})"
+
+          http_code=$(curl -fsS -X POST "${url}" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Accept: application/json" \
+            -o response.json \
+            -w '%{http_code}')
+          echo "HTTP ${http_code}"
+          cat response.json
+          echo
+
+          if [ "${http_code}" -lt 200 ] || [ "${http_code}" -ge 300 ]; then
+            echo "::error::Expected a 2xx response from ${url}, got HTTP ${http_code}"
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import json, sys
+          try:
+              data = json.load(open("response.json", encoding="utf-8"))
+          except Exception as exc:
+              print(f"::error::Response was not valid JSON: {exc}")
+              sys.exit(1)
+          print(
+              "result: ok=%s dryRun=%s subscribers=%s sent=%s failed=%s deals=%s subject=%r"
+              % (data.get("ok"), data.get("dryRun"), data.get("subscribers"),
+                 data.get("sent"), data.get("failed"), data.get("deals"), data.get("subject"))
+          )
+          if data.get("ok") is not True:
+              print("::error::Cron endpoint did not return ok=true: %s" % data)
+              sys.exit(1)
+          PY
