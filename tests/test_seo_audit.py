@@ -309,6 +309,7 @@ def test_homepage_has_sharpened_meta_canonical_and_hreflang_cluster():
         "fr": "https://ateliervaluate.com/?lang=fr",
         "ja": "https://ateliervaluate.com/?lang=ja",
         "ko": "https://ateliervaluate.com/?lang=ko",
+        "ar": "https://ateliervaluate.com/?lang=ar",
         "x-default": "https://ateliervaluate.com/",
     }
 
@@ -326,9 +327,10 @@ def test_homepage_has_sharpened_meta_canonical_and_hreflang_cluster():
 def test_homepage_renders_localized_head_for_each_supported_language():
     expected_locale = {
         "es": "es_ES", "zh": "zh_CN", "fr": "fr_FR", "ja": "ja_JP", "ko": "ko_KR",
+        "ar": "ar_AR",
     }
     expected_html_lang = {
-        "es": "es", "zh": "zh-Hans", "fr": "fr", "ja": "ja", "ko": "ko",
+        "es": "es", "zh": "zh-Hans", "fr": "fr", "ja": "ja", "ko": "ko", "ar": "ar",
     }
     for lang, locale in expected_locale.items():
         html = fetch(f"/?lang={lang}")
@@ -338,12 +340,16 @@ def test_homepage_renders_localized_head_for_each_supported_language():
         assert tag(html, r'<meta property="og:title" content="(.*?)">') == title
         assert tag(html, r'<meta property="og:description" content="(.*?)">') == desc
         assert f'<meta property="og:locale" content="{locale}">' in html
-        assert f'<html lang="{expected_html_lang[lang]}">' in html
+        if lang == "ar":
+            assert f'<html lang="{expected_html_lang[lang]}" dir="rtl">' in html
+        else:
+            assert f'<html lang="{expected_html_lang[lang]}">' in html
         assert f'<link rel="canonical" href="https://ateliervaluate.com/?lang={lang}">' in html
         # The hreflang cluster stays the same on every language variant.
-        assert html.count('rel="alternate" hreflang=') == 7
+        assert html.count('rel="alternate" hreflang=') == 8
         # Client-side dictionary is still shipped for the switcher.
         assert 'data-lang="fr"' in html
+        assert 'data-lang="ar"' in html
 
 
 def test_homepage_lang_param_tolerates_regions_and_falls_back_to_english():
@@ -378,13 +384,15 @@ def test_sitemap_declares_language_cluster_and_lastmod():
         "fr": "https://ateliervaluate.com/?lang=fr",
         "ja": "https://ateliervaluate.com/?lang=ja",
         "ko": "https://ateliervaluate.com/?lang=ko",
+        "ar": "https://ateliervaluate.com/?lang=ar",
         "x-default": "https://ateliervaluate.com/",
     }
     home_paths = {
         "en": "/", "es": "/?lang=es", "zh": "/?lang=zh",
         "fr": "/?lang=fr", "ja": "/?lang=ja", "ko": "/?lang=ko",
+        "ar": "/?lang=ar",
     }
-    for code in ("en", "es", "zh", "fr", "ja", "ko"):
+    for code in ("en", "es", "zh", "fr", "ja", "ko", "ar"):
         loc = "https://ateliervaluate.com" + home_paths[code]
         assert loc in locs, loc
         entry = locs[loc]

@@ -428,10 +428,10 @@ class ScannedDealsUiTests(unittest.TestCase):
         self.assertIn('payload.source === "model_benchmark"', self.html)
         self.assertIn("gdModelSource", self.html)
 
-    def test_context_copy_exists_in_all_six_languages(self):
+    def test_context_copy_exists_in_all_seven_languages(self):
         for key in ("gdSimilarFor", "gdSimilarBench", "gdShowAll", "gdModelSource"):
             hits = re.findall(r"\b%s:" % key, self.html)
-            self.assertEqual(len(hits), 6, msg=f"{key} must exist in all six languages")
+            self.assertEqual(len(hits), 7, msg=f"{key} must exist in all seven languages")
 
     def test_history_pill_does_not_double_the_brand(self):
         self.assertIn("function dedupeBrandLabel(brand, model)", self.html)

@@ -586,5 +586,5 @@ def test_index_paginates_locked_cards_into_compact_pages():
     assert 'nums.className = "gd-page-nums"' in html
     assert '.gd-page-num[aria-current="page"]' in html
     assert 'body.noir .gd-page-num[aria-current="page"]' in html
-    # Page labels are localized in all six dictionaries.
-    assert html.count("u1kPageWord:") == 6
+    # Page labels are localized in all seven dictionaries.
+    assert html.count("u1kPageWord:") == 7

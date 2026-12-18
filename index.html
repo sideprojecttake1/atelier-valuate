@@ -69,6 +69,7 @@
 <link rel="alternate" hreflang="fr" href="https://ateliervaluate.com/?lang=fr">
 <link rel="alternate" hreflang="ja" href="https://ateliervaluate.com/?lang=ja">
 <link rel="alternate" hreflang="ko" href="https://ateliervaluate.com/?lang=ko">
+<link rel="alternate" hreflang="ar" href="https://ateliervaluate.com/?lang=ar">
 <link rel="alternate" hreflang="x-default" href="https://ateliervaluate.com/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="keywords" content="luxury resale value, handbag resale value, watch resale calculator, jewelry resale value, designer consignment payout, Rolex Datejust resale, Chanel Classic Flap resale, Hermes Birkin vs Kelly resale, Louis Vuitton Neverfull resale">
@@ -80,6 +81,7 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="ja_JP">
 <meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ar_AR">
 <meta property="og:title" content="Atelier Valuate — Luxury Resale Value &amp; Fee Calculator">
 <meta property="og:description" content="Free AI luxury resale value &amp; fee calculator: 2026–2027 prices from $1,300 (Neverfull) to $27,000 (Birkin 25), live eBay comps and net payout after fees.">
 <meta property="og:image" content="https://ateliervaluate.com/static/guides/rolex-datejust-26mm-vs-31mm.png">
@@ -110,7 +112,7 @@
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF7F2' stroke='%23A67C52' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-size='28' font-weight='600' fill='%23161412'%3EAV%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4668136611895706" crossorigin="anonymous"></script>
 <style>
   :root {
@@ -960,6 +962,83 @@
     color: #9C9488; padding: 9px 2px 0;
   }
 
+  /* ── Arabic / RTL (html[dir="rtl"]) ──
+     Arabic script joins letters, so letter-spacing must be zero; directional
+     accents, bullets and list padding flip to the right; currency values stay
+     LTR and isolated so "$1,250" never reorders inside an RTL sentence. */
+  html[dir="rtl"] body { font-family: 'IBM Plex Sans Arabic', 'Inter', -apple-system, sans-serif; }
+  html[dir="rtl"] .hero h1,
+  html[dir="rtl"] .editorial h2,
+  html[dir="rtl"] .gd-head h2,
+  html[dir="rtl"] .gd-lock-title,
+  html[dir="rtl"] .gd-vault-head h3,
+  html[dir="rtl"] .u1k-title,
+  html[dir="rtl"] .wf-band-title,
+  html[dir="rtl"] .fg-title,
+  html[dir="rtl"] .scan-bridge-title,
+  html[dir="rtl"] .model-title,
+  html[dir="rtl"] .brand,
+  html[dir="rtl"] .inspect-box .ins-head {
+    font-family: 'Amiri', 'Cormorant Garamond', Georgia, serif;
+    line-height: 1.3;
+  }
+  html[dir="rtl"] body,
+  html[dir="rtl"] body * { letter-spacing: 0 !important; }
+  /* Arabic has no letter case; keep embedded brand names and "$1.99/mo" in their own casing. */
+  html[dir="rtl"] body * { text-transform: none !important; }
+  html[dir="rtl"] .lang-switch,
+  html[dir="rtl"] .cur-switch { direction: ltr; }
+  html[dir="rtl"] .lang-switch { flex-wrap: wrap; max-width: 100%; }
+  html[dir="rtl"] .brand { direction: ltr; unicode-bidi: isolate; }
+  html[dir="rtl"] .sample-btn,
+  html[dir="rtl"] .alt-item { text-align: right; }
+  html[dir="rtl"] .hero-proof span::before { margin-right: 0; margin-left: 6px; }
+  html[dir="rtl"] .payout-tag { margin-left: 0; margin-right: 5px; }
+  html[dir="rtl"] .inspect-list li { padding-left: 0; padding-right: 17px; }
+  html[dir="rtl"] .inspect-list li::before { left: auto; right: 0; }
+  html[dir="rtl"] .editorial ul { padding-left: 0; padding-right: 18px; }
+  html[dir="rtl"] .gd-scope { border-left: 1px solid var(--border); border-right: 3px solid var(--gold); }
+  html[dir="rtl"] .gd-scope-reset { margin-left: 0; margin-right: auto; }
+  html[dir="rtl"] .gd-badge { left: auto; right: 9px; }
+  html[dir="rtl"] .gd-price span { margin-left: 0; margin-right: 5px; }
+  html[dir="rtl"] .u1k-anchor,
+  html[dir="rtl"] .wf-band-anchor,
+  html[dir="rtl"] .fg-anchor {
+    padding-left: 0; padding-right: 11px;
+    border-left: none; border-right: 2px solid var(--gold);
+  }
+  html[dir="rtl"] .fg-anchor { border-right-color: #C9A962; }
+  html[dir="rtl"] .fg-points li { padding-left: 0; padding-right: 16px; }
+  html[dir="rtl"] .fg-points li::before { left: auto; right: 0; }
+  html[dir="rtl"] footer a { margin-right: 0; margin-left: 14px; }
+  html[dir="rtl"] .u1k-arrow { transform: scaleX(-1); }
+  html[dir="rtl"] .deal-input { direction: rtl; text-align: right; }
+  html[dir="rtl"] .metric .val,
+  html[dir="rtl"] .payout-cell .pv,
+  html[dir="rtl"] .gd-price,
+  html[dir="rtl"] .u1k-old-price,
+  html[dir="rtl"] .u1k-new-price,
+  html[dir="rtl"] .fg-price,
+  html[dir="rtl"] .adj-pill em,
+  html[dir="rtl"] .alt-head .p {
+    direction: ltr; unicode-bidi: isolate;
+  }
+  html[dir="rtl"] .metric .val,
+  html[dir="rtl"] .payout-cell .pv,
+  html[dir="rtl"] .gd-price,
+  html[dir="rtl"] .fg-price { text-align: right; }
+  html[dir="rtl"] .wf-band-price,
+  html[dir="rtl"] .gd-page-label,
+  html[dir="rtl"] .year-line { unicode-bidi: plaintext; }
+  @media (max-width: 640px) {
+    html[dir="rtl"] .guide-pill::after { content: "\2190"; margin-left: 0; margin-right: 12px; }
+  }
+  @media (max-width: 480px) {
+    .head-right { gap: 8px; }
+    .lang-switch { flex-wrap: wrap; max-width: 100%; }
+    .lang-btn { padding: 5px 7px; font-size: 10.5px; border-radius: 12px; }
+  }
+
 </style>
 </head>
 <body>
@@ -984,6 +1063,7 @@
         <button type="button" class="lang-btn" data-lang="fr" lang="fr" title="Français">FR</button>
         <button type="button" class="lang-btn" data-lang="ja" lang="ja" title="日本語">日本語</button>
         <button type="button" class="lang-btn" data-lang="ko" lang="ko" title="한국어">한국어</button>
+        <button type="button" class="lang-btn" data-lang="ar" lang="ar" title="العربية">العربية</button>
       </div>
       <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to Atelier Noir dark mode" title="Atelier Noir">🌙</button>
       <button type="button" class="auth-btn" id="authBtn" style="display:none;">Sign in with Google</button>
@@ -2194,6 +2274,227 @@ const I18N = {
     u1kFoot: "가격은 eBay 매물 기준으로 업데이트됩니다. Atelier Valuate는 적격 구매 시 추가 비용 없이 수수료를 받을 수 있습니다. 매물 정보는 인증이 아닙니다.",
     u1kEmpty: "$1,000 이하 특가를 지금 불러올 수 없습니다 — 잠시 후 새로고침해 주세요.",
     u1kPageWord: "페이지"
+  },
+  ar: {
+    tagline: "ذكاء إعادة بيع الفخامة",
+    heroTitle: "تقييم فوري لقطع الفخامة.",
+    heroSub: "قبل أن تزايد أو تشتري أو تعرض قطعتك للأمانة، اعرف ما ستعيده إليك فعلاً: سعر البوتيك، وسعر إعادة البيع، وصافي العائد عبر 5 منصات — حتى لا تلتهم رسوم البائع الخفية بين 17% و30% هامش ربحك. التقط صورة أو ارفعها، وسيتعرّف الذكاء الاصطناعي على الموديل وسنة الإنتاج المحتملة وسعر البيع المقترح في ثوانٍ.",
+    heroProof1: "تقييم فوري مجاني · بلا تسجيل",
+    heroProof2: "5 قنوات عائد جنباً إلى جنب",
+    heroProof3: "اطّلع على رسوم المنصة بين 17% و30% قبل العرض",
+    dropTitle: "التقط صورة قطعتك الفاخرة أو ارفعها",
+    dropSub: "حقائب اليد · الساعات · المجوهرات · الأزياء الجاهزة من دور التصميم",
+    takePhoto: "التقاط صورة",
+    chooseGallery: "الاختيار من المعرض",
+    analyzeBtn: "تحليل القطعة وتسعيرها",
+    awaiting: "بانتظار الصورة",
+    uploadBegin: "ارفع قطعة للبدء",
+    yearHint: "ستظهر هنا سنة الإنتاج والحقبة المحتملة.",
+    lblRetail: "متوسط سعر البوتيك",
+    lblResale: "متوسط سعر إعادة البيع",
+    lblRec: "سعر البيع المقترح",
+    defaultNote: "مصمّم لمشتري ومسوّقي الفخامة: أرفق صوراً واضحة بإضاءة طبيعية (الواجهة، الكماليات المعدنية، الختم أو الرقم التسلسلي إن وُجد) للحصول على أدق مطابقة للموديل والسنة.",
+    compsLabel: "تحقّق من المقارنات الحية:",
+    compsDisc: "روابط تابعة: قد تكسب Atelier Valuate عمولة على المشتريات المؤهّلة من دون أي تكلفة إضافية عليك.",
+    altTitle: "بدائل قريبة في المقاس / الموديل / السنة (اضغط للتبديل)",
+    adLabel: "إعلان",
+    edTitle: "كيف يُحتسب سعر إعادة بيع الفخامة",
+    edP1: "تعتمد قيمة السوق الثانوية على قوة العلامة، ومقاس العلبة أو الحقيبة (مثل ساعات 26 مم مقابل 31 مم، أو حقائب Mini مقابل Medium)، وسنة الإنتاج، واكتمال الملحقات (العلبة، كيس الغبار، الفاتورة أو الأوراق). غالباً ما يجري تداول الطُرز الكلاسيكية من Hermès وChanel وCartier وRolex بين 75% و110% من سعر البوتيك، بينما تستقر القطع الموسمية عادةً بين 45% و65%.",
+    verTitle: "قائمة التحقّق قبل الشراء (وليست خدمة مصادقة)",
+    ver1: "الساعات: تحقّق من المرجع ونقش الرقم التسلسلي بين الأذنين أو على الحافة الداخلية (rehaut)، مع بطاقة الضمان الأصلية المطابقة لمقاس العلبة.",
+    ver2: "حقائب اليد: افحص الأختام الحرارية ونقوش الكماليات المعدنية وأكواد التاريخ أو الشرائح الإلكترونية (في إصدارات Chanel/LV الأحدث) قبل إتمام عروض إعادة البيع.",
+    ver3: "إخلاء مسؤولية: تقدّم Atelier Valuate مؤشرات أسعار سوق آلية فقط ولا تصادق على القطع. للمصادقة المادية، استعن بمنصات متخصصة مثل Fashionphile أو Vestiaire Collective أو Chrono24 Escrow.",
+    ver4: "بلا ضمان: تقدّم Atelier Valuate مؤشرات أسعار سوق آلية ومراجع تعليمية لإعادة البيع فقط. ليست خدمة مصادقة، ولا تتحقق من الأصالة ولا تصدر شهادات، ولا تتحمل أي مسؤولية أو ضمان بشأن قرارات الشراء أو البيع.",
+    insTitle: "الفحص والمصادقة من أطراف ثالثة",
+    insWhat: "نقاط تستحق الفحص — لأغراض المعلومات فقط",
+    insBtnLegit: "LegitGrails — مصادقة من طرف ثالث",
+    insBtnReal: "Real Authentication — مصادقة من طرف ثالث",
+    insDisc: "قائمة إرشادية للمعلومات فقط — ليست خدمة مصادقة ولا شهادة ولا رأياً فنياً ولا ضماناً. لا تتحقق Atelier Valuate من الأصالة ولا تصدر شهادات. تتولى جهات خارجية مستقلة المصادقة وحدها؛ وAtelier Valuate غير تابعة لأي علامة فاخرة.",
+    insFb1: "تحقّق من المرجع أو الرقم التسلسلي أو كود التاريخ وطابقه مع الأوراق أو البطاقة.",
+    insFb2: "افحص الختم الحراري أو الدمغة أو حروف النقش تحت ضوء ساطع — التباعد والعمق والحِدّة.",
+    insFb3: "افحص نقش الكماليات المعدنية، وحركة المشبك أو الإقفال الدوّار، والخياطة، وطلاء الحواف، واتساق التآكل العام.",
+    footAbout: "من نحن",
+    footPrivacy: "سياسة الخصوصية",
+    footTerms: "الشروط وإخلاء المسؤولية",
+    scanning: "جارٍ تحسين الصورة ومسح مقارنات السوق...",
+    done: "اكتمل التقييم.",
+    gdEyebrow: "🔥 صفقات رائعة دون السوق",
+    gdTitle: "بسعر أقل من معيار إعادة البيع",
+    gdSub: "إعلانات محدودة دون متوسط قيمة إعادة البيع لكل موديل — ساعات وحقائب ومجوهرات تستحق الشراء مستعملة.",
+    gdBelow: "دون السوق",
+    gdView: "عرض الإعلان ←",
+    gdLiveSource: "إعلانات eBay المباشرة",
+    gdCuratedSource: "اختيارات المحرر · حدود المعيار",
+    gdFoot: "تُحدَّث الأسعار من إعلانات eBay. قد تكسب Atelier Valuate عمولة على المشتريات المؤهّلة من دون أي تكلفة إضافية عليك.",
+    gdEmpty: "إعلانات الصفقات غير متاحة الآن — أعد التحديث بعد لحظات.",
+    gdPrev: "→ السابق",
+    gdNext: "التالي ←",
+    gdPageOf: "الصفحة {page} من {total} · {count} عروض",
+    gdSimilarFor: "إعلانات مشابهة لـ \u2066{model}\u2069",
+    gdSimilarBench: "بمعيار \u2066{price}\u2069",
+    gdShowAll: "عرض جميع الصفقات",
+    gdModelSource: "موديلك · بحث eBay بحد سعري",
+    gdProBadge: "Atelier Pro",
+    gdLockEyebrow: "Atelier Pro · \u2066$12/mo\u2069",
+    gdLockTitle: "{count} صفقة إضافية داخل الأتيليه",
+    gdLockCopy: "تعرض الصفحة 1 صفقات بخصم يصل إلى 40% دون المعيار. يفتح Atelier Pro كل الصفحات وThe Vault — بخصم من 41% إلى 75% دون المعيار ومن بائعين بتقييم 99% فأكثر.",
+    gdLockBullet1: "صفحات صفقات رائعة الست كاملة",
+    gdLockBullet2: "The Vault: بخصم من 41% إلى 75% دون المعيار",
+    gdLockBullet3: "بائعون بتقييم 99% فأكثر فقط",
+    gdLockCta: "افتح Atelier Pro — \u2066$12/mo\u2069",
+    gdLockFine: "إلغاء في أي وقت · دفع آمن عبر Stripe",
+    gdLockFineWait: "وصول مبكر — راسل hello@ateliervaluate.com للحصول على رابط \u2066$12/mo\u2069",
+    gdVaultTitle: "The Vault · بخصم من 41% إلى 75% دون المعيار",
+    gdVaultSub: "بائعون متميزون فقط · 99% فأكثر إيجابية على أكثر من 50 تقييماً",
+    gdVaultLockTitle: "{count} صفقة في The Vault مقفلة",
+    gdVaultLockCopy: "يفتح Atelier Pro حساب The Vault: بخصم من 41% إلى 75% دون المعيار، ومن بائعين بتقييم 99% فأكثر على أكثر من 50 تقييماً فقط.",
+    gdPromo: "استخدم الرمز \u2066{code}\u2069 لخصم 75% (\u2066{price}\u2069 للشهر الأول)",
+    fgPromo: "استخدم الرمز \u2066{code}\u2069 لخصم 75% (\u2066{price}\u2069)",
+    u1kEyebrow: "عروض بأقل من \u2066$1,000\u2069",
+    u1kTitle: "كنوز فاخرة بأقل من \u2066$1,000\u2069",
+    u1kSub: "ساعات وحقائب ومجوهرات مباشرة من eBay بأقل من \u2066$1,000\u2069 من بائعين بتقييم 98% فأكثر إيجابي — الصفقة الأولى مجانية، والـ15 كلها مع Early Bird.",
+    u1kLiveSource: "إعلانات eBay المباشرة · أقل من \u2066$1,000\u2069",
+    u1kCuratedSource: "اختيارات المحرر · أقل من \u2066$1,000\u2069",
+    u1kUnlockedBadge: "الـ15 كلها مفتوحة",
+    u1kLockEyebrow: "Early Bird · \u2066$1.99/mo\u2069",
+    u1kLockTitle: "14 صفقة إضافية مقفلة",
+    u1kLockCopy: "افتح كل إعلانات الفخامة بأقل من \u2066$1,000\u2069 — ساعات وحقائب ومجوهرات من بائعين بتقييم 98% فأكثر.",
+    u1kAnchor: "قطعة واحدة مقوّمة بأقل من قيمتها قد تحمل فرقاً من \u2066$200\u2069 إلى أكثر من \u2066$1,000\u2069 عن معيار إعادة بيعها — وEarly Bird يكلّف \u2066$1.99/mo\u2069.",
+    u1kPromo: "استخدم الرمز \u2066{code}\u2069 عند الدفع",
+    u1kSaleLabel: "عرض Early Bird",
+    u1kPriceNote: "السعر المعتاد \u2066{regular}\u2069، الآن \u2066{early}\u2069 خلال عرض Early Bird.",
+    u1kCta: "افتح الـ15 صفقة — \u2066{price}\u2069",
+    u1kCtaFallback: "افتح الـ15 صفقة — \u2066{price}\u2069",
+    u1kFine: "إلغاء في أي وقت · دفع آمن عبر Stripe",
+    u1kFineWait: "وصول مبكر — راسل hello@ateliervaluate.com للحصول على رابطك",
+    u1kLockedTag: "للأعضاء فقط",
+    u1kLockedSub: "افتحها مع Early Bird",
+    u1kLockedAnchor: "\u2066{early}\u2069 · المعتاد \u2066{regular}\u2069",
+    u1kFoot: "تُحدَّث الأسعار من إعلانات eBay. قد تكسب Atelier Valuate عمولة على المشتريات المؤهّلة من دون أي تكلفة إضافية عليك. تفاصيل الإعلان ليست مصادقة.",
+    u1kEmpty: "عروض أقل من \u2066$1,000\u2069 غير متاحة الآن — أعد التحديث بعد لحظات.",
+    u1kPageWord: "صفحة",
+    sampleBtn: "جرّب Rolex Datejust 31",
+    resetBtn: "↺ امسح قطعة أخرى",
+    adjTitle: "الحالة والملحقات",
+    lblCondition: "الحالة",
+    condExcellent: "ممتاز",
+    condVeryGood: "جيد جداً",
+    condGood: "جيد",
+    lblInclusions: "الملحقات",
+    setFull: "طقم كامل · العلبة والأوراق",
+    setPiece: "القطعة فقط",
+    adjHint: "سعر إعادة البيع والسعر المقترح وكل عائد أدناه يُحتسب مباشرة — أما المعيار الأساسي فلا يتغيّر.",
+    dealTitle: "هل تشتري أم تتجاوز؟ مدقّق الصفقة",
+    dealPlaceholder: "أدخل سعر البائع المطلوب (بالدولار)...",
+    payoutTitle: "صافي العائد التقديري (بعد رسوم المنصات)",
+    payoutBestTag: "أفضل صافٍ",
+    payoutGap: "البيع المباشر يُبقي \u2066{amount}\u2069 أكثر من The RealReal (عمولة نحو 30%) على هذه القطعة.",
+    payDirect: "مباشر (بلا رسوم)",
+    shareCard: "📸 تنزيل بطاقة التقييم القابلة للمشاركة",
+    copyListing: "📋 نسخ وصف الإعلان",
+    copyOffer: "💬 نسخ نص العرض",
+    bridgeEyebrow: "قبل أن تشتري أو تعرض للبيع",
+    bridgeTitle: "حوّل هذا التقييم إلى هامش ربح",
+    bridgeDealsTitle: "عروض بأقل من \u2066$1,000\u2069",
+    bridgeDealsPrice: "\u2066$1.99/mo\u2069 Early Bird · المعتاد \u2066$9.99/mo\u2069",
+    bridgeDealsCopy: "إعلانات حية لساعات وحقائب ومجوهرات بأقل من \u2066$1,000\u2069 من بائعين بتقييم 98% فأكثر — أول صفقة مجانية.",
+    bridgeDealsCta: "شاهد صفقات اليوم بأقل من \u2066$1,000\u2069",
+    bridgeGuideTitle: "الدليل الميداني لإعادة البيع 2027",
+    bridgeGuidePrice: "\u2066$19\u2069 · \u2066$4.75\u2069 مع \u2066EARLY75\u2069",
+    bridgeGuideCopy: "20 صفحة، و18 دليلاً للعلامات، ومعايير ديسمبر 2026 وحسابات صافي العائد.",
+    bridgeGuideCta: "احصل على الدليل — \u2066$4.75\u2069",
+    bridgeFine: "مؤشرات للمعلومات فقط — ليست خدمة مصادقة ولا ضماناً لقرارات الشراء أو البيع.",
+    historyLocal: "التقييمات الأخيرة (محفوظة محلياً)",
+    historyCloud: "السجل السحابي المحفوظ (متزامن)",
+    signInGoogle: "تسجيل الدخول عبر Google",
+    signOut: "تسجيل الخروج",
+    guidesPill: "كل أدلة الأسعار (19)",
+    guidesLinksTitle: "أدلة أسعار إعادة بيع الفخامة",
+    footCompsRealReal: "تصفّح المقارنات على The RealReal (تابع)",
+    verdictGreat: "🔥 صفقة رائعة — أقل من متوسط إعادة البيع بنسبة {pct}% (\u2066{amount}\u2069)",
+    verdictFair: "👍 سعر السوق العادل — ضمن {pct}% من متوسط إعادة البيع (\u2066{amount}\u2069)",
+    verdictHigh: "⚠️ مبالغ في سعره — أعلى من متوسط إعادة البيع بنسبة {pct}% (\u2066{amount}\u2069)",
+    scanningNow: "⏳ جارٍ تحليل القطعة...",
+    sampleLoaded: "تم تحميل النموذج — يمكنك رفع صورتك الخاصة أعلاه في أي وقت.",
+    archRetail: "{pct}% من سعر البوتيك",
+    archVaultLabel: "يستحق الخزنة",
+    archVaultBlurb: "يُتداول بقيمته أو أعلى من سعر البوتيك — يتعامل معه السوق كأصل، لا كمشتريات.",
+    archBlueLabel: "كلاسيكي راسخ",
+    archBlueBlurb: "كلاسيكي مثبت يحفظ معظم قيمته عاماً بعد عام.",
+    archLiquidLabel: "المفضّل السائل",
+    archLiquidBlurb: "طلب ثابت وقاعدة مشترين واسعة — هذه القطعة تتحرك بسرعة.",
+    archPrelovedLabel: "اختيار ذكي مستعمل",
+    archPrelovedBlurb: "فجوة كبيرة بين البوتيك وإعادة البيع — القيمة في شرائها مستعملة.",
+    fgEyebrow: "Atelier Valuate · الإصدار الرقمي",
+    fgTitle: "الدليل الميداني لتسعير وفحص إعادة بيع الفخامة 2027",
+    fgSub: "تنزيل PDF فوري · معايير 2026 و2027 وحسابات صافي العائد وقوائم الفحص",
+    fgAnchor: "عرض أمانة بقيمة \u2066$4,000\u2069 بعمولة نحو 30% يكلّف نحو \u2066$1,200\u2069. الدليل بـ\u2066$19\u2069 — أو \u2066$4.75\u2069 مع \u2066EARLY75\u2069.",
+    fgPoint1: "18 دليلاً للعلامات والفئات مع معايير البوتيك وإعادة البيع لشهر ديسمبر 2026",
+    fgPoint2: "معايير Hermès وChanel وGoyard وLouis Vuitton وDior وRolex وCartier وVan Cleef",
+    fgPoint3: "ما يبقيه لك eBay وVestiaire وWhatnot وThe RealReal والتاجر فعلاً",
+    fgPoint4: "قوائم فحص الحقائب والساعات والمجوهرات — ما يجب النظر إليه وما يكلّفه أي عيب",
+    fgPoint5: "معادلة اشترِ أو تجاوز وورقة عمل قابلة للطباعة لمزادات البث المباشر",
+    fgMeta: "دفعة واحدة · PDF · 20 صفحة",
+    fgFigcaption: "إصدار 2026 و2027 · معايير ديسمبر 2026",
+    fgFine: "للمعلومات فقط: ليست خدمة مصادقة ولا تقييماً فنياً ولا تابعة لأي علامة مذكورة. لا ضمان لقرارات الشراء أو البيع.",
+    fgCtaNotify: "أبلغني عند الإطلاق",
+    fgNoteNotify: "قريباً — أو راسل hello@ateliervaluate.com وسنرسله يوم الافتتاح.",
+    fgCtaBuy: "احصل على الدليل — \u2066{price}\u2069",
+    fgNoteBuy: "تنزيل فوري بعد الدفع · دفع آمن",
+    primaryMatch: "المطابقة الأساسية للذكاء الاصطناعي",
+    previewAlt: "قطعة فاخرة مرفوعة",
+    footLegal: "© 2026 Atelier Valuate · أداة مستقلة لمؤشرات الأسعار — ليست خدمة مصادقة؛ وجميع العلامات التجارية ملك لأصحابها. وبصفتها شريكاً في eBay ومسوّقاً تابعاً لـSovrn Commerce، قد تكسب Atelier Valuate عمولة على المشتريات المؤهّلة عبر روابطنا التابعة، من دون أي تكلفة إضافية عليك.",
+    sampleConfidence: "نموذج توضيحي",
+    sampleNotes: "معيار توضيحي: Datejust بمقاس 31 مم بحافة مخدّدة وسوار Jubilé الحالي يُتداول أعلى من سعره في البوتيك البالغ \u2066$9,550\u2069 لأن التخصيصات شحيحة، خاصةً كطقم كامل مع العلبة وبطاقة الضمان.",
+    samplePoint1: "افحص نقش الحافة الداخلية (rehaut) — يجب أن يتكرر «ROLEX ROLEX ROLEX» بانتظام، بحواف حادة ومحاذاة نظيفة مع مسار الدقائق.",
+    samplePoint2: "انظر إلى الحافة المخدّدة: أضلاع متساوية وزوايا حادة، بلا ليونة أو تراكم تلميع بين الأخاديد.",
+    samplePoint3: "تحقّق من مرجع الموديل والرقم التسلسلي بين الأذنين بالعدسة المكبّرة وطابقهما مع تاريخ بطاقة الضمان.",
+    samplePoint4: "افحص سوار Jubilé — روابط شبه دائرية من خمس قطع، وروابط مركزية مصقولة، وبلا تمدّد جانبي عند المشبك.",
+    sampleAlt26: "علبة صغيرة 26 مم، توقّف إنتاجها؛ تُتداول دون آخر سعر مدرج لها.",
+    sampleAlt36: "علبة أكبر 36 مم؛ الأوسع قاعدة مشترين بين الثلاث.",
+    sampleTryLabel: "لا توجد صورة جاهزة؟ ضغطة واحدة، بلا رفع:",
+    sampleBtnBirkin: "جرّب Hermès Birkin 30 Togo",
+    sampleBtnCartier: "جرّب Cartier Panthère Small",
+    sampleBirkinNotes: "معيار ديسمبر 2026: Birkin 30 من Togo بلون محايد وكماليات ذهبية يُطلب بنحو \u2066$21,000\u2069 مقابل \u2066$14,900\u2069 سعر البوتيك (141%). الطقم الكامل وسنة ختم حديثة يحافظان على العلاوة؛ وأسعار البيع النهائية تستقر دون السعر المطلوب بقليل.",
+    sampleBirkinPoint1: "افحص الختم المطموس داخل الجيب الجانبي العلوي الأيسر — واضحاً ومضغوطاً بانتظام وفي المكان الصحيح لحقيبة ما بعد 2015.",
+    sampleBirkinPoint2: "افحص الأشرطة والإقفال الدوّار والفتحة المعدنية بحثاً عن نقش نظيف وحواف حادة، لا ليّنة من التلميع.",
+    sampleBirkinPoint3: "انظر إلى خياطة السرج — زاوية وتوتر متساويان، بلا خيوط مرتخية أو فجوات في طلاء الحواف.",
+    sampleBirkinPoint4: "تأكد من وجود القفل والمفتاحين والجلد المعلّق (clochette)؛ الطقم الكامل يهم المشترين أكثر من العلبة.",
+    sampleBirkinAlt25: "أصغر مقاس وأقوى علاوة — نحو ضعف سعر البوتيك البالغ \u2066$13,500\u2069.",
+    sampleBirkinAlt35: "مقاس أكبر 35 سم؛ يُتداول قريباً من سعر البوتيك البالغ \u2066$16,300\u2069.",
+    sampleCartierNotes: "معيار ديسمبر 2026: Panthère Small المصنوعة من الفولاذ المقاوم للصدأ يُباع بنحو \u2066$4,600\u2069 مقابل سعرها لدى Cartier في الولايات المتحدة البالغ \u2066$5,300\u2069 (87%) — الفولاذ يتحرك أسرع، بينما يحتفظ الثنائي اللون بأرضية سعرية بفضل محتواه من الذهب.",
+    sampleCartierPoint1: "افحص روابط السوار بحثاً عن تمدّد أو فجوة عند المشبك، وتأكد من أن المشبك القابل للطي يُغلق بإحكام.",
+    sampleCartierPoint2: "انظر إلى الميناء الأبيض، وعقارب السيف المزرقّة، وحجر السبينل الأزرق المرصّع في التاج.",
+    sampleCartierPoint3: "افحص نقش ظهر العلبة والرقم التسلسلي، وطابقهما مع الشهادة والعلبة.",
+    sampleCartierPoint4: "تأكد من أنه إنتاج ما بعد 2017 مع السوار الحديث ذي الروابط الصلبة، وليس روابط التسعينيات القديمة.",
+    sampleCartierAltTwoTone: "فولاذ وذهب أصفر عيار 18 قيراطاً، سعر البوتيك \u2066$10,000\u2069 — ومحتواه من الذهب يضع أرضية إعادة بيع قرب \u2066$8,200\u2069.",
+    sampleCartierAltMedium: "36.5 × 26.7 مم من الفولاذ، سعر البوتيك \u2066$6,250\u2069؛ يُباع بنحو \u2066$5,300\u2069.",
+    wfEyebrow: "تنبيه أسبوعي بالبريد · \u2066$4.99/mo\u2069",
+    wfTitle: "فرص أسبوعية دون قيمتها",
+    wfCopy: "كل صباح اثنين: أفضل من 12 إلى 15 قطعة مقوّمة بأقل من قيمتها — ساعات وحقائب ومجوهرات — من خلاصة eBay المباشرة لدينا: مطابقة صارمة للموديل، بائعون بتقييم 98% فأكثر، سعر الطلب مقابل معيار إعادة البيع والفارق التقديري.",
+    wfAnchor: "أقل من ثمن فنجان قهوة أسبوعياً مقابل فارق من \u2066$200\u2069 إلى أكثر من \u2066$1,000\u2069 من اكتشاف واحد — \u2066$4.99/mo\u2069، إلغاء في أي وقت.",
+    wfPrice: "\u2066$4.99/mo\u2069",
+    wfMeta: "متجدد · صباح الاثنين · إلغاء الاشتراك بنقرة واحدة",
+    wfCta: "شاهد عيّنة ملخّص هذا الاثنين",
+    wfFine: "روابط تابعة · مؤشرات أسعار فقط، ليست خدمة مصادقة ولا تقييماً فنياً. إلغاء في أي وقت.",
+    bridgeWeeklyTitle: "فرص أسبوعية دون قيمتها",
+    bridgeWeeklyPrice: "\u2066$4.99/mo\u2069",
+    bridgeWeeklyCopy: "كل اثنين: من 12 إلى 15 ساعة وحقيبة ومجوهرة مقوّمة بأقل من قيمتها من بائعين بتقييم 98% فأكثر — مع الفارق التقديري.",
+    bridgeWeeklyCta: "شاهد الملخّص الأسبوعي — \u2066$4.99/mo\u2069",
+    footWeekly: "فرص الأسبوع",
+    bridgeJapanTitle: "عروض اليابان",
+    bridgeJapanPrice: "3 مجاناً · 15 مع فرص الأسبوع",
+    bridgeJapanCopy: "15 إعلاناً حياً لساعات وحقائب ومجوهرات موجودة في اليابان — مع حاسبة مجانية للتكلفة الواصلة والرسوم الأمريكية.",
+    bridgeJapanCta: "شاهد عروض اليابان ←",
+    jpBandEyebrow: "عروض اليابان · مباشرة من اليابان",
+    jpBandTitle: "فخامة من اليابان، بتكلفة وصول مُتحقَّق منها",
+    jpBandCopy: "15 إعلاناً حياً لساعات وحقائب ومجوهرات في اليابان من بائعين بتقييم 98% فأكثر — ثلاث معاينات مجانية، وحاسبة مجانية لرسوم الاستيراد الأمريكية والتكلفة الواصلة.",
+    jpBandAnchor: "متاجر إعادة البيع اليابانية تبالغ في التشدد في التقييم — اطّلع على التكلفة الواصلة بعد الرسوم وأجور الناقل قبل المزايدة.",
+    jpBandPrice: "3 مجاناً · 15 مع فرص الأسبوع",
+    jpBandMeta: "حاسبة الرسوم · معايير أمريكية ديسمبر 2026",
+    jpBandCta: "شاهد عروض اليابان ←",
+    jpBandFine: "روابط تابعة · مؤشرات أسعار فقط، ليست خدمة مصادقة ولا استشارة جمركية.",
+    footJapan: "عروض اليابان"
   }
 };
 
@@ -2211,6 +2512,8 @@ function applyLang(lang) {
   currentLang = I18N[lang] ? lang : "en";
   localStorage.setItem("av-lang", currentLang);
   document.documentElement.lang = currentLang;
+  // Arabic reads right-to-left; every other language restores the LTR document.
+  document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
   const dict = I18N[currentLang];
   const english = I18N.en;
@@ -2862,7 +3165,13 @@ function showValuation(brand, item, isPrimary) {
   document.getElementById("resBrand").textContent = activeCardData.brand;
   document.getElementById("resModel").textContent = item.model || "Unknown Model";
   const confPart = isPrimary ? ` · ${item.confidence || "Medium"}` : "";
-  document.getElementById("resYear").textContent = `${item.likely_year || "—"}${confPart}`;
+  const yearEl = document.getElementById("resYear");
+  yearEl.textContent = "";
+  const yearBdi = document.createElement("bdi");
+  yearBdi.setAttribute("dir", "ltr");
+  yearBdi.textContent = item.likely_year || "—";
+  yearEl.appendChild(yearBdi);
+  if (confPart) yearEl.appendChild(document.createTextNode(confPart));
   document.getElementById("resRetail").textContent = fmtUsdRawOrConverted(item.avg_retail_price);
   if (item.resale_notes) document.getElementById("resNote").textContent = item.resale_notes;
   else if (item.why_it_differs) document.getElementById("resNote").textContent = item.why_it_differs;
@@ -3341,7 +3650,11 @@ function buildGdCard(deal) {
   if (deal.discountPct) {
     const badge = document.createElement("span");
     badge.className = "gd-badge";
-    badge.textContent = `−${deal.discountPct}% ${d.gdBelow || ""}`.trim();
+    const badgePct = document.createElement("bdi");
+    badgePct.setAttribute("dir", "ltr");
+    badgePct.textContent = `−${deal.discountPct}%`;
+    badge.appendChild(badgePct);
+    if (d.gdBelow) badge.appendChild(document.createTextNode(` ${d.gdBelow}`));
     media.appendChild(badge);
   }
 

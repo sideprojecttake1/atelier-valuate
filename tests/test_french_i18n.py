@@ -43,7 +43,7 @@ def parse_i18n(html=None):
     html = html if html is not None else read_index()
     start = html.index("const I18N = {")
     block = html[start:html.index("\n};", start)]
-    starts = {m.group(1): m.start() for m in re.finditer(r"\n  (en|es|zh|fr|ja|ko): \{", block)}
+    starts = {m.group(1): m.start() for m in re.finditer(r"\n  (en|es|zh|fr|ja|ko|ar): \{", block)}
     ordered = sorted(starts.items(), key=lambda item: item[1])
     dictionaries = {}
     for position, (lang, offset) in enumerate(ordered):
@@ -235,10 +235,12 @@ class FrenchSwitcherTests(unittest.TestCase):
             r'<button[^>]*class="lang-btn[^"]*"[^>]*data-lang="fr"[^>]*lang="fr"[^>]*title="Français"[^>]*>FR</button>',
         )
 
-    def test_all_six_switcher_buttons_name_their_language(self):
+    def test_all_seven_switcher_buttons_name_their_language(self):
         uses = re.findall(r'<button[^>]*data-lang="(\w+)"[^>]*lang="([\w-]+)"[^>]*title="([^"]+)"', self.html)
-        self.assertEqual([code for code, _, _ in uses], ["en", "es", "zh", "fr", "ja", "ko"])
-        self.assertEqual(dict((code, title) for code, _, title in uses)["fr"], "Français")
+        self.assertEqual([code for code, _, _ in uses], ["en", "es", "zh", "fr", "ja", "ko", "ar"])
+        titles = dict((code, title) for code, _, title in uses)
+        self.assertEqual(titles["fr"], "Français")
+        self.assertEqual(titles["ar"], "العربية")
 
     def test_a_shared_lang_link_wins_over_the_saved_language(self):
         self.assertIn("function langFromUrl()", self.html)

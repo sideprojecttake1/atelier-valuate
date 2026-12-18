@@ -367,20 +367,22 @@ def with_inspect_points(data):
 
 
 # ---------------------------------------------------------------------------
-# Homepage SEO — one HTML file, six server-rendered language heads
+# Homepage SEO — one HTML file, seven server-rendered language heads
 #
 # The scanner switches language client-side from ?lang=, but a crawler or a
 # shared link that lands on /?lang=fr should see a French <title>, description,
 # og:locale and a self-referencing canonical alongside the full hreflang
 # cluster. index.html carries the English head and the hreflang links;
 # home() swaps the language-specific fields when a supported ?lang= is asked.
+# Arabic also renders dir="rtl" on <html> so the first paint is right-to-left.
 # ---------------------------------------------------------------------------
-HOME_LANGS = ("en", "es", "zh", "fr", "ja", "ko")
-HOME_HTML_LANG = {"en": "en", "es": "es", "zh": "zh-Hans", "fr": "fr", "ja": "ja", "ko": "ko"}
-HOME_HREFLANG = {"en": "en", "es": "es", "zh": "zh-Hans", "fr": "fr", "ja": "ja", "ko": "ko"}
+HOME_LANGS = ("en", "es", "zh", "fr", "ja", "ko", "ar")
+HOME_HTML_LANG = {"en": "en", "es": "es", "zh": "zh-Hans", "fr": "fr", "ja": "ja", "ko": "ko", "ar": "ar"}
+HOME_HREFLANG = {"en": "en", "es": "es", "zh": "zh-Hans", "fr": "fr", "ja": "ja", "ko": "ko", "ar": "ar"}
+HOME_RTL_LANGS = {"ar"}
 HOME_OG_LOCALE = {
     "en": "en_US", "es": "es_ES", "zh": "zh_CN",
-    "fr": "fr_FR", "ja": "ja_JP", "ko": "ko_KR",
+    "fr": "fr_FR", "ja": "ja_JP", "ko": "ko_KR", "ar": "ar_AR",
 }
 HOME_SEO = {
     "en": (
@@ -412,6 +414,11 @@ HOME_SEO = {
         "Atelier Valuate — 명품 리세일 가치 및 수수료 계산기",
         "무료 AI 명품 리세일 가치 평가: 2026–2027년 가방·시계·주얼리 리세일 가격, "
         "실시간 eBay 시세, 플랫폼 수수료 차감 후 순수익.",
+    ),
+    "ar": (
+        "Atelier Valuate — تقييم إعادة بيع الفخامة وحاسبة الرسوم",
+        "تقييم مجاني بالذكاء الاصطناعي: أسعار 2026–2027 من 1,300 $ (Neverfull) إلى "
+        "27,000 $ (Birkin 25)، مقارنات eBay المباشرة وصافي العائد بعد الرسوم.",
     ),
 }
 
@@ -448,7 +455,9 @@ def home():
             f'<meta property="og:locale" content="{HOME_OG_LOCALE[lang]}">', html, count=1,
         )
         html = re.sub(
-            r'<html lang="[^"]*">', f'<html lang="{HOME_HTML_LANG[lang]}">', html, count=1,
+            r'<html lang="[^"]*">',
+            f'<html lang="{HOME_HTML_LANG[lang]}"' + (' dir="rtl"' if lang in HOME_RTL_LANGS else '') + '>',
+            html, count=1,
         )
         html = re.sub(
             r'<link rel="canonical" href="[^"]*">',
@@ -2957,8 +2966,8 @@ def robots_txt():
 def sitemap():
     # lastmod tells Search Console which guides changed, so a re-crawled page is
     # re-priced on freshness instead of waiting for the next full crawl.
-    # The homepage's six language versions are declared with the xhtml:link
-    # hreflang cluster Google expects in a sitemap (each entry lists all six
+    # The homepage's seven language versions are declared with the xhtml:link
+    # hreflang cluster Google expects in a sitemap (each entry lists all seven
     # plus x-default, including itself), which keeps the ?lang= URLs eligible
     # to rank in their own languages instead of competing with / as duplicates.
     alternates = "".join(
@@ -3167,6 +3176,7 @@ SCAN_LANG_NAMES = {
     "fr": "French",
     "ja": "Japanese",
     "ko": "Korean",
+    "ar": "Arabic",
 }
 
 
