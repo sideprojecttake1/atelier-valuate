@@ -582,7 +582,7 @@ def about():
         <p>Atelier Valuate helps luxury buyers and resellers quickly identify designer pieces, estimate production years, and benchmark retail vs. secondary-market pricing alongside live marketplace comps, net-payout math and editorial resale guides.</p>
         <p><strong>Trademarks &amp; independence:</strong> Atelier Valuate is an independent price-benchmarking tool. All brand, model and marketplace names (including Hermès, Chanel, Cartier, Rolex, Louis Vuitton and others) are trademarks of their respective owners and are used for identification and editorial reference only. Atelier Valuate is not affiliated with, endorsed by, sponsored by, or officially connected to any brand, resale platform, or authentication provider.</p>
         <p><strong>Not an authentication service:</strong> Atelier Valuate provides automated market-price benchmarks and editorial resale reference only. It is not an authentication service, does not verify authenticity, and does not issue certificates, authentication opinions or appraisals. It gives no warranty and accepts no liability for any buying or selling decision. For authentication, consult an independent specialist.</p>
-        <p><strong>Contact:</strong> <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms &amp; Disclaimer</a></p>
+        <p><strong>Contact:</strong> <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> · <a href="/japan-deals">Japan Deals</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms &amp; Disclaimer</a></p>
         <p><a href="/">Back to Atelier Valuate</a></p></body></html>""",
         mimetype="text/html",
     )
@@ -1317,7 +1317,7 @@ LAYOUT_CSS = """
     font-size: 30px; font-weight: 600; letter-spacing: 0.02em;
     text-decoration: none; color: var(--ink);
   }
-  .site-nav { display: flex; gap: 20px; align-items: center; }
+  .site-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
   .site-nav a {
     font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
     color: var(--muted); text-decoration: none; font-weight: 600;
@@ -1568,10 +1568,41 @@ LAYOUT_CSS = """
 """
 
 
-def render_page(title, description, body, *, canonical, og_image=None, og_type="website", extra_head=""):
+# Header and footer chrome for server-rendered pages, in English and French.
+LAYOUT_CHROME = {
+    "en": {
+        "nav_scan": "Scan a Piece", "nav_guides": "All Guides", "nav_field_guide": "Field Guide",
+        "nav_weekly": "Weekly Finds", "nav_japan": "Japan Deals", "nav_about": "About",
+        "foot_weekly": "Weekly Finds", "foot_japan": "Japan Deals", "foot_about": "About",
+        "foot_contact": "Contact", "foot_privacy": "Privacy Policy", "foot_terms": "Terms &amp; Disclaimer",
+        "foot_legal": (
+            "© 2026 Atelier Valuate · Independent price-benchmark tool — not an authentication service; "
+            "all trademarks belong to their respective owners. As an eBay Partner and affiliate publisher, "
+            "Atelier Valuate may earn a commission from qualifying purchases made through marketplace "
+            "links, at no extra cost to you."
+        ),
+    },
+    "fr": {
+        "nav_scan": "Scanner une pièce", "nav_guides": "Tous les guides", "nav_field_guide": "Guide 2027",
+        "nav_weekly": "Trouvailles hebdo", "nav_japan": "Offres du Japon", "nav_about": "À propos",
+        "foot_weekly": "Trouvailles hebdo", "foot_japan": "Offres du Japon", "foot_about": "À propos",
+        "foot_contact": "Contact", "foot_privacy": "Confidentialité", "foot_terms": "Conditions et avertissement",
+        "foot_legal": (
+            "© 2026 Atelier Valuate · Outil indépendant d'estimation des prix — pas un service "
+            "d'authentification ; toutes les marques appartiennent à leurs propriétaires respectifs. "
+            "Partenaire eBay et éditeur affilié, Atelier Valuate peut percevoir une commission sur les "
+            "achats éligibles effectués via nos liens partenaires, sans surcoût pour vous."
+        ),
+    },
+}
+
+
+def render_page(title, description, body, *, canonical, og_image=None, og_type="website", extra_head="", lang="en"):
     og_image_tag = f'<meta property="og:image" content="{esc(og_image)}">\n' if og_image else ""
+    chrome = LAYOUT_CHROME.get(lang) or LAYOUT_CHROME["en"]
+    html_lang = "fr" if lang == "fr" else "en"
     return f"""<!doctype html>
-<html lang="en">
+<html lang="{html_lang}">
 <head>
 {GOOGLE_TAG_SNIPPET}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1596,22 +1627,24 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
   <header class="site-header">
     <a class="brand" href="/">Atelier Valuate</a>
     <nav class="site-nav">
-      <a href="/">Scan a Piece</a>
-      <a href="/guides">All Guides</a>
-      <a href="/field-guide">Field Guide</a>
-      <a href="/weekly-finds">Weekly Finds</a>
-      <a href="/about">About</a>
+      <a href="/">{chrome["nav_scan"]}</a>
+      <a href="/guides">{chrome["nav_guides"]}</a>
+      <a href="/field-guide">{chrome["nav_field_guide"]}</a>
+      <a href="/weekly-finds">{chrome["nav_weekly"]}</a>
+      <a href="/japan-deals">{chrome["nav_japan"]}</a>
+      <a href="/about">{chrome["nav_about"]}</a>
     </nav>
   </header>
 {body}
   <footer class="site-footer">
-    <div>© 2026 Atelier Valuate · Independent price-benchmark tool — not an authentication service; all trademarks belong to their respective owners. As an eBay Partner and affiliate publisher, Atelier Valuate may earn a commission from qualifying purchases made through marketplace links, at no extra cost to you.</div>
+    <div>{chrome["foot_legal"]}</div>
     <div>
-      <a href="/weekly-finds">Weekly Finds</a>
-      <a href="/about">About</a>
-      <a href="/contact">Contact</a>
-      <a href="/privacy">Privacy Policy</a>
-      <a href="/terms">Terms &amp; Disclaimer</a>
+      <a href="/weekly-finds">{chrome["foot_weekly"]}</a>
+      <a href="/japan-deals">{chrome["foot_japan"]}</a>
+      <a href="/about">{chrome["foot_about"]}</a>
+      <a href="/contact">{chrome["foot_contact"]}</a>
+      <a href="/privacy">{chrome["foot_privacy"]}</a>
+      <a href="/terms">{chrome["foot_terms"]}</a>
     </div>
   </footer>
 </div>
@@ -2938,13 +2971,22 @@ def sitemap():
         f'<lastmod>2026-12-18</lastmod>{alternates}</url>'
         for code in HOME_LANGS
     )
+    jp_alternates = (
+        f'<xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}/japan-deals"/>'
+        f'<xhtml:link rel="alternate" hreflang="fr" href="{SITE_URL}/japan-deals?lang=fr"/>'
+        f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/japan-deals"/>'
+    )
+    jp_items = (
+        f'<url><loc>{SITE_URL}/japan-deals</loc><lastmod>2026-12-18</lastmod>{jp_alternates}</url>'
+        f'<url><loc>{SITE_URL}/japan-deals?lang=fr</loc><lastmod>2026-12-18</lastmod>{jp_alternates}</url>'
+    )
     urls = [(f"{SITE_URL}/weekly-finds", "2026-12-18"),
             (f"{SITE_URL}/field-guide", "2026-12-17"),
             (f"{SITE_URL}/guides", "2026-12-18")]
     urls += [(f"{SITE_URL}/guides/{s}", g.get("updated") or "2026-12-12")
              for s, g in GUIDES.items()]
     urls.append((f"{SITE_URL}/contact", None))
-    items = home_items + "".join(
+    items = home_items + jp_items + "".join(
         f"<url><loc>{u}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>" for u, d in urls
     )
     return Response(
@@ -2980,6 +3022,12 @@ def public_config():
         deals1kRegularCheckoutUrl=deals_1k_regular_checkout_href(),
         deals1kCheckoutReady=deals_1k_checkout_ready(),
         deals1kUsesProFallback=deals_1k_uses_pro_fallback(),
+        japanDealsCheckoutUrl=japan_deals_checkout_href(),
+        japanDealsCheckoutReady=japan_deals_checkout_ready(),
+        japanDealsCheckoutSource=japan_deals_checkout_source(),
+        japanDealsWeeklyFallback=japan_deals_uses_weekly_fallback(),
+        japanDealsFreeUnlocked=JAPAN_DEALS_FREE_UNLOCKED,
+        japanDealsTotal=JAPAN_DEALS_TOTAL,
         weeklyAlertsPrice=WEEKLY_ALERTS_PRICE,
         weeklyAlertsCheckoutUrl=weekly_alerts_checkout_href(),
         weeklyAlertsCheckoutReady=weekly_alerts_checkout_ready(),
@@ -4239,7 +4287,7 @@ def _deal_sort_key(deal):
     return (-discount, price if isinstance(price, (int, float)) else 0)
 
 
-def _mix_deals_by_model(deals, primary_group=None):
+def _mix_deals_by_model(deals, primary_group=None, sort_key=None):
     """Interleave a deal pool across models so no page clusters on one model.
 
     Each deal carries the model/query group it was collected for (`dealModel`).
@@ -4259,13 +4307,14 @@ def _mix_deals_by_model(deals, primary_group=None):
         groups.setdefault(label, []).append(deal)
     if not groups:
         return []
+    order_key = sort_key or _deal_sort_key
     for group in groups.values():
-        group.sort(key=_deal_sort_key)
+        group.sort(key=order_key)
 
     primary_category = _deal_category(primary_group) if primary_group else None
 
     def group_key(label):
-        return _deal_sort_key(groups[label][0])
+        return order_key(groups[label][0])
 
     by_category = {}
     for label in groups:
@@ -5206,6 +5255,1913 @@ def _deals_1k_response(pool_payload, entitled, email="", source="free"):
         "pricing": _deals_1k_pricing_fields(),
         "deals": deals,
     }
+
+
+# ---------------------------------------------------------------------------
+# Japan Deals — 15 live eBay listings located in Japan, 2 free previews
+#
+# Every card is a fixed-price eBay Browse API listing with
+# itemLocationCountry:JP and deliveryCountry:US, priced in USD, from a seller
+# with 98%+ positive feedback and 100+ ratings. Top-rated sellers and
+# Authenticity Guarantee eligible items are ranked first; replicas, parts,
+# empty boxes and ended listings are filtered out.
+#
+# Free / signed-out visitors get the first two deals unlocked and 13 locked
+# {"locked": true} stubs (the API never returns a locked listing's title,
+# image, price or URL). Atelier Pro members, Weekly Undervalued Finds
+# subscribers and Japan Deals pass holders get all 15.
+#
+# JAPAN_DEALS_CHECKOUT_URL is the optional dedicated Stripe Payment Link. When
+# it is unset the CTA falls back to the live Weekly Undervalued Finds link and
+# then the live Atelier Pro link already exposed by /api/public-config, so the
+# page can sell on the existing Stripe products with no extra Render env vars.
+# ---------------------------------------------------------------------------
+JAPAN_DEALS_TOTAL = 15
+JAPAN_DEALS_FREE_UNLOCKED = 2
+JAPAN_DEALS_POOL_MAX = 30
+JAPAN_DEALS_FETCH_LIMIT = 20
+JAPAN_DEALS_MAX_SEARCHES = 15
+JAPAN_DEALS_SEARCH_DEADLINE = 14
+JAPAN_DEALS_TTL = 30 * 60
+JAPAN_DEALS_VERDICT_TTL = 120
+JAPAN_DEALS_PRICE_FLOOR = 500
+JAPAN_DEALS_MIN_FEEDBACK_PCT = 98.0
+JAPAN_DEALS_MIN_FEEDBACK_SCORE = 100
+JAPAN_DEALS_LOCATION_COUNTRY = "JP"
+JAPAN_DEALS_SHIP_COUNTRY = "US"
+JAPAN_DEALS_PAYMENT_NOTE = "Cancel anytime · secure Stripe checkout"
+JAPAN_DEALS_NOTIFY_EMAIL = "hello@ateliervaluate.com"
+JAPAN_DEALS_NOTIFY_SUBJECT = "Japan%20Deals%20Unlock"
+JAPAN_DEALS_PLAN_NAMES = frozenset({
+    "japan_deals", "japan-deals", "japan deals", "japan_deals_pass", "japan-deals-pass",
+    "japan deals pass", "japandeals",
+})
+JAPAN_DEALS_FLAG_KEYS = ("japan_deals", "japanDeals", "japan_deals_pass", "japan-deals")
+JAPAN_DEALS_PRO_SOURCES = frozenset({"supabase_app_metadata", "supabase_profiles", "pro_member_email"})
+
+_japan_deals_cache = {}
+_japan_deals_verdict_cache = {}
+
+_JAPAN_DEALS_TITLE_REJECTS = _DEALS_1K_TITLE_REJECTS + (
+    "junk", "counterfeit", "not authentic", "mirror quality",
+)
+
+# Each entry is a live eBay query filtered to itemLocationCountry:JP; the title
+# must match the brand/model rule below, and the December 2026 US resale
+# benchmark drives both the discount figure and the price ceiling. Fallback
+# cards reuse the same entries with a Japan-located, price-capped eBay search.
+JAPAN_DEALS_SEARCHES = [
+    # ── Watches ──
+    {
+        "model": "Rolex Datejust 31mm", "category": "watch",
+        "query": "Rolex Datejust watch", "benchmark": 12200,
+        "title": "Rolex Datejust · steel, fluted bezel or Jubilee, from Japan",
+        "why": "A steel Datejust 31mm with fluted bezel and Jubilee bracelet benchmarks near $12,200 in December 2026; Japanese resale shops grade cases conservatively, so a full-set example under that is the classic Japan pickup.",
+        "must_all": ["rolex", "datejust"],
+        "must_any": ["watch", "31", "36", "28", "278274", "126234", "126200", "126201"],
+        "exclude": ["26", "box only", "dial only", "bezel only", "link", "band", "rubber", "smart watch", "battery"],
+    },
+    {
+        "model": "Rolex Lady-Datejust 28mm", "category": "watch",
+        "query": "Rolex Lady Datejust watch", "benchmark": 10400,
+        "title": "Rolex Lady-Datejust 28mm · steel or two-tone, from Japan",
+        "why": "The Lady-Datejust 28mm holds about 111% of its $9,350 list — near $10,400 resale — and Japan's shops stock steel and two-tone examples with box and card at a discount to US asking prices.",
+        "must_all": ["rolex", "datejust"],
+        "must_any": ["lady", "28", "279174", "279160", "279161", "279175"],
+        "exclude": ["26", "31", "36", "41", "box only", "dial only", "bezel only", "link", "band", "smart watch", "battery"],
+    },
+    {
+        "model": "Omega Speedmaster Moonwatch", "category": "watch",
+        "query": "Omega Speedmaster watch", "benchmark": 6300,
+        "title": "Omega Speedmaster Moonwatch · Hesalite or Sapphire, from Japan",
+        "why": "The 3861 Hesalite Moonwatch lists at $7,800 and clean pre-owned examples clear near $6,300; Sapphire and 1861 references trade higher or lower, so buy only with the right reference in the title.",
+        "must_all": ["omega", "speedmaster"],
+        "must_any": ["moonwatch", "professional", "3861", "1861", "hesalite", "sapphire"],
+        "exclude": ["moonswatch", "swatch", "reduced", "racing", "38", "date", "automatic", "box only", "band only", "strap only"],
+    },
+    {
+        "model": "Cartier Panthère watch", "category": "watch",
+        "query": "Cartier Panthere watch", "benchmark": 4600,
+        "title": "Cartier Panthère watch · steel Small or Medium, from Japan",
+        "why": "The steel Panthère Small resells near $4,600 against $5,300 at Cartier (87%); Japanese listings often carry the box and certificate at a US-below price.",
+        "must_all": ["cartier", "panthere"],
+        "must_any": ["watch"],
+        "exclude": ["ring", "bracelet", "necklace", "pendant", "earring", "earrings", "box only", "smart watch", "battery", "sunny"],
+    },
+    {
+        "model": "Gucci watch", "category": "watch",
+        "query": "Gucci watch", "benchmark": 1200,
+        "title": "Gucci watch · Swiss-made, from Japan",
+        "why": "Gucci's Swiss-made watches resell near $1,200 in December 2026, so a clean example with its box from a Japanese shop is roughly a third below benchmark.",
+        "must_all": ["gucci"], "must_any": ["watch"],
+        "exclude": ["smart watch", "battery", "perfume", "shoe", "bag", "belt", "box only", "band only", "strap only"],
+    },
+    # ── Handbags ──
+    {
+        "model": "Louis Vuitton Neverfull MM", "category": "handbag",
+        "query": "Louis Vuitton Neverfull MM bag", "benchmark": 1700,
+        "title": "Louis Vuitton Neverfull MM · Monogram, pouch included, from Japan",
+        "why": "With the pochette the MM clears near $1,700 against $2,240 new — Japan's pre-owned market is the deepest source of light, even vachetta examples under that.",
+        "must_all": [["louis vuitton", "lv"], "neverfull", "mm"],
+        "must_any": [],
+        "exclude": ["pm", "gm", "bb", "insert", "organizer", "base shaper", "pochette only", "box only", "wallet"],
+    },
+    {
+        "model": "Chanel Classic Flap Medium", "category": "handbag",
+        "query": "Chanel Classic Flap Medium bag", "benchmark": 8200,
+        "title": "Chanel Classic Flap Medium · caviar or lambskin, from Japan",
+        "why": "Black caviar with gold hardware is the most liquid Flap configuration and the Medium sits at an $8,200 benchmark against an $11,700 list — Japan's shops turn over the most caviar stock.",
+        "must_all": ["chanel", "flap"],
+        "must_any": ["classic", "double flap", "timeless"],
+        "exclude": ["coco handle", "boy", "woc", "wallet", "19", "22", "mini", "jumbo", "maxi", "small", "box only"],
+    },
+    {
+        "model": "Hermès Kelly 28 Sellier", "category": "handbag",
+        "query": "Hermes Kelly 28 bag", "benchmark": 19500,
+        "title": "Hermès Kelly 28 Sellier · Epsom or Togo, from Japan",
+        "why": "Kelly 28 Sellier in Epsom trades near $19,500 against a $14,400 boutique price; a Japanese reseller listing with box, clochette and stamp photo below that is the rare below-premium entry.",
+        "must_all": ["kelly", "28"], "must_any": ["hermes"],
+        "exclude": ["depeches", "depêches", "wallet", "belt", "strap", "pochette", "to go", "25", "32", "35", "ado", "danse", "box only"],
+    },
+    {
+        "model": "Hermès Birkin 25", "category": "handbag",
+        "query": "Hermes Birkin 25 bag", "benchmark": 27000,
+        "title": "Hermès Birkin 25 · Togo or Epsom, from Japan",
+        "why": "Birkin 25 in Togo lists at $13,500 and asks near $27,000 second-hand — roughly twice retail — and Japan's premium resale shops are where full-set examples surface below US asking prices.",
+        "must_all": ["birkin", "25"], "must_any": ["hermes"],
+        "exclude": ["30", "35", "40", "wallet", "belt", "strap", "pochette", "clochette", "lock only", "box only"],
+    },
+    {
+        "model": "Gucci handbag", "category": "handbag",
+        "query": "Gucci bag", "benchmark": 1400,
+        "title": "Gucci handbag · Marmont, Ophidia or leather, from Japan",
+        "why": "A clean Gucci bag benchmarks near $1,400 preowned; Japan's vintage and current Gucci stock is abundant, so a bag from a 98%+ seller under benchmark is a steady margin.",
+        "must_all": ["gucci"], "must_any": _BAG_NOUNS,
+        "exclude": _BAG_EXCLUDES + ["watch"],
+    },
+    # ── Jewelry ──
+    {
+        "model": "Cartier Love Bracelet Classic", "category": "jewelry",
+        "query": "Cartier Love bracelet", "benchmark": 6250,
+        "title": "Cartier Love Bracelet Classic · 18k yellow gold, from Japan",
+        "why": "A Classic-size Love with screwdriver and certificate keeps about 79% of its $7,950 list — near $6,250 resale — and sizes 16–18 are the fastest to resell.",
+        "must_all": ["cartier", "love"], "must_any": ["bracelet", "bangle"],
+        "exclude": ["ring", "sm", "small", "baby", "interlocking", "cord", "pendant", "necklace", "earring", "earrings", "box only", "screwdriver only"],
+    },
+    {
+        "model": "Cartier Juste un Clou bracelet", "category": "jewelry",
+        "query": "Cartier Juste un Clou bracelet", "benchmark": 6400,
+        "title": "Cartier Juste un Clou · Classic 18k gold nail bracelet, from Japan",
+        "why": "The Classic Juste un Clou resells near $6,400 against $9,300 retail (69%), and Japan is the deepest pre-owned market for the 18k yellow-gold Classic and Small sizes.",
+        "must_all": ["cartier", ["juste un clou", "juc", "clou"]], "must_any": ["bracelet", "bangle"],
+        "exclude": ["ring", "small", "sm", "necklace", "pendant", "earring", "earrings", "box only", "nail only"],
+    },
+    {
+        "model": "Van Cleef Alhambra 5-motif bracelet", "category": "jewelry",
+        "query": "Van Cleef Alhambra 5 motif bracelet", "benchmark": 5600,
+        "title": "Van Cleef & Arpels Alhambra 5-motif · mother-of-pearl or onyx, from Japan",
+        "why": "Mother-of-pearl 5-motif Alhambra bracelets trade at or above their $5,350 retail with certificate — about $5,600 — and rarely discount anywhere else.",
+        "must_all": [["van cleef", "vca"], "alhambra", ["5 motif", "five motif", "5-motif"]],
+        "must_any": ["bracelet"],
+        "exclude": ["ring", "earring", "earrings", "necklace", "pendant", "10 motif", "20 motif", "sweet", "lucky", "butterfly", "box only", "display"],
+    },
+    {
+        "model": "Van Cleef Alhambra pendant", "category": "jewelry",
+        "query": "Van Cleef Alhambra pendant necklace", "benchmark": 3200,
+        "title": "Van Cleef & Arpels Alhambra pendant · 18k yellow gold, from Japan",
+        "why": "The single-motif Alhambra pendant asks about $3,200 against $3,150 new — 102% of retail — so a certificate-backed example below that from a Japanese reseller is a true discount on an item that almost never goes on sale.",
+        "must_all": [["van cleef", "vca"], "alhambra"], "must_any": ["pendant", "necklace"],
+        "exclude": ["ring", "earring", "earrings", "bracelet", "10 motif", "20 motif", "sweet", "lucky", "butterfly", "box only", "display", "brooch", "watch"],
+    },
+    {
+        "model": "Cartier ring", "category": "jewelry",
+        "query": "Cartier ring", "benchmark": 1400,
+        "title": "Cartier ring · Love, Trinity or Juste un Clou, from Japan",
+        "why": "Cartier's gold rings benchmark near $1,400 preowned; Japan's shops list them with box and papers, and they clear quickly at resale.",
+        "must_all": ["cartier"], "must_any": ["ring"],
+        "exclude": ["watch", "bracelet", "bangle", "necklace", "pendant", "earring", "earrings", "box only", "display", "plated"],
+    },
+]
+
+# December 2026 US landed-cost model behind the free estimator on /japan-deals.
+# Sources: CBP de minimis suspension (Aug 29 2025); USTR Section 301 forced-labor
+# action (91 FR 47318, effective Jul 24 2026: Japan/Switzerland top-up to 12.5%,
+# EU to 10%); USITC HTSUS Column 1 rates; DHL/FedEx/UPS and USPS 2026 fee pages.
+JAPAN_DEALS_CUSTOMS = {
+    "effective": "2026-12",
+    "deMinimis": 0,
+    "shippingDefault": 45.0,
+    "carrierFee": 17.50,
+    "carrierPct": 2.5,
+    "postalClearance": 9.35,
+    "informalMpf": 2.77,
+    "formalMpfPct": 0.3464,
+    "formalMpfMin": 34.58,
+    "formalMpfMax": 670.86,
+    "categories": {
+        "bag": {
+            "label": "Leather Bag",
+            "hts": "4202.21.90",
+            "mfnPct": 9.0,
+            "dutyPct": 10.0,
+            "dutyLowPct": 10.0,
+            "dutyHighPct": 12.5,
+            "benchmark": 1700,
+            "benchmarks": [
+                {"name": "Louis Vuitton Neverfull MM", "value": 1700},
+                {"name": "Gucci handbag", "value": 1400},
+                {"name": "Prada Re-Edition 2005", "value": 1200},
+                {"name": "Goyard Saint Louis PM", "value": 2295},
+                {"name": "Dior Lady Dior Small", "value": 4000},
+                {"name": "Chanel Classic Flap Medium", "value": 8200},
+                {"name": "Hermès Kelly 28 Sellier", "value": 19500},
+                {"name": "Hermès Birkin 25", "value": 27000},
+            ],
+        },
+        "watch": {
+            "label": "Watch",
+            "hts": "9102.21",
+            "mfnPct": 4.2,
+            "dutyPct": 12.5,
+            "dutyLowPct": 10.0,
+            "dutyHighPct": 12.5,
+            "benchmark": 12200,
+            "benchmarks": [
+                {"name": "Cartier Panthère Small", "value": 4600},
+                {"name": "Omega Speedmaster Moonwatch", "value": 6300},
+                {"name": "Rolex Datejust 26mm", "value": 7100},
+                {"name": "Rolex Lady-Datejust 28mm", "value": 10400},
+                {"name": "Rolex Datejust 31mm", "value": 12200},
+            ],
+        },
+        "jewelry": {
+            "label": "Jewelry",
+            "hts": "7113.19.50",
+            "mfnPct": 5.5,
+            "dutyPct": 10.0,
+            "dutyLowPct": 10.0,
+            "dutyHighPct": 12.5,
+            "benchmark": 6250,
+            "benchmarks": [
+                {"name": "Van Cleef Alhambra pendant", "value": 3200},
+                {"name": "Cartier Juste un Clou Small", "value": 3200},
+                {"name": "Cartier Love ring", "value": 1400},
+                {"name": "Van Cleef Alhambra 5-motif bracelet", "value": 5600},
+                {"name": "Cartier Love Bracelet Classic", "value": 6250},
+                {"name": "Cartier Juste un Clou Classic", "value": 6400},
+                {"name": "Van Cleef Alhambra 10-motif necklace", "value": 9900},
+            ],
+        },
+    },
+}
+
+
+def _japan_deals_ordered_searches():
+    """Round-robin watches → handbags → jewelry so the deck stays mixed."""
+    buckets = {cat: [e for e in JAPAN_DEALS_SEARCHES if e.get("category") == cat]
+               for cat in ("watch", "handbag", "jewelry")}
+    ordered = []
+    rank = 0
+    while True:
+        added = False
+        for cat in ("watch", "handbag", "jewelry"):
+            if rank < len(buckets[cat]):
+                ordered.append(buckets[cat][rank])
+                added = True
+        if not added:
+            return ordered
+        rank += 1
+
+
+def japan_deals_checkout_source():
+    """Which live Stripe link the Japan Deals CTA uses: japan, weekly_alerts, pro or ''."""
+    for name, source in (
+        ("JAPAN_DEALS_CHECKOUT_URL", "japan"),
+        ("WEEKLY_ALERTS_CHECKOUT_URL", "weekly_alerts"),
+        ("PRO_CHECKOUT_URL", "pro"),
+    ):
+        url = _env_clean(name)
+        if url.startswith(("http://", "https://")):
+            return source
+    return ""
+
+
+def japan_deals_checkout_url():
+    """Dedicated Japan link, then the live Weekly Finds link, then Atelier Pro."""
+    for name in ("JAPAN_DEALS_CHECKOUT_URL", "WEEKLY_ALERTS_CHECKOUT_URL", "PRO_CHECKOUT_URL"):
+        url = _env_clean(name)
+        if url.startswith(("http://", "https://")):
+            return url
+    return ""
+
+
+def japan_deals_checkout_href():
+    return japan_deals_checkout_url() or (
+        f"mailto:{JAPAN_DEALS_NOTIFY_EMAIL}?subject={JAPAN_DEALS_NOTIFY_SUBJECT}"
+    )
+
+
+def japan_deals_checkout_ready():
+    return bool(japan_deals_checkout_url())
+
+
+def japan_deals_uses_weekly_fallback():
+    """True when no dedicated Japan link is set and the live Weekly Finds link is used."""
+    return (
+        japan_deals_checkout_source() == "weekly_alerts"
+        and weekly_alerts_checkout_ready()
+    )
+
+
+def _japan_member_emails():
+    raw = os.environ.get("JAPAN_DEALS_MEMBER_EMAILS", "") or ""
+    for separator in (";", "\n", "\t", " "):
+        raw = raw.replace(separator, ",")
+    return {part.strip().lower() for part in raw.split(",") if part.strip()}
+
+
+def _metadata_says_japan_deals(meta):
+    meta = meta or {}
+    for key in JAPAN_DEALS_FLAG_KEYS:
+        if _truthy_flag(meta.get(key)):
+            return True
+    for key in ("plan", "tier", "product", "product_slug", "product_name"):
+        value = str(meta.get(key) or "").strip().lower()
+        if value and value in JAPAN_DEALS_PLAN_NAMES:
+            return True
+    return False
+
+
+def _supabase_profile_has_japan_deals(user):
+    row = _supabase_profile_row(user)
+    if not row:
+        return False
+    if _truthy_flag(row.get("is_pro")):
+        return True
+    return _metadata_says_japan_deals(row) or _metadata_says_weekly_alerts(row)
+
+
+def _weekly_finds_subscriber_active(email):
+    email = (email or "").strip().lower()
+    if not email:
+        return False
+    try:
+        record = weekly_alerts.get_subscriber(email)
+    except Exception:  # noqa: BLE001 - a store hiccup must not unlock or crash
+        return False
+    return isinstance(record, dict) and _truthy_flag(record.get("active"))
+
+
+def japan_deals_status():
+    """(entitled, email, source) for Japan Deals: Pro, Weekly Finds or a Japan pass."""
+    is_pro, email, source = pro_status()
+    if is_pro:
+        return True, email, source
+    token = _request_token()
+    if not token:
+        return False, "", "free"
+    now = time.time()
+    verdict_key = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    cached = _japan_deals_verdict_cache.get(verdict_key)
+    if cached and cached[0] > now:
+        return cached[1]
+    user = _supabase_user(token)
+    verdict = (False, "", "free")
+    if user:
+        user_email = (user.get("email") or "").strip().lower()
+        meta = user.get("app_metadata") or {}
+        if _metadata_says_japan_deals(meta):
+            verdict = (True, user_email, "japan_deals_pass")
+        elif _metadata_says_weekly_alerts(meta):
+            verdict = (True, user_email, "weekly_finds_pass")
+        elif _supabase_profile_has_japan_deals(user):
+            verdict = (True, user_email, "japan_deals_pass")
+        elif user_email and user_email in _japan_member_emails():
+            verdict = (True, user_email, "japan_deals_member_email")
+        elif _weekly_finds_subscriber_active(user_email):
+            verdict = (True, user_email, "weekly_finds_pass")
+        else:
+            verdict = (False, user_email, "free")
+    _japan_deals_verdict_cache[verdict_key] = (now + JAPAN_DEALS_VERDICT_TTL, verdict)
+    if len(_japan_deals_verdict_cache) > 256:
+        for stale in sorted(_japan_deals_verdict_cache, key=lambda k: _japan_deals_verdict_cache[k][0])[:128]:
+            _japan_deals_verdict_cache.pop(stale, None)
+    return verdict
+
+
+def _japan_deals_price_filter(benchmark):
+    """eBay Browse filter: fixed price, located in Japan, ships to US, USD."""
+    filters = [
+        "buyingOptions:{FIXED_PRICE}",
+        f"itemLocationCountry:{JAPAN_DEALS_LOCATION_COUNTRY}",
+        f"deliveryCountry:{JAPAN_DEALS_SHIP_COUNTRY}",
+    ]
+    if benchmark and benchmark > 0:
+        lower = max(JAPAN_DEALS_PRICE_FLOOR, int(round(benchmark * EBAY_PRICE_LOWER_FACTOR)))
+        cap = int(round(benchmark * EBAY_PRICE_CAP_FACTOR))
+        if cap > lower:
+            filters.append(f"price:[{lower}..{cap}]")
+        elif cap > 0:
+            filters.append(f"price:[..{cap}]")
+    filters.append("priceCurrency:USD")
+    return ",".join(filters)
+
+
+def _japan_deals_item_to_deal(item, entry):
+    """One Browse item -> a Japan-located, high-feedback deal, or None."""
+    location = (item.get("itemLocation") or {}).get("country") or ""
+    if str(location).strip().upper() != JAPAN_DEALS_LOCATION_COUNTRY:
+        return None  # the filter asked for Japan; never trust the index alone
+    deal = _ebay_item_to_deal(item, entry["benchmark"], rules=entry)
+    if not deal:
+        return None
+    price_usd = deal.get("priceUsd")
+    if not isinstance(price_usd, (int, float)) or not math.isfinite(price_usd):
+        return None
+    if price_usd < JAPAN_DEALS_PRICE_FLOOR:
+        return None
+    if (deal.get("currency") or "").upper() != "USD":
+        return None
+    feedback_pct = deal.get("sellerFeedbackPct") or 0
+    feedback_score = deal.get("sellerFeedbackScore") or 0
+    if feedback_pct < JAPAN_DEALS_MIN_FEEDBACK_PCT or feedback_score < JAPAN_DEALS_MIN_FEEDBACK_SCORE:
+        return None  # reputable, high-feedback seller floor for cross-border buying
+    haystack = _normalize_title(deal.get("title") or "")
+    for reject in _JAPAN_DEALS_TITLE_REJECTS:
+        if _title_has(haystack, reject):
+            return None
+    deal["category"] = entry.get("category") or "other"
+    deal["dealModel"] = entry.get("model") or ""
+    deal["model"] = entry.get("model") or ""
+    deal["itemLocationCountry"] = JAPAN_DEALS_LOCATION_COUNTRY
+    deal["location"] = "Japan"
+    deal["authenticityGuarantee"] = bool(item.get("authenticityGuarantee"))
+    deal["sellerName"] = str((item.get("seller") or {}).get("username") or "")[:60]
+    return deal
+
+
+def _ebay_japan_search(token, campaign_id, entry):
+    """Live eBay fixed-price search for one Japan-located query."""
+    params = {
+        "q": _ebay_query_text(entry["query"]),
+        "limit": str(JAPAN_DEALS_FETCH_LIMIT),
+        "filter": _japan_deals_price_filter(entry["benchmark"]),
+    }
+    resp = requests.get(
+        EBAY_SEARCH_URL,
+        params=params,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+            "X-EBAY-C-ENDUSERCTX": f"affiliateCampaignId={campaign_id}",
+            "Accept": "application/json",
+        },
+        timeout=20,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"eBay Japan search failed ({resp.status_code})")
+    _ebay_note_call()
+    items = ((resp.json() or {}).get("itemSummaries")) or []
+    deals = []
+    for item in items:
+        deal = _japan_deals_item_to_deal(item, entry)
+        if deal:
+            deals.append(deal)
+    return deals
+
+
+def _japan_deals_priority_key(deal):
+    """Authenticity Guarantee first, then top-rated sellers, feedback, discount."""
+    return (
+        0 if deal.get("authenticityGuarantee") else 1,
+        0 if deal.get("sellerTier") == "top" else 1,
+        -(deal.get("sellerFeedbackScore") or 0),
+        _deal_sort_key(deal),
+    )
+
+
+def _japan_deals_live_pool(token, campaign_id):
+    """Collect live Japan-located deals across categories, then drop dead ones."""
+    collected = {}
+    deadline = time.time() + JAPAN_DEALS_SEARCH_DEADLINE
+    searched = 0
+    failures = 0
+    for entry in _japan_deals_ordered_searches():
+        if len(collected) >= JAPAN_DEALS_POOL_MAX or searched >= JAPAN_DEALS_MAX_SEARCHES:
+            break
+        if time.time() > deadline:
+            break
+        _ebay_note_call(0)
+        if _ebay_call_counter["count"] >= EBAY_DAILY_CALL_CEILING - 200:
+            break
+        searched += 1
+        try:
+            deals = _ebay_japan_search(token, campaign_id, entry)
+            failures = 0
+        except Exception as err:  # noqa: BLE001 - one bad query must not kill the deck
+            failures += 1
+            app.logger.warning("Japan Deals: eBay search failed for %s: %s", entry.get("query"), err)
+            if failures >= 3:
+                break
+            continue
+        for deal in deals:
+            url = deal.get("url")
+            if url and url not in collected:
+                collected[url] = deal
+        if len(collected) >= JAPAN_DEALS_POOL_MAX:
+            break
+    if not collected:
+        return []
+    mixed = _mix_deals_by_model(collected.values(), sort_key=_japan_deals_priority_key)
+    return _filter_dead_listings(token, mixed)
+
+
+def _japan_deals_fallback_deal(entry, campaign_id):
+    benchmark = float(entry["benchmark"])
+    cap = max(JAPAN_DEALS_PRICE_FLOOR, int(round(benchmark * 0.8)))
+    discount_pct = max(1, int(round((1 - cap / benchmark) * 100)))
+    url = (
+        "https://www.ebay.com/sch/i.html?_nkw="
+        + quote_plus(_ebay_query_text(entry["query"]))
+        + f"&_udhi={cap}&LH_BIN=1&LH_LocatedIn=1&_salic=104&campid={campaign_id}"
+    )
+    return {
+        "title": entry["title"],
+        "model": entry["model"],
+        "dealModel": entry["model"],
+        "category": entry.get("category") or "other",
+        "price": _usd(cap),
+        "priceUsd": float(cap),
+        "currency": "USD",
+        "priceLabel": f"Under {_usd(cap)}",
+        "url": url,
+        "discountPct": discount_pct,
+        "benchmark": entry["benchmark"],
+        "whyGoodDeal": entry["why"],
+        "image": f"{SITE_URL}/static/japan-card.svg",
+        "sellerTier": "standard",
+        "maxDiscountPct": EBAY_MAX_DISCOUNT_PCT,
+        "itemLocationCountry": JAPAN_DEALS_LOCATION_COUNTRY,
+        "location": "Japan",
+        "authenticityGuarantee": False,
+        "sellerName": "",
+        "source": "curated_benchmark",
+    }
+
+
+def _japan_deals_fallback_deals(campaign_id):
+    return [_japan_deals_fallback_deal(entry, campaign_id) for entry in _japan_deals_ordered_searches()]
+
+
+def build_japan_deals():
+    """The cached 15-card Japan pool (live eBay first, curated cards fill gaps)."""
+    client_id, client_secret, campaign_id = ebay_config()
+    live_deals = []
+    if client_id and client_secret:
+        try:
+            token = _ebay_access_token(client_id, client_secret)
+            live_deals = _japan_deals_live_pool(token, campaign_id)
+        except Exception as err:  # noqa: BLE001 - any eBay failure falls back to curated cards
+            app.logger.warning("Japan Deals: eBay Browse API unavailable: %s", err)
+    fallback = _japan_deals_fallback_deals(campaign_id)
+    if live_deals:
+        deals = [dict(d) for d in live_deals[:JAPAN_DEALS_TOTAL]]
+        source = "ebay_live"
+        note = (
+            "Live eBay fixed-price listings located in Japan (itemLocationCountry:JP) that ship to the US, "
+            "in USD, from sellers with 98%+ positive feedback and 100+ ratings, at least 8% below each "
+            "model's December 2026 US resale benchmark. Authenticity Guarantee eligible and top-rated "
+            "sellers are ranked first; ended listings, replicas, parts and box-only listings are filtered out."
+        )
+        if len(deals) < JAPAN_DEALS_TOTAL:
+            seen = {d.get("url") for d in deals}
+            for card in fallback:
+                if len(deals) >= JAPAN_DEALS_TOTAL:
+                    break
+                if card.get("url") in seen:
+                    continue
+                deals.append(card)
+                seen.add(card.get("url"))
+            note += " Japan-located, price-capped eBay search cards fill any remaining slots while more live listings qualify."
+    else:
+        deals = fallback[:JAPAN_DEALS_TOTAL]
+        source = "curated_benchmark"
+        if client_id and client_secret:
+            note = (
+                "eBay Browse API is unreachable right now, so curated Japan picks are shown, each linking "
+                "to a Japan-located, price-capped fixed-price eBay search."
+            )
+        else:
+            note = (
+                "Curated Japan picks, each linking to a Japan-located, price-capped fixed-price eBay search. "
+                "Live eBay listings return as soon as Browse API credentials are set."
+            )
+    for card in fallback:
+        if len(deals) >= JAPAN_DEALS_TOTAL:
+            break
+        if all(d.get("url") != card.get("url") for d in deals):
+            deals.append(card)
+    return {
+        "source": source,
+        "campaignId": campaign_id,
+        "locationCountry": JAPAN_DEALS_LOCATION_COUNTRY,
+        "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "note": note,
+        "deals": deals[:JAPAN_DEALS_TOTAL],
+    }
+
+
+def _japan_deals_pricing_fields():
+    url = japan_deals_checkout_url()
+    source = japan_deals_checkout_source()
+    return {
+        "checkoutUrl": url or f"mailto:{JAPAN_DEALS_NOTIFY_EMAIL}?subject={JAPAN_DEALS_NOTIFY_SUBJECT}",
+        "checkoutReady": bool(url),
+        "checkoutSource": source,
+        "usesWeeklyFallback": japan_deals_uses_weekly_fallback(),
+        "weeklyCheckoutUrl": weekly_alerts_checkout_href(),
+        "weeklyCheckoutReady": weekly_alerts_checkout_ready(),
+        "weeklyPrice": WEEKLY_ALERTS_PRICE,
+        "proCheckoutUrl": pro_checkout_href(),
+        "proCheckoutReady": pro_checkout_ready(),
+        "proPrice": PRO_PRICE,
+        "freeUnlocked": JAPAN_DEALS_FREE_UNLOCKED,
+        "paymentNote": JAPAN_DEALS_PAYMENT_NOTE,
+    }
+
+
+def japan_deals_customs_model():
+    """The December 2026 landed-cost estimator config shared with the page JS."""
+    return json.loads(json.dumps(JAPAN_DEALS_CUSTOMS))
+
+
+def _japan_deals_response(pool_payload, entitled, email="", source="free"):
+    pool = list(pool_payload.get("deals") or [])[:JAPAN_DEALS_TOTAL]
+    if entitled:
+        deals = [dict(deal) for deal in pool]
+        unlocked = len(deals)
+        locked = 0
+    else:
+        deals = [dict(deal) for deal in pool[:JAPAN_DEALS_FREE_UNLOCKED]]
+        unlocked = len(deals)
+        locked = max(0, JAPAN_DEALS_TOTAL - unlocked)
+        # Locked cards are bare placeholders: no title, image, price or URL.
+        deals.extend({"locked": True} for _ in range(locked))
+    return {
+        "source": pool_payload.get("source") or "curated_benchmark",
+        "generatedAt": pool_payload.get("generatedAt") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "note": pool_payload.get("note") or "",
+        "locationCountry": JAPAN_DEALS_LOCATION_COUNTRY,
+        "currency": "USD",
+        "totalDeals": JAPAN_DEALS_TOTAL,
+        "unlockedCount": unlocked,
+        "lockedCount": locked,
+        "freeUnlocked": JAPAN_DEALS_FREE_UNLOCKED,
+        "entitled": entitled,
+        # `pro` marks a full Atelier Pro member; a Weekly Finds subscriber or
+        # Japan pass holder is entitled to all 15 without being an Atelier Pro.
+        "pro": bool(entitled and source in JAPAN_DEALS_PRO_SOURCES),
+        "proEmail": email if entitled else "",
+        "proSource": source if entitled else "free",
+        "pricing": _japan_deals_pricing_fields(),
+        "customs": japan_deals_customs_model(),
+        "deals": deals,
+    }
+
+
+@app.get("/api/deals/japan")
+def japan_deals_api():
+    """15 live Japan-located luxury deals: 2 unlocked free, all 15 for members."""
+    limited = _rate_limited("deals", DEALS_RATE_LIMITS)
+    if limited:
+        return _rate_limit_response(limited)
+
+    now = time.time()
+    cached = _japan_deals_cache.get("pool")
+    pool_payload = cached[1] if cached and cached[0] > now else None
+    if pool_payload is None:
+        pool_payload = build_japan_deals()
+        _japan_deals_cache["pool"] = (now + JAPAN_DEALS_TTL, pool_payload)
+
+    entitled, email, source = japan_deals_status()
+    response = jsonify(_japan_deals_response(pool_payload, entitled, email, source))
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+JAPAN_DEALS_CSS = """
+  [hidden] { display: none !important; }
+  body.noir {
+    --bg: #11100E; --surface: #1A1815; --ink: #F4EFE6; --muted: #A99F92;
+    --border: #2C2721; --gold: #C5A073; --gold-soft: #282118; color-scheme: dark;
+  }
+  body.noir .jp-paywall { background: #1E1812; }
+  body.noir .jp-cta, body.noir .jp-card-link { background: var(--gold); color: #fff; border-color: var(--gold); }
+  body.noir .jp-cta:hover, body.noir .jp-card-link:hover { background: var(--ink); color: #1A1815; border-color: var(--ink); }
+  body.noir .jp-cat[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #fff; }
+  body.noir .jp-lang a.active { background: var(--gold); border-color: var(--gold); color: #fff; }
+  body.noir .jp-est-disc, body.noir .jp-disclaimer, body.noir .jp-est-verdict { background: var(--gold-soft); }
+  body.noir .jp-est-verdict.above { background: transparent; }
+  .jp-topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .jp-lang { display: flex; gap: 6px; align-items: center; font-size: 11px; }
+  .jp-lang a {
+    text-decoration: none; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
+    min-height: 36px; display: inline-flex; align-items: center; letter-spacing: 0.08em;
+    font-weight: 600; color: var(--muted);
+  }
+  .jp-lang a.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .jp-hero { max-width: 780px; margin-bottom: 10px; }
+  .jp-hero h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(36px, 6.2vw, 56px);
+    line-height: 1.02; font-weight: 500; margin: 0 0 14px; letter-spacing: 0.005em;
+  }
+  .jp-dek { font-size: 16px; line-height: 1.62; color: var(--muted); margin: 0 0 18px; max-width: 680px; }
+  .jp-price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 18px 0 6px; }
+  .jp-price { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 40px; line-height: 1; }
+  .jp-price-meta { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .jp-anchor {
+    margin: 10px 0 14px; padding: 11px 15px; border-left: 2px solid var(--gold);
+    background: var(--gold-soft); border-radius: 0 10px 10px 0;
+    font-size: 13px; line-height: 1.55; color: var(--ink); max-width: 620px;
+  }
+  .jp-anchor strong { font-weight: 600; }
+  .jp-cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 18px 0 0; }
+  .jp-cta {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+    background: var(--ink); color: #fff; text-decoration: none; padding: 14px 26px;
+    border-radius: 999px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; border: 1px solid var(--ink); text-align: center;
+  }
+  .jp-cta:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .jp-secondary {
+    display: inline-flex; align-items: center; min-height: 44px; color: var(--muted);
+    font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    text-decoration: none;
+  }
+  .jp-secondary:hover { color: var(--ink); }
+  .jp-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+  .jp-section { margin: 44px 0 0; padding: 30px 0 0; border-top: 1px solid var(--border); }
+  .jp-section h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500;
+    font-size: clamp(25px, 3.4vw, 34px); margin: 0 0 8px;
+  }
+  .jp-sub { font-size: 13.5px; line-height: 1.6; color: var(--muted); margin: 0 0 16px; max-width: 680px; }
+  .jp-eyebrow { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin: 0; }
+  .jp-deals-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .jp-source { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .jp-badge-unlocked {
+    display: inline-block; padding: 5px 11px; border-radius: 999px; background: var(--gold-soft);
+    border: 1px solid var(--gold); color: var(--gold); font-size: 10.5px;
+    letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700;
+  }
+  .jp-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 14px; }
+  @media (min-width: 760px) { .jp-grid { grid-template-columns: 1fr 1fr; gap: 20px; } }
+  .jp-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .jp-card-img-wrap { position: relative; }
+  .jp-card-img {
+    width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block;
+    background: var(--gold-soft); border-bottom: 1px solid var(--border);
+  }
+  .jp-badge {
+    position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px;
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700;
+    background: var(--gold); color: #fff;
+  }
+  .jp-card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .jp-card-eyebrow { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin: 0; }
+  .jp-card-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; line-height: 1.2; font-weight: 600; margin: 0; }
+  .jp-card-price { font-size: 22px; font-weight: 700; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+  .jp-card-disc { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-left: 6px; }
+  .jp-card-bench { font-size: 12px; color: var(--muted); margin: 0; }
+  .jp-card-why { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 2px 0 0; }
+  .jp-card-meta { font-size: 11.5px; line-height: 1.5; color: var(--muted); margin: 0; }
+  .jp-card-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .jp-card-link, .jp-card-est {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+    padding: 10px 16px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  }
+  .jp-card-link { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+  .jp-card-link:hover { background: var(--gold); border-color: var(--gold); }
+  .jp-card-est { background: transparent; color: var(--ink); border: 1px solid var(--border); font-family: inherit; }
+  .jp-card-est:hover { border-color: var(--gold); }
+  .jp-paywall {
+    margin: 20px 0 0; padding: 20px; border: 1px solid var(--gold); border-radius: 16px;
+    background: linear-gradient(150deg, rgba(166,124,82,0.14), rgba(166,124,82,0.03) 60%, transparent);
+    display: grid; grid-template-columns: 1fr; gap: 16px;
+  }
+  @media (min-width: 760px) { .jp-paywall { grid-template-columns: 1.1fr 0.9fr; align-items: center; } }
+  .jp-paywall h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 600; margin: 4px 0 6px; }
+  .jp-paywall p { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 0 0 8px; }
+  .jp-price-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+  .jp-price-box .jp-price-line { font-size: 26px; font-weight: 700; margin: 0 0 2px; font-variant-numeric: tabular-nums; }
+  .jp-price-box .jp-price-note { font-size: 11.5px; color: var(--muted); margin: 0 0 10px; }
+  .jp-price-box .jp-cta { width: 100%; }
+  .jp-price-box .jp-secondary { margin-top: 10px; min-height: 40px; text-decoration: underline; }
+  .jp-price-box .jp-fine { font-size: 11px; margin-top: 8px; }
+  .jp-signed { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  .jp-signin {
+    min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ink);
+    background: transparent; color: var(--ink); font-weight: 600; font-size: 12px;
+    cursor: pointer; font-family: inherit; margin-top: 8px;
+  }
+  .jp-locked-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+  @media (min-width: 760px) { .jp-locked-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+  .jp-locked-tile {
+    border: 1px dashed var(--border); border-radius: 12px; background: var(--surface);
+    padding: 18px 10px; text-align: center; color: var(--muted); font-size: 10.5px;
+    letter-spacing: 0.08em; text-transform: uppercase; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; min-height: 84px;
+  }
+  .jp-locked-tile .jp-lock { font-size: 16px; }
+  .jp-locked-blur { height: 8px; width: 64%; border-radius: 999px; background: var(--border); filter: blur(3px); opacity: 0.7; }
+  .jp-fine { font-size: 11.5px; line-height: 1.6; color: var(--muted); margin: 14px 0 0; }
+  .jp-fine strong { color: var(--ink); font-weight: 600; }
+  .jp-loading, .jp-empty { font-size: 13px; color: var(--muted); }
+  .jp-est { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; margin-top: 8px; }
+  @media (min-width: 760px) { .jp-est { padding: 26px; } }
+  .jp-est-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 820px) { .jp-est-grid { grid-template-columns: 1fr 1fr; gap: 24px; } }
+  .jp-field { margin: 0 0 14px; }
+  .jp-field label, .jp-field .jp-lbl {
+    display: block; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 0 0 6px;
+  }
+  .jp-input {
+    width: 100%; min-height: 48px; padding: 12px 14px; font-size: 16px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-family: inherit;
+  }
+  .jp-input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .jp-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .jp-chip {
+    min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: transparent; color: var(--ink); font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .jp-chip:hover { border-color: var(--gold); }
+  .jp-cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .jp-cat {
+    min-height: 48px; padding: 8px 6px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--ink); font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .jp-cat[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .jp-result { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .jp-est-rows { margin: 0; display: flex; flex-direction: column; }
+  .jp-est-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .jp-est-row dt { color: var(--muted); margin: 0; }
+  .jp-est-row dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .jp-est-total { border-bottom: none; border-top: 2px solid var(--gold); margin-top: 4px; padding-top: 12px; }
+  .jp-est-total dt { color: var(--ink); font-weight: 600; }
+  .jp-est-total dd { font-size: 22px; font-weight: 700; }
+  .jp-est-range { font-size: 11.5px; line-height: 1.5; color: var(--muted); margin: 3px 0 8px; }
+  .jp-est-verdict {
+    margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--gold-soft);
+    font-size: 13px; line-height: 1.5; font-weight: 600;
+  }
+  .jp-est-verdict.above { background: transparent; border: 1px solid var(--border); color: var(--muted); font-weight: 500; }
+  .jp-est-notes p { font-size: 11.5px; line-height: 1.6; color: var(--muted); margin: 10px 0 0; }
+  .jp-est-disc {
+    margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--gold-soft); font-size: 11.5px; line-height: 1.6; color: var(--muted);
+  }
+  .jp-est-disc strong { color: var(--ink); font-weight: 600; }
+  .jp-est-empty { font-size: 13px; color: var(--muted); margin: 0; }
+  .jp-steps { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 18px 0 0; }
+  @media (min-width: 720px) { .jp-steps { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+  .jp-step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .jp-step .n { font-size: 11px; letter-spacing: 0.12em; color: var(--gold); font-weight: 700; }
+  .jp-step h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; font-weight: 600; margin: 5px 0 6px; }
+  .jp-step p { font-size: 12.8px; line-height: 1.55; color: var(--muted); margin: 0; }
+  .jp-faq details { border-bottom: 1px solid var(--border); padding: 14px 0; }
+  .jp-faq summary { cursor: pointer; font-size: 14.5px; font-weight: 600; min-height: 28px; }
+  .jp-faq p { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 10px 0 0; max-width: 660px; }
+  .jp-disclaimer { margin-top: 34px; padding: 18px 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--gold-soft); }
+  .jp-disclaimer h3 { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin: 0 0 8px; }
+  .jp-disclaimer p { font-size: 11.5px; line-height: 1.6; color: var(--muted); margin: 0; }
+  .jp-disclaimer p + p { margin-top: 8px; }
+  .jp-disclaimer p strong { color: var(--ink); font-weight: 600; }
+  .jp-theme-btn {
+    position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    width: 42px; height: 42px; border-radius: 999px; cursor: pointer; z-index: 20;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 16px;
+  }
+"""
+
+
+JAPAN_DEALS_TEXT = {
+    "en": {
+        "metaTitle": "Japan Deals — Live Luxury Listings from Japan | Atelier Valuate",
+        "metaDescription": (
+            "15 live eBay watches, handbags & jewelry located in Japan from high-feedback sellers — "
+            "2 free previews, free US landed-cost & import-duty estimator, Dec 2026 benchmarks."
+        ),
+        "eyebrow": "Atelier Valuate · Japan luxury resale",
+        "h1": "Japan Deals",
+        "dek": (
+            "15 live eBay watches, handbags and jewelry located in Japan — from high-feedback sellers, "
+            "screened against December 2026 US resale benchmarks. Two preview cards are free; Weekly "
+            "Undervalued Finds or Atelier Pro unlocks all 15."
+        ),
+        "price": "$4.99/mo",
+        "pricePro": "$12/mo",
+        "priceDedicated": "Member unlock",
+        "priceMeta": "Included with Weekly Undervalued Finds — $4.99/mo · or Atelier Pro, $12/mo",
+        "priceMetaPro": "Atelier Pro — $12/mo unlocks all 15 Japan deals",
+        "priceMetaDedicated": "Dedicated Japan Deals membership · cancel anytime",
+        "ctaUnlock": "Unlock all 15 Japan deals — $4.99/mo",
+        "ctaUnlockPro": "Unlock all 15 Japan deals — $12/mo",
+        "ctaUnlockDedicated": "Unlock all 15 Japan deals",
+        "ctaFallback": "Email me the unlock link",
+        "ctaNote": "Recurring · cancel anytime · secure Stripe checkout",
+        "ctaEstimator": "Try the landed-cost estimator ↓",
+        "anchor": (
+            "One Japan-sourced piece can carry a $200–$5,000 spread to its US resale benchmark — and "
+            "the landed-cost estimator shows what duty and carrier fees really add before you buy."
+        ),
+        "dealsHeading": "This week's Japan shelf",
+        "dealsSub": (
+            "Live eBay fixed-price listings located in Japan (itemLocationCountry:JP), shippable to the "
+            "US, priced in USD, from sellers at 98%+ positive feedback with 100+ ratings. Two cards are free."
+        ),
+        "sourceLive": "Live eBay listings · Japan",
+        "sourceCurated": "Curated picks · Japan price-capped searches",
+        "unlockedBadge": "All 15 unlocked",
+        "freeBadge": "Free preview",
+        "estBtn": "Estimate landed cost",
+        "viewBtn": "View on eBay →",
+        "benchLabel": "US benchmark",
+        "belowLabel": "below benchmark",
+        "lockedTitle": "13 more Japan deals are locked",
+        "lockedCopy": (
+            "Unlock every Japan-located watch, bag and jewelry listing — plus all of Great Deals and "
+            "Deals Under $1,000 — with Weekly Undervalued Finds ($4.99/mo) or Atelier Pro ($12/mo)."
+        ),
+        "lockedCta": "Unlock all 15 — $4.99/mo",
+        "lockedCtaPro": "Or get Atelier Pro — $12/mo",
+        "lockedFine": "Already a member? Sign in with Google to load your unlocked cards.",
+        "signIn": "Sign in with Google",
+        "signedInAs": "Signed in as {email} — all 15 unlocked",
+        "lockedTile": "Members only",
+        "loading": "Loading live Japan listings…",
+        "empty": "Japan listings are unavailable right now — refresh in a moment.",
+        "dealsFoot": (
+            "Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying "
+            "purchases at no extra cost to you. Listing details are not an authentication."
+        ),
+        "authGuarantee": "Authenticity Guarantee eligible",
+        "shipsFrom": "Ships from Japan",
+        "estEyebrow": "Free tool",
+        "estHeading": "US Landed-Cost Estimator",
+        "estSub": (
+            "Tap a listing above or enter a price — estimate US customs duty, carrier fees and the total "
+            "landed cost against the December 2026 US resale benchmark."
+        ),
+        "estPriceLabel": "Listing price (USD)",
+        "estPricePlaceholder": "e.g. 1,700",
+        "estCategoryLabel": "Category",
+        "catBag": "Leather Bag",
+        "catWatch": "Watch",
+        "catJewelry": "Jewelry",
+        "estBenchLabel": "US resale benchmark (Dec 2026)",
+        "estBenchCustom": "Custom benchmark",
+        "estBenchTypical": "Typical benchmark",
+        "estShipLabel": "Insured shipping from Japan (USD)",
+        "resPrice": "Item price",
+        "resShip": "Shipping estimate",
+        "resDuty": "US customs duty",
+        "resFees": "CBP & carrier fees",
+        "resLanded": "Estimated landed cost",
+        "resRange": "Range {low} – {high} depending on origin, carrier and duty rate",
+        "resBench": "US resale benchmark",
+        "resSpread": "Estimated spread vs. US benchmark",
+        "resBelow": "{amount} ({pct}) below the US benchmark — before selling fees",
+        "resAbove": "{amount} ({pct}) above the US benchmark",
+        "resEmpty": "Enter a price to see your estimated landed cost.",
+        "dutyRateNote": (
+            "{rate} duty on {cat} — {low}–{high} by origin: EU (France, Italy, Germany) 10%; "
+            "Japan and Switzerland 12.5% under the Section 301 top-up."
+        ),
+        "feesNote": (
+            "Courier duty-processing fee $17.50 (DHL/FedEx/UPS; or 2.5% of duty if higher) + CBP "
+            "automated informal entry fee $2.77. Postal mail: $9.35 USPS clearance fee, generally "
+            "duty-prepaid by the sender and MPF-exempt."
+        ),
+        "estNote1": (
+            "No de minimis: the $800 duty-free exemption was suspended for all countries on August 29, "
+            "2025, so every parcel from Japan is dutiable."
+        ),
+        "estNote2": (
+            "December 2026 duty model: the IEEPA reciprocal tariffs ended February 24, 2026. The "
+            "Section 301 forced-labor action (effective July 24, 2026) tops most goods up to 12.5% for "
+            "Japan- and Switzerland-origin goods and 10% for EU-origin goods; Column 1 MFN rates are "
+            "9% on leather handbags (HTS 4202.21.90), 5.5% on gold jewelry (7113.19) and about 4.2% "
+            "plus a small specific duty on automatic watches (9102.21)."
+        ),
+        "customsLabel": "Customs estimate:",
+        "estDisc": (
+            "Informational estimate only — not legal, customs, tax or appraisal advice. Actual duty "
+            "depends on the HTSUS classification, the country of origin (where an item was made, not "
+            "where it is sold), customs valuation, the carrier and rules that can change. Confirm with "
+            "CBP or a licensed customs broker before you buy."
+        ),
+        "howHeading": "How Japan Deals works",
+        "step1Title": "Sourced in Japan",
+        "step1Text": (
+            "Every search is filtered to itemLocationCountry:JP and deliveryCountry:US on the live eBay "
+            "Browse API, fixed-price and priced in USD."
+        ),
+        "step2Title": "Vetted sellers",
+        "step2Text": (
+            "98%+ positive feedback and 100+ ratings is the floor; top-rated sellers and Authenticity "
+            "Guarantee eligible listings are ranked first. Replicas, parts, empty boxes and ended "
+            "listings are filtered out."
+        ),
+        "step3Title": "Land it for less",
+        "step3Text": (
+            "Each card shows the December 2026 US benchmark and discount; the free estimator adds duty, "
+            "carrier fees and shipping so you see the landed cost before you bid."
+        ),
+        "faqHeading": "Questions",
+        "faq1q": "What is Japan Deals?",
+        "faq1a": (
+            "A dedicated shelf of 15 live eBay listings — watches, handbags and jewelry — located in "
+            "Japan and shippable to the United States, checked against Atelier Valuate's December 2026 "
+            "US resale benchmarks, with a free landed-cost estimator for US import duty."
+        ),
+        "faq2q": "What do I get for free, and what does unlocking cost?",
+        "faq2a": (
+            "Two Japan-located listings are unlocked for every visitor, with photo, price, benchmark and "
+            "eBay link, and the landed-cost estimator is free. Weekly Undervalued Finds ($4.99/mo) or "
+            "Atelier Pro ($12/mo) unlocks all 15 Japan deals, all pages of Great Deals and The Vault, "
+            "and the Deals Under $1,000 deck. Cancel anytime."
+        ),
+        "faq3q": "How are the Japan listings chosen?",
+        "faq3a": (
+            "Live eBay Browse API searches filtered to itemLocationCountry:JP and deliveryCountry:US, "
+            "fixed-price in USD, strict model matching (Rolex, Cartier, Louis Vuitton, Hermès, Chanel, "
+            "Van Cleef & Arpels, Gucci, Omega), sellers at 98%+ positive feedback with 100+ ratings, "
+            "and Authenticity Guarantee eligible items ranked first. Ended listings, replicas, parts "
+            "and empty boxes are removed."
+        ),
+        "faq4q": "Are customs duty and shipping included in the listing price?",
+        "faq4a": (
+            "No. eBay prices are the item only; US duty and carrier fees are extra since the $800 de "
+            "minimis exemption ended on August 29, 2025. Use the free landed-cost estimator above for "
+            "an informational estimate; actual duty depends on HTSUS classification, country of origin "
+            "and carrier."
+        ),
+        "faq5q": "Is Atelier Valuate an authentication service?",
+        "faq5a": (
+            "No. Atelier Valuate provides automated market-price benchmarks and editorial reference "
+            "only. It does not verify authenticity, issue certificates or give appraisals, and it is "
+            "not affiliated with any brand or marketplace named; independent authentication is "
+            "performed by third-party specialists."
+        ),
+        "faq6q": "Does Atelier Valuate earn a commission?",
+        "faq6a": (
+            "Yes. Atelier Valuate participates in the eBay Partner Network and other affiliate programs "
+            "and may earn a commission from qualifying purchases made through links on this page, at no "
+            "extra cost to you."
+        ),
+        "faq7q": "How do I cancel?",
+        "faq7a": (
+            "Cancel anytime by emailing hello@ateliervaluate.com; cancellation stops future renewals "
+            "and access continues through the end of the period you already paid for."
+        ),
+        "legalHeading": "Trademark, independence & disclosures",
+        "trademark": (
+            "Atelier Valuate is an independent price-benchmarking tool. All brand, model and marketplace "
+            "names are trademarks of their respective owners and are used for identification and "
+            "editorial reference only; this page is not affiliated with, endorsed by, sponsored by, or "
+            "officially connected to any brand or resale platform. Benchmarks are editorial estimates "
+            "for research and education, not appraisals or offers."
+        ),
+        "notAuth": (
+            "Not an authentication service: Atelier Valuate provides automated market-price benchmarks "
+            "and editorial resale reference only. It does not verify authenticity and does not issue "
+            "certificates, authentication opinions or appraisals, and it accepts no liability for any "
+            "buying or selling decision; for authentication, consult an independent specialist."
+        ),
+        "ftc": (
+            "FTC affiliate disclosure: Atelier Valuate participates in the eBay Partner Network and "
+            "other affiliate programs. We may earn a commission from qualifying purchases made through "
+            "eBay and partner links on this page, at no extra cost to you."
+        ),
+        "customsDisc": (
+            "Customs estimate: informational only — not legal, customs, tax or appraisal advice. Actual "
+            "duty depends on HTSUS classification, the country of origin (where an item was made, not "
+            "where it is sold), customs valuation, the carrier and rules that change; verify with CBP "
+            "or a licensed customs broker."
+        ),
+        "benchDisc": (
+            "Benchmarks only: December 2026 US resale figures are editorial estimates for research and "
+            "education, not offers or appraisals, and they move daily."
+        ),
+        "themeLight": "Switch to Warm Travertine light mode",
+        "themeDark": "Switch to Atelier Noir dark mode",
+        "aboutLabel": "Japan Deals",
+    },
+    "fr": {
+        "metaTitle": "Offres du Japon — annonces de luxe en direct | Atelier Valuate",
+        "metaDescription": (
+            "15 montres, sacs et bijoux eBay situés au Japon chez des vendeurs à forte réputation — "
+            "2 aperçus gratuits, estimateur de coût rendu et de droits de douane américains."
+        ),
+        "eyebrow": "Atelier Valuate · Revente de luxe au Japon",
+        "h1": "Offres du Japon",
+        "dek": (
+            "15 montres, sacs et bijoux en direct sur eBay, situés au Japon — auprès de vendeurs à "
+            "forte réputation, comparés aux repères de revente américains de décembre 2026. Deux "
+            "annonces sont offertes ; Trouvailles hebdomadaires sous-évaluées ou Atelier Pro débloque "
+            "les 15."
+        ),
+        "price": "4,99 $/mois",
+        "pricePro": "12 $/mois",
+        "priceDedicated": "Accès membre",
+        "priceMeta": "Inclus avec Trouvailles hebdomadaires sous-évaluées — 4,99 $/mois · ou Atelier Pro, 12 $/mois",
+        "priceMetaPro": "Atelier Pro — 12 $/mois débloque les 15 offres du Japon",
+        "priceMetaDedicated": "Abonnement Offres du Japon dédié · résiliable à tout moment",
+        "ctaUnlock": "Débloquer les 15 offres du Japon — 4,99 $/mois",
+        "ctaUnlockPro": "Débloquer les 15 offres du Japon — 12 $/mois",
+        "ctaUnlockDedicated": "Débloquer les 15 offres du Japon",
+        "ctaFallback": "Recevoir le lien de déblocage par e-mail",
+        "ctaNote": "Abonnement · résiliable à tout moment · paiement sécurisé Stripe",
+        "ctaEstimator": "Essayer l'estimateur de coût rendu ↓",
+        "anchor": (
+            "Une pièce sourcée au Japon peut représenter un écart de 200 $ à 5 000 $ par rapport à "
+            "son repère de revente américain — et l'estimateur de coût rendu montre ce que les droits "
+            "de douane et les frais du transporteur ajoutent vraiment avant l'achat."
+        ),
+        "dealsHeading": "La sélection Japon de la semaine",
+        "dealsSub": (
+            "Annonces eBay à prix fixe situées au Japon (itemLocationCountry:JP), livrables aux "
+            "États-Unis, en USD, chez des vendeurs à 98 %+ d'avis positifs et 100 avis ou plus. Deux "
+            "annonces sont offertes."
+        ),
+        "sourceLive": "Annonces eBay en direct · Japon",
+        "sourceCurated": "Sélection éditoriale · recherches eBay plafonnées au Japon",
+        "unlockedBadge": "Les 15 sont débloquées",
+        "freeBadge": "Aperçu gratuit",
+        "estBtn": "Estimer le coût rendu",
+        "viewBtn": "Voir sur eBay →",
+        "benchLabel": "Repère américain",
+        "belowLabel": "sous le repère",
+        "lockedTitle": "13 autres offres du Japon sont verrouillées",
+        "lockedCopy": (
+            "Débloquez toutes les annonces du Japon — montres, sacs et bijoux — ainsi que toutes les "
+            "pages de Bonnes Affaires et d'Offres à moins de 1 000 $, avec Trouvailles hebdomadaires "
+            "sous-évaluées (4,99 $/mois) ou Atelier Pro (12 $/mois)."
+        ),
+        "lockedCta": "Débloquer les 15 — 4,99 $/mois",
+        "lockedCtaPro": "Ou prendre Atelier Pro — 12 $/mois",
+        "lockedFine": "Déjà membre ? Connectez-vous avec Google pour charger vos annonces débloquées.",
+        "signIn": "Se connecter avec Google",
+        "signedInAs": "Connecté en tant que {email} — les 15 annonces sont débloquées",
+        "lockedTile": "Réservé aux membres",
+        "loading": "Chargement des annonces du Japon…",
+        "empty": "Les annonces du Japon sont indisponibles pour le moment — actualisez dans un instant.",
+        "dealsFoot": (
+            "Les prix proviennent des annonces eBay. Atelier Valuate peut percevoir une commission sur "
+            "les achats éligibles, sans surcoût pour vous. Le détail d'une annonce ne constitue pas "
+            "une authentification."
+        ),
+        "authGuarantee": "Éligible à Authenticity Guarantee",
+        "shipsFrom": "Expédié du Japon",
+        "estEyebrow": "Outil gratuit",
+        "estHeading": "Estimateur de coût rendu aux États-Unis",
+        "estSub": (
+            "Touchez une annonce ci-dessus ou saisissez un prix — estimez les droits de douane "
+            "américains, les frais du transporteur et le coût rendu total face au repère de revente "
+            "américain de décembre 2026."
+        ),
+        "estPriceLabel": "Prix de l'annonce (USD)",
+        "estPricePlaceholder": "ex. 1 700",
+        "estCategoryLabel": "Catégorie",
+        "catBag": "Sac en cuir",
+        "catWatch": "Montre",
+        "catJewelry": "Joaillerie",
+        "estBenchLabel": "Repère de revente américain (déc. 2026)",
+        "estBenchCustom": "Repère personnalisé",
+        "estBenchTypical": "Repère type",
+        "estShipLabel": "Expédition assurée depuis le Japon (USD)",
+        "resPrice": "Prix de l'article",
+        "resShip": "Expédition estimée",
+        "resDuty": "Droits de douane américains",
+        "resFees": "Frais CBP et transporteur",
+        "resLanded": "Coût rendu estimé",
+        "resRange": "Fourchette {low} – {high} selon l'origine, le transporteur et le taux de droits",
+        "resBench": "Repère de revente américain",
+        "resSpread": "Écart estimé face au repère américain",
+        "resBelow": "{amount} ({pct}) sous le repère américain — avant frais de vente",
+        "resAbove": "{amount} ({pct}) au-dessus du repère américain",
+        "resEmpty": "Saisissez un prix pour voir le coût rendu estimé.",
+        "dutyRateNote": (
+            "{rate} de droits sur : {cat} — {low}–{high} selon l'origine : Union européenne "
+            "(France, Italie, Allemagne) 10 % ; Japon et Suisse 12,5 % au titre du complément "
+            "de la section 301."
+        ),
+        "feesNote": (
+            "Frais de traitement des droits du transporteur : 17,50 $ (DHL/FedEx/UPS ; ou 2,5 % des "
+            "droits si supérieur) + frais CBP de saisie informelle automatisée 2,77 $. Courrier "
+            "postal : 9,35 $ de frais de dédouanement USPS, droits généralement prépayés par "
+            "l'expéditeur, exempt de MPF."
+        ),
+        "estNote1": (
+            "Pas de franchise de minimis : l'exonération de 800 $ a été suspendue pour tous les pays "
+            "le 29 août 2025 ; chaque colis venant du Japon est donc passible de droits."
+        ),
+        "estNote2": (
+            "Modèle de droits de décembre 2026 : les droits réciproques IEEPA ont pris fin le "
+            "24 février 2026. L'action de la section 301 sur le travail forcé (en vigueur le "
+            "24 juillet 2026) porte la plupart des biens à 12,5 % pour les origines japonaise et "
+            "suisse, et à 10 % pour l'Union européenne (France, Italie, Allemagne) ; les taux NPF "
+            "de la colonne 1 sont de 9 % sur les sacs en cuir (HTS 4202.21.90), 5,5 % sur la "
+            "joaillerie en or (7113.19) et environ 4,2 % plus un petit droit spécifique sur les "
+            "montres automatiques (9102.21)."
+        ),
+        "customsLabel": "Estimation douanière :",
+        "estDisc": (
+            "Estimation informative uniquement — ni conseil juridique, douanier, fiscal ni expertise. "
+            "Les droits réels dépendent de la classification HTSUS, du pays d'origine (lieu de "
+            "fabrication, pas de vente), de la valeur en douane, du transporteur et de règles "
+            "susceptibles de changer. Vérifiez auprès de la CBP ou d'un courtier en douane agréé "
+            "avant d'acheter."
+        ),
+        "howHeading": "Comment fonctionnent les Offres du Japon",
+        "step1Title": "Sourcé au Japon",
+        "step1Text": (
+            "Chaque recherche est filtrée sur itemLocationCountry:JP et deliveryCountry:US via l'API "
+            "Browse d'eBay, en prix fixe et en USD."
+        ),
+        "step2Title": "Vendeurs vérifiés",
+        "step2Text": (
+            "98 %+ d'avis positifs et 100 avis minimum ; les vendeurs les mieux notés et les annonces "
+            "éligibles à Authenticity Guarantee passent en premier. Contrefaçons, pièces détachées, "
+            "boîtes vides et annonces terminées sont écartées."
+        ),
+        "step3Title": "Rendez-le moins cher",
+        "step3Text": (
+            "Chaque carte affiche le repère américain de décembre 2026 et la remise ; l'estimateur "
+            "gratuit ajoute droits, frais du transporteur et expédition pour voir le coût rendu avant "
+            "d'enchérir."
+        ),
+        "faqHeading": "Questions fréquentes",
+        "faq1q": "Que sont les Offres du Japon ?",
+        "faq1a": (
+            "Une sélection dédiée de 15 annonces eBay en direct — montres, sacs et bijoux — situées au "
+            "Japon et livrables aux États-Unis, comparées aux repères de revente américains de "
+            "décembre 2026 d'Atelier Valuate, avec un estimateur gratuit du coût rendu et des droits "
+            "de douane américains."
+        ),
+        "faq2q": "Qu'est-ce qui est gratuit, et combien coûte le déblocage ?",
+        "faq2a": (
+            "Deux annonces situées au Japon sont débloquées pour chaque visiteur, avec photo, prix, "
+            "repère et lien eBay, et l'estimateur de coût rendu est gratuit. Trouvailles hebdomadaires "
+            "sous-évaluées (4,99 $/mois) ou Atelier Pro (12 $/mois) débloque les 15 offres du Japon, "
+            "toutes les pages de Bonnes Affaires et The Vault, ainsi que les Offres à moins de "
+            "1 000 $. Résiliable à tout moment."
+        ),
+        "faq3q": "Comment les annonces du Japon sont-elles choisies ?",
+        "faq3a": (
+            "Recherches en direct sur l'API Browse d'eBay filtrées sur itemLocationCountry:JP et "
+            "deliveryCountry:US, à prix fixe en USD, correspondance de modèle stricte (Rolex, Cartier, "
+            "Louis Vuitton, Hermès, Chanel, Van Cleef & Arpels, Gucci, Omega), vendeurs à 98 %+ "
+            "d'avis positifs avec 100 avis ou plus, et annonces éligibles à Authenticity Guarantee "
+            "classées en premier. Annonces terminées, contrefaçons, pièces détachées et boîtes vides "
+            "sont retirées."
+        ),
+        "faq4q": "Les droits de douane et l'expédition sont-ils inclus dans le prix ?",
+        "faq4a": (
+            "Non. Les prix eBay ne couvrent que l'article ; les droits américains et les frais du "
+            "transporteur s'ajoutent depuis la fin de la franchise de minimis de 800 $ le 29 août "
+            "2025. Utilisez l'estimateur gratuit ci-dessus pour une estimation informative ; les "
+            "droits réels dépendent de la classification HTSUS, du pays d'origine et du transporteur."
+        ),
+        "faq5q": "Atelier Valuate est-il un service d'authentification ?",
+        "faq5a": (
+            "Non. Atelier Valuate fournit uniquement des repères de prix automatisés et des références "
+            "éditoriales. Il ne vérifie pas l'authenticité, ne délivre ni certificat ni expertise et "
+            "n'est affilié à aucune marque ni plateforme citée ; l'authentification indépendante est "
+            "assurée par des spécialistes tiers."
+        ),
+        "faq6q": "Atelier Valuate perçoit-il une commission ?",
+        "faq6a": (
+            "Oui. Atelier Valuate participe au eBay Partner Network et à d'autres programmes "
+            "d'affiliation et peut percevoir une commission sur les achats éligibles effectués via "
+            "les liens de cette page, sans surcoût pour vous."
+        ),
+        "faq7q": "Comment se désabonner ?",
+        "faq7a": (
+            "Résiliez à tout moment en écrivant à hello@ateliervaluate.com ; la résiliation arrête "
+            "les renouvellements futurs et l'accès continue jusqu'à la fin de la période déjà payée."
+        ),
+        "legalHeading": "Marques, indépendance et mentions",
+        "trademark": (
+            "Atelier Valuate est un outil indépendant de repères de prix. Toutes les marques, "
+            "appellations de modèles et places de marché appartiennent à leurs propriétaires "
+            "respectifs et ne sont utilisées qu'à des fins d'identification et de référence "
+            "éditoriale ; cette page n'est ni affiliée à, ni approuvée par, ni sponsorisée par, ni "
+            "officiellement liée à une marque ou une plateforme de revente. Les repères sont des "
+            "estimations éditoriales de recherche et d'éducation, ni expertises ni offres."
+        ),
+        "notAuth": (
+            "Pas un service d'authentification : Atelier Valuate fournit uniquement des repères de "
+            "prix automatisés et des références éditoriales de revente. Il ne vérifie pas "
+            "l'authenticité et ne délivre ni certificats, ni avis d'authentification, ni expertises, "
+            "et n'accepte aucune responsabilité quant aux décisions d'achat ou de vente ; pour "
+            "l'authentification, consultez un spécialiste indépendant."
+        ),
+        "ftc": (
+            "Divulgation d'affiliation FTC : Atelier Valuate participe au eBay Partner Network et à "
+            "d'autres programmes d'affiliation. Nous pouvons percevoir une commission sur les achats "
+            "éligibles effectués via les liens eBay et partenaires de cette page, sans surcoût pour "
+            "vous."
+        ),
+        "customsDisc": (
+            "Estimation douanière : à titre informatif uniquement — ni conseil juridique, douanier, "
+            "fiscal ni expertise. Les droits réels dépendent de la classification HTSUS, du pays "
+            "d'origine (lieu de fabrication, pas de vente), de la valeur en douane, du transporteur "
+            "et de règles qui changent ; vérifiez auprès de la CBP ou d'un courtier en douane agréé."
+        ),
+        "benchDisc": (
+            "Repères uniquement : les prix de revente américains de décembre 2026 sont des estimations "
+            "éditoriales de recherche et d'éducation, ni offres ni expertises, et ils évoluent chaque "
+            "jour."
+        ),
+        "themeLight": "Passer en mode clair Travertin chaud",
+        "themeDark": "Passer en mode sombre Atelier Noir",
+        "aboutLabel": "Offres du Japon",
+    },
+}
+
+
+JAPAN_DEALS_JS = r"""
+(function () {
+  var T = __TEXT__;
+  var C = __CUSTOMS__;
+  var LANG = __LANG__;
+  var CAT_KEY = { watch: "watch", handbag: "bag", jewelry: "jewelry" };
+  var CAT_LABEL = { bag: T.catBag, watch: T.catWatch, jewelry: T.catJewelry };
+  var state = { cat: "bag", customBenchmark: null, customBenchmarkName: "", payload: null, session: null, client: null };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function money(n) {
+    try {
+      return new Intl.NumberFormat(LANG === "fr" ? "fr-FR" : "en-US",
+        { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(Number(n) || 0);
+    } catch (e) { return "$" + Math.round(Number(n) || 0).toLocaleString(); }
+  }
+  function money2(n) {
+    try {
+      return new Intl.NumberFormat(LANG === "fr" ? "fr-FR" : "en-US",
+        { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
+    } catch (e) { return "$" + (Number(n) || 0).toFixed(2); }
+  }
+  function pctText(n) {
+    var r = Math.round((Number(n) || 0) * 10) / 10;
+    return String(r).replace(".", LANG === "fr" ? "," : ".") + (LANG === "fr" ? " %" : "%");
+  }
+  function fill(str, map) {
+    return String(str).replace(/\{(\w+)\}/g, function (m, k) { return map[k] != null ? map[k] : m; });
+  }
+  function track(name, params) {
+    try { if (typeof window.trackAtelierEvent === "function") window.trackAtelierEvent(name, params || {}); } catch (e) {}
+  }
+
+  window.jpToggleTheme = function () {
+    var on = document.body.classList.toggle("noir");
+    try { localStorage.setItem("av-theme", on ? "noir" : "travertine"); } catch (e) {}
+    var btn = $("jpThemeBtn");
+    if (btn) btn.setAttribute("aria-label", on ? T.themeLight : T.themeDark);
+  };
+  try { if (localStorage.getItem("av-theme") === "noir") document.body.classList.add("noir"); } catch (e) {}
+
+  /* ── Deals ── */
+  function cardHtml(deal, idx) {
+    var catLabel = CAT_LABEL[CAT_KEY[deal.category]] || T.catJewelry;
+    var badge = '<span class="jp-badge">' + esc(T.freeBadge) + "</span>";
+    var ag = deal.authenticityGuarantee ? "✦ " + esc(T.authGuarantee) + " · " : "";
+    var seller = deal.sellerName ? "@" + esc(deal.sellerName) + " · " : "";
+    var priceText = deal.priceLabel || deal.price || "";
+    return (
+      '<article class="jp-card">' +
+        '<div class="jp-card-img-wrap">' +
+          (deal.image ? '<img class="jp-card-img" src="' + esc(deal.image) + '" alt="' + esc(deal.title) + '" loading="lazy">' : "") +
+          badge +
+        "</div>" +
+        '<div class="jp-card-body">' +
+          '<p class="jp-card-eyebrow">' + esc(catLabel) + " · " + esc(T.shipsFrom) + "</p>" +
+          '<h3 class="jp-card-title">' + esc(deal.title) + "</h3>" +
+          '<p class="jp-card-price">' + esc(priceText) +
+            '<span class="jp-card-disc">' + esc(String(deal.discountPct || 0)) + (LANG === "fr" ? " % " : "% ") + esc(T.belowLabel) + "</span></p>" +
+          '<p class="jp-card-bench">' + esc(T.benchLabel) + ": " + esc(money(deal.benchmark)) + "</p>" +
+          '<p class="jp-card-why">' + esc(deal.whyGoodDeal || "") + "</p>" +
+          '<p class="jp-card-meta">' + ag + seller + esc(deal.condition || "") + "</p>" +
+          '<div class="jp-card-actions">' +
+            '<a class="jp-card-link" href="' + esc(deal.url) + '" target="_blank" rel="sponsored noopener" data-atelier-event="click_japan_deal_listing" data-atelier-param-source="japan_deals_page">' + esc(T.viewBtn) + "</a>" +
+            '<button type="button" class="jp-card-est" data-idx="' + idx + '">' + esc(T.estBtn) + "</button>" +
+          "</div>" +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function renderDeals() {
+    var payload = state.payload;
+    var grid = $("jpGrid");
+    if (!grid) return;
+    if (!payload || !payload.deals || !payload.deals.length) {
+      grid.innerHTML = '<p class="jp-empty">' + esc(T.empty) + "</p>";
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < payload.deals.length; i++) {
+      var d = payload.deals[i];
+      if (!d || d.locked) continue;
+      html += cardHtml(d, i);
+    }
+    grid.innerHTML = html;
+    var btns = grid.querySelectorAll(".jp-card-est");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener("click", function () { estimateFromCard(Number(this.getAttribute("data-idx"))); });
+    }
+    var sourceEl = $("jpSource");
+    if (sourceEl) sourceEl.textContent = payload.source === "ebay_live" ? T.sourceLive : T.sourceCurated;
+    var unlocked = !!payload.entitled;
+    var paywall = $("jpPaywall");
+    var lockedGrid = $("jpLockedGrid");
+    var badge = $("jpUnlockedBadge");
+    if (paywall) paywall.hidden = unlocked;
+    if (lockedGrid) lockedGrid.hidden = unlocked;
+    if (badge) badge.hidden = !unlocked;
+    var signed = $("jpSigned");
+    if (signed) {
+      if (unlocked && payload.proEmail) {
+        signed.textContent = fill(T.signedInAs, { email: payload.proEmail });
+        signed.hidden = false;
+      } else { signed.hidden = true; }
+    }
+    var signInBtn = $("jpSignIn");
+    if (signInBtn) signInBtn.hidden = unlocked || !!state.session || !state.client;
+  }
+
+  async function reloadDeals() {
+    var headers = { "Accept": "application/json" };
+    if (state.session && state.session.access_token) headers["Authorization"] = "Bearer " + state.session.access_token;
+    try {
+      var res = await fetch("/api/deals/japan", { headers: headers });
+      state.payload = await res.json();
+      renderDeals();
+    } catch (e) {}
+  }
+
+  function loadSupabase() {
+    return new Promise(function (resolve, reject) {
+      if (window.supabase) return resolve();
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+      s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  async function initAuth() {
+    try {
+      var cfg = await fetch("/api/public-config").then(function (r) { return r.json(); });
+      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
+      await loadSupabase();
+      state.client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+      var got = await state.client.auth.getSession();
+      state.session = (got && got.data && got.data.session) || null;
+      state.client.auth.onAuthStateChange(function (_ev, session) { state.session = session || null; reloadDeals(); });
+      var btn = $("jpSignIn");
+      if (btn) btn.addEventListener("click", async function () {
+        try {
+          await state.client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + "/japan-deals" } });
+        } catch (e) { window.location.href = "/"; }
+      });
+      if (state.session) { await reloadDeals(); } else { renderDeals(); }
+    } catch (e) {}
+  }
+
+  /* ── Landed-cost estimator ── */
+  function benchmarkValue() {
+    var c = C.categories[state.cat];
+    var sel = $("jpEstBench");
+    var v = sel ? sel.value : "typical";
+    if (v === "custom" && state.customBenchmark) return Number(state.customBenchmark);
+    if (v === "typical") return Number(c.benchmark);
+    return Number(v) || Number(c.benchmark);
+  }
+
+  function buildBenchmarkOptions() {
+    var sel = $("jpEstBench");
+    if (!sel) return;
+    var c = C.categories[state.cat];
+    var html = "";
+    if (state.customBenchmark) {
+      html += '<option value="custom">' + esc(state.customBenchmarkName || T.estBenchCustom) + " — " + esc(money(state.customBenchmark)) + "</option>";
+    }
+    html += '<option value="typical">' + esc(T.estBenchTypical) + " — " + esc(money(c.benchmark)) + "</option>";
+    (c.benchmarks || []).forEach(function (b) {
+      html += '<option value="' + esc(b.value) + '">' + esc(b.name) + " — " + esc(money(b.value)) + "</option>";
+    });
+    sel.innerHTML = html;
+    sel.value = state.customBenchmark ? "custom" : "typical";
+  }
+
+  function syncCategoryUI() {
+    var pills = document.querySelectorAll(".jp-cat");
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].setAttribute("aria-pressed", pills[i].getAttribute("data-cat") === state.cat ? "true" : "false");
+    }
+  }
+
+  function updateEstimate() {
+    var priceInput = $("jpEstPrice");
+    var out = $("jpEstResult");
+    if (!priceInput || !out) return;
+    var price = parseFloat(String(priceInput.value).replace(/[^0-9.]/g, ""));
+    if (!isFinite(price) || price <= 0) {
+      out.innerHTML = '<p class="jp-est-empty">' + esc(T.resEmpty) + "</p>";
+      return;
+    }
+    var c = C.categories[state.cat];
+    var shipInput = $("jpEstShip");
+    var ship = shipInput ? parseFloat(String(shipInput.value).replace(/[^0-9.]/g, "")) : C.shippingDefault;
+    if (!isFinite(ship) || ship < 0) ship = C.shippingDefault;
+    var duty = price * c.dutyPct / 100;
+    var dutyLow = price * c.dutyLowPct / 100;
+    var dutyHigh = price * c.dutyHighPct / 100;
+    var carrier = Math.max(C.carrierFee, dutyHigh * C.carrierPct / 100);
+    var fees = carrier + C.informalMpf;
+    var landed = price + ship + duty + fees;
+    var landedLow = price + ship + dutyLow + C.postalClearance + C.informalMpf;
+    var landedHigh = price + ship + dutyHigh + carrier + C.informalMpf;
+    if (landedLow > landedHigh) { var tmp = landedLow; landedLow = landedHigh; landedHigh = tmp; }
+    var bench = benchmarkValue();
+    var spread = bench - landed;
+    var spreadPct = bench > 0 ? Math.abs(spread) / bench * 100 : 0;
+    var verdict = "";
+    if (bench > 0) {
+      if (spread >= 0) {
+        verdict = '<p class="jp-est-verdict">' + esc(fill(T.resBelow, { amount: money(spread), pct: pctText(spreadPct) })) + "</p>";
+      } else {
+        verdict = '<p class="jp-est-verdict above">' + esc(fill(T.resAbove, { amount: money(-spread), pct: pctText(spreadPct) })) + "</p>";
+      }
+    }
+    out.innerHTML =
+      '<dl class="jp-est-rows">' +
+        '<div class="jp-est-row"><dt>' + esc(T.resPrice) + "</dt><dd>" + esc(money(price)) + "</dd></div>" +
+        '<div class="jp-est-row"><dt>' + esc(T.resShip) + "</dt><dd>" + esc(money(ship)) + "</dd></div>" +
+        '<div class="jp-est-row"><dt>' + esc(T.resDuty) + " · " + esc(pctText(c.dutyPct)) + "</dt><dd>" + esc(money(duty)) + "</dd></div>" +
+        '<div class="jp-est-row"><dt>' + esc(T.resFees) + "</dt><dd>" + esc(money2(fees)) + "</dd></div>" +
+        '<div class="jp-est-row jp-est-total"><dt>' + esc(T.resLanded) + "</dt><dd>" + esc(money(landed)) + "</dd></div>" +
+      "</dl>" +
+      '<p class="jp-est-range">' + esc(fill(T.resRange, { low: money(Math.round(landedLow)), high: money(Math.round(landedHigh)) })) + "</p>" +
+      '<p class="jp-est-range">' + esc(fill(T.dutyRateNote, { rate: pctText(c.dutyPct), cat: CAT_LABEL[state.cat], low: pctText(c.dutyLowPct), high: pctText(c.dutyHighPct) })) + "</p>" +
+      '<div class="jp-est-row"><dt>' + esc(T.resBench) + "</dt><dd>" + esc(money(bench)) + "</dd></div>" +
+      '<p class="jp-est-range"><strong>' + esc(T.resSpread) + "</strong></p>" +
+      verdict +
+      '<div class="jp-est-notes"><p>' + esc(T.feesNote) + "</p></div>";
+  }
+
+  function estimateFromCard(idx) {
+    var payload = state.payload;
+    if (!payload || !payload.deals) return;
+    var d = payload.deals[idx];
+    if (!d || d.locked) return;
+    state.cat = CAT_KEY[d.category] || "bag";
+    state.customBenchmark = Number(d.benchmark) || null;
+    state.customBenchmarkName = d.model || d.title || "";
+    var priceInput = $("jpEstPrice");
+    if (priceInput) priceInput.value = Math.round(Number(d.priceUsd) || 0);
+    syncCategoryUI();
+    buildBenchmarkOptions();
+    updateEstimate();
+    track("estimate_japan_landed_cost", { source: "deal_card", category: state.cat });
+    var sec = $("landedCost");
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function initEstimator() {
+    var priceInput = $("jpEstPrice");
+    if (priceInput) priceInput.addEventListener("input", updateEstimate);
+    var shipInput = $("jpEstShip");
+    if (shipInput) shipInput.addEventListener("input", updateEstimate);
+    var chips = document.querySelectorAll(".jp-chip");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].addEventListener("click", function () {
+        var v = this.getAttribute("data-price");
+        if (priceInput && v) { priceInput.value = v; updateEstimate(); }
+      });
+    }
+    var cats = document.querySelectorAll(".jp-cat");
+    for (var j = 0; j < cats.length; j++) {
+      cats[j].addEventListener("click", function () {
+        state.cat = this.getAttribute("data-cat") || "bag";
+        state.customBenchmark = null;
+        state.customBenchmarkName = "";
+        syncCategoryUI();
+        buildBenchmarkOptions();
+        updateEstimate();
+      });
+    }
+    var sel = $("jpEstBench");
+    if (sel) sel.addEventListener("change", updateEstimate);
+    syncCategoryUI();
+    buildBenchmarkOptions();
+    updateEstimate();
+  }
+
+  initEstimator();
+  fetch("/api/deals/japan", { headers: { "Accept": "application/json" } })
+    .then(function (r) { return r.json(); })
+    .then(function (payload) { state.payload = payload; renderDeals(); })
+    .catch(function () { var g = $("jpGrid"); if (g) g.innerHTML = '<p class="jp-empty">' + esc(T.empty) + "</p>"; })
+    .then(initAuth);
+})();
+"""
+
+def _japan_deals_faq(lang="en"):
+    t = JAPAN_DEALS_TEXT.get(lang) or JAPAN_DEALS_TEXT["en"]
+    return [(t[f"faq{i}q"], t[f"faq{i}a"]) for i in range(1, 8)]
+
+
+def _japan_deals_js(lang="en"):
+    t = JAPAN_DEALS_TEXT.get(lang) or JAPAN_DEALS_TEXT["en"]
+    text_json = json.dumps(t, ensure_ascii=False).replace("</", "<\\/")
+    customs_json = json.dumps(japan_deals_customs_model(), ensure_ascii=False).replace("</", "<\\/")
+    return (
+        JAPAN_DEALS_JS
+        .replace("__TEXT__", text_json)
+        .replace("__CUSTOMS__", customs_json)
+        .replace("__LANG__", json.dumps("fr" if lang == "fr" else "en"))
+    )
+
+
+def _japan_deals_body(lang="en"):
+    lang = "fr" if lang == "fr" else "en"
+    t = JAPAN_DEALS_TEXT[lang]
+    pricing = _japan_deals_pricing_fields()
+    source = pricing["checkoutSource"]
+    checkout_ready = pricing["checkoutReady"]
+    checkout_href = pricing["checkoutUrl"]
+
+    if checkout_ready and source == "japan":
+        cta_label = t["ctaUnlockDedicated"]
+        price_text = t["priceDedicated"]
+        price_meta = t["priceMetaDedicated"]
+    elif checkout_ready and source == "pro":
+        cta_label = t["ctaUnlockPro"]
+        price_text = t["pricePro"]
+        price_meta = t["priceMetaPro"]
+    elif checkout_ready:
+        cta_label = t["ctaUnlock"]
+        price_text = t["price"]
+        price_meta = t["priceMeta"]
+    else:
+        cta_label = t["ctaFallback"]
+        price_text = t["price"]
+        price_meta = t["priceMeta"]
+
+    cta_target = ' target="_blank" rel="noopener"' if checkout_ready else ""
+    cta_attrs = (
+        ' data-atelier-event="click_japan_deals_checkout"'
+        ' data-atelier-param-source="japan_deals_page"'
+        ' data-atelier-param-product="japan_deals"'
+    )
+
+    sec_href = ""
+    sec_label = ""
+    if source == "weekly_alerts" and pricing["proCheckoutReady"]:
+        sec_href, sec_label = pricing["proCheckoutUrl"], t["lockedCtaPro"]
+    elif source == "pro" and pricing["weeklyCheckoutReady"]:
+        sec_href, sec_label = pricing["weeklyCheckoutUrl"], t["lockedCta"]
+    elif source == "japan" and pricing["proCheckoutReady"]:
+        sec_href, sec_label = pricing["proCheckoutUrl"], t["lockedCtaPro"]
+    elif source == "" and pricing["proCheckoutReady"]:
+        sec_href, sec_label = pricing["proCheckoutUrl"], t["lockedCtaPro"]
+    sec_html = (
+        f'<a class="jp-secondary" href="{esc(sec_href)}"{cta_target}>{esc(sec_label)}</a>'
+        if sec_href and sec_label else ""
+    )
+
+    faq_html = "".join(
+        f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
+        for i, (q, a) in enumerate(_japan_deals_faq(lang))
+    )
+    locked_tiles = "".join(
+        f'<div class="jp-locked-tile" aria-hidden="true"><span class="jp-lock">🔒</span>'
+        f'<span>{esc(t["lockedTile"])}</span><span class="jp-locked-blur"></span></div>'
+        for _ in range(JAPAN_DEALS_TOTAL - JAPAN_DEALS_FREE_UNLOCKED)
+    )
+    bag = japan_deals_customs_model()["categories"]["bag"]
+    bench_options = (
+        f'<option value="typical">{esc(t["estBenchTypical"])} — {esc(_usd(bag["benchmark"]))}</option>'
+        + "".join(
+            f'<option value="{int(b["value"])}">{esc(b["name"])} — {esc(_usd(b["value"]))}</option>'
+            for b in bag["benchmarks"]
+        )
+    )
+    lang_en_cls = "active" if lang == "en" else ""
+    lang_fr_cls = "active" if lang == "fr" else ""
+    theme_btn = (
+        f'<button type="button" class="jp-theme-btn" id="jpThemeBtn" onclick="jpToggleTheme()" '
+        f'aria-label="{esc(t["themeDark"])}" title="Atelier Noir">☾</button>'
+    )
+
+    return f"""
+  {theme_btn}
+
+  <section class="jp-hero">
+    <div class="jp-topbar">
+      <p class="eyebrow" style="margin:0;">{esc(t["eyebrow"])}</p>
+      <nav class="jp-lang" aria-label="Language">
+        <a class="{lang_en_cls}" href="/japan-deals" lang="en">EN</a>
+        <a class="{lang_fr_cls}" href="/japan-deals?lang=fr" lang="fr">FR</a>
+      </nav>
+    </div>
+    <h1>{esc(t["h1"])}</h1>
+    <p class="jp-dek">{esc(t["dek"])}</p>
+    <div class="jp-price-row">
+      <span class="jp-price">{esc(price_text)}</span>
+      <span class="jp-price-meta">{esc(price_meta)}</span>
+    </div>
+    <p class="jp-anchor">{esc(t["anchor"])}</p>
+    <div class="jp-cta-row">
+      <a class="jp-cta" id="jpBuyTop" href="{esc(checkout_href)}"{cta_target}{cta_attrs}>{esc(cta_label)}</a>
+      <a class="jp-secondary" href="#landedCost">{esc(t["ctaEstimator"])}</a>
+    </div>
+    <p class="jp-note">{esc(t["ctaNote"])}</p>
+  </section>
+
+  <section class="jp-section" id="japanDeals" aria-labelledby="jpDealsTitle">
+    <div class="jp-deals-head">
+      <div>
+        <h2 id="jpDealsTitle">{esc(t["dealsHeading"])}</h2>
+      </div>
+      <div class="jp-deals-head" style="gap:8px;align-items:center;">
+        <span class="jp-badge-unlocked" id="jpUnlockedBadge" hidden>{esc(t["unlockedBadge"])}</span>
+        <span class="jp-source" id="jpSource"></span>
+      </div>
+    </div>
+    <p class="jp-sub">{esc(t["dealsSub"])}</p>
+    <div class="jp-grid" id="jpGrid" aria-live="polite">
+      <p class="jp-loading">{esc(t["loading"])}</p>
+    </div>
+
+    <div class="jp-paywall" id="jpPaywall">
+      <div>
+        <p class="jp-eyebrow">{esc(price_text)}</p>
+        <h3>{esc(t["lockedTitle"])}</h3>
+        <p>{esc(t["lockedCopy"])}</p>
+        <p class="jp-note">{esc(t["lockedFine"])}</p>
+        <button type="button" class="jp-signin" id="jpSignIn" hidden>{esc(t["signIn"])}</button>
+        <p class="jp-signed" id="jpSigned" hidden></p>
+      </div>
+      <div class="jp-price-box">
+        <p class="jp-price-line">{esc(price_text)}</p>
+        <p class="jp-price-note">{esc(price_meta)}</p>
+        <a class="jp-cta" id="jpBuyPaywall" href="{esc(checkout_href)}"{cta_target}{cta_attrs}>{esc(cta_label)}</a>
+        {sec_html}
+        <p class="jp-fine">{esc(t["ctaNote"])}</p>
+      </div>
+    </div>
+    <div class="jp-locked-grid" id="jpLockedGrid">{locked_tiles}</div>
+    <p class="jp-fine">{esc(t["dealsFoot"])}</p>
+  </section>
+
+  <section class="jp-section" id="landedCost" aria-labelledby="jpEstTitle">
+    <p class="jp-eyebrow">{esc(t["estEyebrow"])}</p>
+    <h2 id="jpEstTitle">{esc(t["estHeading"])}</h2>
+    <p class="jp-sub">{esc(t["estSub"])}</p>
+    <div class="jp-est">
+      <div class="jp-est-grid">
+        <div>
+          <div class="jp-field">
+            <label for="jpEstPrice">{esc(t["estPriceLabel"])}</label>
+            <input class="jp-input" id="jpEstPrice" type="number" inputmode="decimal" min="1" step="1" placeholder="{esc(t["estPricePlaceholder"])}" value="1700">
+            <div class="jp-chips" role="group" aria-label="Quick prices">
+              <button type="button" class="jp-chip" data-price="500">$500</button>
+              <button type="button" class="jp-chip" data-price="1000">$1,000</button>
+              <button type="button" class="jp-chip" data-price="2500">$2,500</button>
+              <button type="button" class="jp-chip" data-price="5000">$5,000</button>
+              <button type="button" class="jp-chip" data-price="10000">$10,000</button>
+            </div>
+          </div>
+          <div class="jp-field">
+            <span class="jp-lbl">{esc(t["estCategoryLabel"])}</span>
+            <div class="jp-cats" role="group" aria-label="{esc(t["estCategoryLabel"])}">
+              <button type="button" class="jp-cat" data-cat="bag" aria-pressed="true">{esc(t["catBag"])}</button>
+              <button type="button" class="jp-cat" data-cat="watch" aria-pressed="false">{esc(t["catWatch"])}</button>
+              <button type="button" class="jp-cat" data-cat="jewelry" aria-pressed="false">{esc(t["catJewelry"])}</button>
+            </div>
+          </div>
+          <div class="jp-field">
+            <label for="jpEstBench">{esc(t["estBenchLabel"])}</label>
+            <select class="jp-input" id="jpEstBench">{bench_options}</select>
+          </div>
+          <div class="jp-field">
+            <label for="jpEstShip">{esc(t["estShipLabel"])}</label>
+            <input class="jp-input" id="jpEstShip" type="number" inputmode="decimal" min="0" step="1" value="45">
+          </div>
+        </div>
+        <div>
+          <div class="jp-result" id="jpEstResult" aria-live="polite">
+            <p class="jp-est-empty">{esc(t["resEmpty"])}</p>
+          </div>
+        </div>
+      </div>
+      <div class="jp-est-notes">
+        <p>{esc(t["estNote1"])}</p>
+        <p>{esc(t["estNote2"])}</p>
+      </div>
+      <p class="jp-est-disc"><strong>{esc(t["customsLabel"])}</strong> {esc(t["estDisc"])}</p>
+    </div>
+  </section>
+
+  <section class="jp-section" aria-labelledby="jpHowTitle">
+    <h2 id="jpHowTitle">{esc(t["howHeading"])}</h2>
+    <div class="jp-steps">
+      <div class="jp-step"><div class="n">STEP 01</div><h3>{esc(t["step1Title"])}</h3>
+        <p>{esc(t["step1Text"])}</p></div>
+      <div class="jp-step"><div class="n">STEP 02</div><h3>{esc(t["step2Title"])}</h3>
+        <p>{esc(t["step2Text"])}</p></div>
+      <div class="jp-step"><div class="n">STEP 03</div><h3>{esc(t["step3Title"])}</h3>
+        <p>{esc(t["step3Text"])}</p></div>
+    </div>
+  </section>
+
+  <section class="jp-section jp-faq">
+    <h2>{esc(t["faqHeading"])}</h2>
+    {faq_html}
+  </section>
+
+  <section class="jp-disclaimer">
+    <h3>{esc(t["legalHeading"])}</h3>
+    <p>{esc(t["trademark"])}</p>
+    <p><strong>{esc(t["notAuth"])}</strong></p>
+    <p><strong>{esc(t["ftc"])}</strong></p>
+    <p><strong>{esc(t["customsDisc"])}</strong></p>
+    <p>{esc(t["benchDisc"])}</p>
+  </section>
+
+  <script>{_japan_deals_js(lang)}</script>
+"""
+
+
+@app.get("/japan-deals")
+def japan_deals_page():
+    lang = "fr" if str(request.args.get("lang") or "").strip().lower().startswith("fr") else "en"
+    t = JAPAN_DEALS_TEXT[lang]
+    canonical = f"{SITE_URL}/japan-deals" + ("?lang=fr" if lang == "fr" else "")
+    graph = [
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
+                {"@type": "ListItem", "position": 2, "name": t["aboutLabel"], "item": f"{SITE_URL}/japan-deals"},
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "@id": f"{SITE_URL}/japan-deals#faq",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": a},
+                }
+                for q, a in _japan_deals_faq(lang)
+            ],
+        },
+    ]
+    ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+    hreflang = (
+        f'<link rel="alternate" hreflang="en" href="{SITE_URL}/japan-deals">'
+        f'<link rel="alternate" hreflang="fr" href="{SITE_URL}/japan-deals?lang=fr">'
+        f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}/japan-deals">'
+    )
+    extra_head = f'{hreflang}<script type="application/ld+json">{ld}</script>\n<style>{JAPAN_DEALS_CSS}</style>'
+    return render_page(
+        title=t["metaTitle"],
+        description=t["metaDescription"],
+        body=_japan_deals_body(lang),
+        canonical=canonical,
+        og_type="website",
+        extra_head=extra_head,
+        lang=lang,
+    )
 
 
 def deal_discount(deal):

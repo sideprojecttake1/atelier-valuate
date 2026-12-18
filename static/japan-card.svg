@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Atelier Valuate — Japan Deals">
+  <defs>
+    <linearGradient id="travertine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FAF7F2"/>
+      <stop offset="0.55" stop-color="#F1E8DA"/>
+      <stop offset="1" stop-color="#E4D6C2"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C9A962"/>
+      <stop offset="1" stop-color="#A67C52"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#travertine)"/>
+  <rect x="26" y="26" width="748" height="548" rx="20" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+  <rect x="40" y="40" width="720" height="520" rx="14" fill="none" stroke="#A67C52" stroke-opacity="0.35" stroke-width="1"/>
+  <g opacity="0.5" stroke="#A67C52" stroke-width="1">
+    <line x1="400" y1="92" x2="400" y2="140"/>
+    <line x1="400" y1="460" x2="400" y2="508"/>
+    <line x1="250" y1="300" x2="298" y2="300"/>
+    <line x1="502" y1="300" x2="550" y2="300"/>
+  </g>
+  <circle cx="400" cy="128" r="26" fill="#B23A3A" fill-opacity="0.92"/>
+  <circle cx="400" cy="128" r="34" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-opacity="0.7"/>
+  <text x="400" y="292" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="68" font-weight="600" fill="#161412" letter-spacing="2">JAPAN DEALS</text>
+  <text x="400" y="344" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#A67C52" letter-spacing="7">WATCHES · HANDBAGS · JEWELRY</text>
+  <text x="400" y="424" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="30" font-style="italic" fill="#6F685F">Atelier Valuate</text>
+  <text x="400" y="466" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#6F685F" letter-spacing="4">SHIPS FROM JAPAN · LUXURY RESALE INTELLIGENCE</text>
+</svg>
