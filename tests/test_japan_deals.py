@@ -439,6 +439,12 @@ def test_item_filter_accepts_quality_japan_listing_and_rejects_bad_ones():
         ebay_item("Van Cleef & Arpels Alhambra 5 motif bracelet mother of pearl", 4200), vca) is not None
     assert server._japan_deals_item_to_deal(
         ebay_item("Van Cleef & Arpels Alhambra 10 motif necklace", 4200), vca) is None
+    love = entry("Cartier Love Bracelet Classic")
+    assert server._japan_deals_item_to_deal(
+        ebay_item("Cartier Love Bracelet Classic 18k yellow gold size 17", 4800), love) is not None
+    # A different Love line (the diamond Love Circle) is not the Classic bracelet.
+    assert server._japan_deals_item_to_deal(
+        ebay_item("Cartier Love Circle 18K Yellow Gold Diamond Bracelet", 2400), love) is None
 
 
 def test_price_filter_asks_ebay_for_japan_located_fixed_price_usd():

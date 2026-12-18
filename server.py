@@ -5406,7 +5406,7 @@ JAPAN_DEALS_SEARCHES = [
         "title": "Cartier Love Bracelet Classic · 18k yellow gold, from Japan",
         "why": "A Classic-size Love with screwdriver and certificate keeps about 79% of its $7,950 list — near $6,250 resale — and sizes 16–18 are the fastest to resell.",
         "must_all": ["cartier", "love"], "must_any": ["bracelet", "bangle"],
-        "exclude": ["ring", "sm", "small", "baby", "interlocking", "cord", "pendant", "necklace", "earring", "earrings", "box only", "screwdriver only"],
+        "exclude": ["ring", "sm", "small", "baby", "interlocking", "circle", "cord", "pendant", "necklace", "earring", "earrings", "box only", "screwdriver only"],
     },
     {
         "model": "Cartier Juste un Clou bracelet", "category": "jewelry",
