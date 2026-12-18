@@ -824,6 +824,51 @@
     .u1k-pagination .gd-page-label { flex-basis: 100%; min-width: 0; font-size: 13.5px; }
   }
 
+  /* ── Weekly Undervalued Finds ($4.99/mo email alert) ── */
+  .wf-band {
+    margin-top: 34px; border: 1px solid var(--gold); border-radius: 20px;
+    padding: 26px 24px;
+    background: linear-gradient(150deg, rgba(166,124,82,0.16), rgba(166,124,82,0.04) 58%, transparent);
+    display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center;
+  }
+  @media (min-width: 760px) { .wf-band { grid-template-columns: 1.08fr 0.92fr; gap: 30px; padding: 30px 32px; } }
+  .wf-band-eyebrow {
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin: 0 0 6px;
+  }
+  .wf-band-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(24px, 3.6vw, 32px); line-height: 1.1; font-weight: 600; margin: 0 0 8px;
+  }
+  .wf-band-copy { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 0; max-width: 560px; }
+  .wf-band-anchor {
+    margin: 10px 0 0; padding-left: 11px; border-left: 2px solid var(--gold);
+    font-size: 12.5px; line-height: 1.5; color: var(--ink); max-width: 540px;
+  }
+  .wf-band-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px 20px 18px;
+  }
+  .wf-band-price {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 38px; line-height: 1;
+    font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .wf-band-meta {
+    font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin: 6px 0 14px;
+  }
+  .wf-band-cta {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+    width: 100%; padding: 13px 20px; border-radius: 999px; background: var(--ink);
+    color: var(--on-ink); font-size: 11.6px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; text-decoration: none; text-align: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .wf-band-cta:hover { background: var(--gold); color: #fff; }
+  body.noir .wf-band-cta { background: var(--gold); color: #fff; }
+  body.noir .wf-band-cta:hover { background: var(--on-ink); color: var(--ink); }
+  .wf-band-fine { margin: 10px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+
   footer {
     margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
@@ -1070,6 +1115,14 @@
           <p class="bridge-offer-copy" data-i18n="bridgeGuideCopy">20 pages, 18 brand playbooks, December 2026 benchmarks and net-payout math.</p>
           <a class="bridge-cta" href="/field-guide" data-i18n="bridgeGuideCta">Get the Field Guide — $4.75</a>
         </div>
+        <div class="bridge-offer">
+          <div class="bridge-offer-head">
+            <span class="bridge-offer-title" data-i18n="bridgeWeeklyTitle">Weekly Undervalued Finds</span>
+            <span class="bridge-offer-price" data-i18n="bridgeWeeklyPrice">$4.99/mo</span>
+          </div>
+          <p class="bridge-offer-copy" data-i18n="bridgeWeeklyCopy">Every Monday: 12–15 undervalued watches, bags and jewelry at 98%+ sellers — with the estimated spread.</p>
+          <a class="bridge-cta ghost" href="/weekly-finds" data-i18n="bridgeWeeklyCta">See the weekly digest — $4.99/mo</a>
+        </div>
         <p class="bridge-fine" data-i18n="bridgeFine">Informational benchmarks only — not an authentication service or a warranty for buying or selling decisions.</p>
       </div>
 
@@ -1181,6 +1234,22 @@
     <p class="gd-foot" data-i18n="u1kFoot">Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you. Listing details are not an authentication.</p>
   </section>
 
+  <!-- 📬 Weekly Undervalued Finds ($4.99/mo) -->
+  <section class="wf-band" id="weeklyFindsBand" aria-labelledby="wfBandTitle">
+    <div>
+      <p class="wf-band-eyebrow" data-i18n="wfEyebrow">Weekly email alert · $4.99/mo</p>
+      <h2 class="wf-band-title" id="wfBandTitle" data-i18n="wfTitle">Weekly Undervalued Finds</h2>
+      <p class="wf-band-copy" data-i18n="wfCopy">Every Monday morning: the top 12–15 undervalued watches, handbags and jewelry from our live eBay feed — strict model match, 98%+ sellers, ask price vs. resale benchmark and estimated spread.</p>
+      <p class="wf-band-anchor" data-i18n="wfAnchor">Less than one coffee a week against a $200–$1,000+ single-find spread — $4.99/mo, cancel anytime.</p>
+    </div>
+    <div class="wf-band-card">
+      <div class="wf-band-price" data-i18n="wfPrice">$4.99/mo</div>
+      <div class="wf-band-meta" data-i18n="wfMeta">Recurring · Monday morning · 1-click unsubscribe</div>
+      <a class="wf-band-cta" href="/weekly-finds" data-i18n="wfCta">See this Monday&#39;s sample digest</a>
+      <p class="wf-band-fine" data-i18n="wfFine">Affiliate links · price benchmarks only, not an authentication service or appraisal. Cancel anytime.</p>
+    </div>
+  </section>
+
   <!-- 📘 The 2027 Resale Field Guide -->
   <section class="field-guide" id="fieldGuide" aria-labelledby="fgTitle">
     <div class="fg-inner">
@@ -1262,6 +1331,7 @@
       <a href="https://sovrn.co/zcidgw0" target="_blank" rel="sponsored noopener" data-i18n="footCompsRealReal">Browse Comps on The RealReal (Affiliate)</a>
       <a href="/about" data-i18n="footAbout">About</a>
       <a href="/field-guide">Field Guide</a>
+      <a href="/weekly-finds" data-i18n="footWeekly">Weekly Finds</a>
       <a href="/contact">Contact</a>
       <a href="/privacy" data-i18n="footPrivacy">Privacy Policy</a>
       <a href="/terms" data-i18n="footTerms">Terms &amp; Disclaimer</a>
@@ -1486,7 +1556,20 @@ const I18N = {
     sampleCartierPoint3: "Inspect the caseback engraving and serial, and match them to the certificate and box.",
     sampleCartierPoint4: "Confirm it is post-2017 production with the updated solid-link bracelet rather than 1990s vintage links.",
     sampleCartierAltTwoTone: "Steel and 18k yellow gold, $10,000 retail — its gold content sets a resale floor near $8,200.",
-    sampleCartierAltMedium: "36.5 × 26.7 mm steel, $6,250 retail; resells near $5,300."
+    sampleCartierAltMedium: "36.5 × 26.7 mm steel, $6,250 retail; resells near $5,300.",
+    wfEyebrow: "Weekly email alert · $4.99/mo",
+    wfTitle: "Weekly Undervalued Finds",
+    wfCopy: "Every Monday morning: the top 12–15 undervalued watches, handbags and jewelry from our live eBay feed — strict model match, 98%+ sellers, ask price vs. resale benchmark and estimated spread.",
+    wfAnchor: "Less than one coffee a week against a $200–$1,000+ single-find spread — $4.99/mo, cancel anytime.",
+    wfPrice: "$4.99/mo",
+    wfMeta: "Recurring · Monday morning · 1-click unsubscribe",
+    wfCta: "See this Monday's sample digest",
+    wfFine: "Affiliate links · price benchmarks only, not an authentication service or appraisal. Cancel anytime.",
+    bridgeWeeklyTitle: "Weekly Undervalued Finds",
+    bridgeWeeklyPrice: "$4.99/mo",
+    bridgeWeeklyCopy: "Every Monday: 12–15 undervalued watches, bags and jewelry at 98%+ sellers — with the estimated spread.",
+    bridgeWeeklyCta: "See the weekly digest — $4.99/mo",
+    footWeekly: "Weekly Finds"
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -1859,7 +1942,20 @@ const I18N = {
     sampleCartierPoint3: "Inspectez la gravure du fond de boîtier et le numéro de série, puis recoupez-les avec le certificat et la boîte.",
     sampleCartierPoint4: "Confirmez une production postérieure à 2017 avec le bracelet à maillons pleins actuel, et non les maillons des années 1990.",
     sampleCartierAltTwoTone: "Acier et or jaune 18 carats, 10 000 $ de prix boutique — son or fixe un plancher de revente près de 8 200 $.",
-    sampleCartierAltMedium: "36,5 × 26,7 mm en acier, 6 250 $ de prix boutique ; se revend près de 5 300 $."
+    sampleCartierAltMedium: "36,5 × 26,7 mm en acier, 6 250 $ de prix boutique ; se revend près de 5 300 $.",
+    wfEyebrow: "Alerte e-mail hebdomadaire · 4,99 $/mois",
+    wfTitle: "Trouvailles hebdomadaires sous-évaluées",
+    wfCopy: "Chaque lundi matin : les 12 à 15 plus belles affaires sous-évaluées — montres, sacs et bijoux — issues de notre flux eBay en direct : correspondance de modèle stricte, vendeurs à 98 %+, prix demandé vs repère de revente et écart estimé.",
+    wfAnchor: "Moins qu'un café par semaine face à un écart de 200 $ à 1 000 $+ sur une seule trouvaille — 4,99 $/mois, résiliable à tout moment.",
+    wfPrice: "4,99 $/mois",
+    wfMeta: "Abonnement · lundi matin · désinscription en 1 clic",
+    wfCta: "Voir l'exemple du digest de lundi",
+    wfFine: "Liens affiliés · repères de prix uniquement, ni service d'authentification ni expertise. Résiliable à tout moment.",
+    bridgeWeeklyTitle: "Trouvailles hebdomadaires sous-évaluées",
+    bridgeWeeklyPrice: "4,99 $/mois",
+    bridgeWeeklyCopy: "Chaque lundi : 12 à 15 montres, sacs et bijoux sous-évalués chez des vendeurs à 98 %+ — avec l'écart estimé.",
+    bridgeWeeklyCta: "Voir le digest hebdomadaire — 4,99 $/mois",
+    footWeekly: "Trouvailles hebdomadaires"
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",

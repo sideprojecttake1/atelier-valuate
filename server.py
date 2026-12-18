@@ -19,6 +19,8 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+import weekly_alerts
+
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 
 # Cloudflare sits in front of Render, which terminates TLS in front of this
@@ -515,7 +517,8 @@ def privacy():
         <p><strong>Uploaded photos &amp; AI valuation:</strong> Photos you upload or photograph are sent securely to OpenAI's API solely to identify the luxury model and estimate market pricing; they are not sold to third parties and are not used for authentication. Recent valuations are stored in your browser's local storage unless you sign in to save them to your account.</p>
         <p><strong>Advertising &amp; Cookies (Google AdSense):</strong> Third-party vendors, including Google, use cookies to serve ads based on prior visits to this or other websites. You may opt out of personalized advertising at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> or <a href="https://optout.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>. Google's handling of advertising data is described in <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. Outbound affiliate links (including eBay Partner Network and Sovrn Commerce) may also set referral cookies when clicked.</p>
         <p><strong>Analytics:</strong> Atelier Valuate uses Google Analytics (Google Tag Manager container GTM-565BJ8TZ, measurement ID G-KGMF5346YJ) to understand how the site is used. Google Analytics sets first-party cookies (<code>_ga</code> and <code>_ga_*</code>) that help us measure aggregate traffic, page views, and general usage patterns; we do not use them to identify you personally. The usage data these cookies collect is processed by Google as our analytics provider under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. You can opt out of Google Analytics across all websites by installing Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Analytics Opt-out Browser Add-on</a>.</p>
-        <p><strong>Payments (Stripe):</strong> Paid products — the 2027 Resale Field Guide ($19 one-time), Atelier Pro ($12/month subscription) and Deals Under $1,000 ($1.99/month Early Bird or $9.99/month regular subscription) — are processed by Stripe through its secure checkout. Stripe receives your payment details and email address; we never see or store your full card number. Stripe's handling of your data is governed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener">Stripe's Privacy Policy</a>.</p>
+        <p><strong>Payments (Stripe):</strong> Paid products — the 2027 Resale Field Guide ($19 one-time), Atelier Pro ($12/month subscription), Deals Under $1,000 ($1.99/month Early Bird or $9.99/month regular subscription) and the Weekly Undervalued Finds Email Alert ($4.99/month subscription) — are processed by Stripe through its secure checkout. Stripe receives your payment details and email address; we never see or store your full card number. Stripe's handling of your data is governed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener">Stripe's Privacy Policy</a>.</p>
+        <p><strong>Weekly Undervalued Finds Email Alert (email delivery via Resend):</strong> If you subscribe to the $4.99/month Weekly Undervalued Finds Email Alert, we store your email address, subscription status and Stripe customer/subscription identifiers so we can send the Monday digest. Emails are delivered through <a href="https://resend.com" target="_blank" rel="noopener">Resend</a>, which receives your email address solely to deliver the message. Every email includes a signed 1-click unsubscribe link (with a matching one-click list-unsubscribe header); one click stops the weekly email immediately, and you can also cancel the subscription anytime by emailing <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a>. You can ask us to delete your subscriber record at any time.</p>
         <p><strong>Google Sign-In &amp; Saved History:</strong> If you choose to sign in with Google (powered by Supabase Auth), we store your email/user ID and the valuations you save so you can access your history across devices. You can delete any saved valuation at any time.</p>
         <p><strong>Third-party links:</strong> Marketplace, affiliate and independent authentication links (for example eBay, Vestiaire Collective, The RealReal, Fashionphile, Chrono24, LegitGrails and Real Authentication) lead to sites we do not control; their privacy practices are governed by their own policies.</p>
         <p><strong>Your choices, access &amp; deletion:</strong> You may ask us for a copy of the personal data you have provided, to correct it, or to delete it (including your saved valuations and sign-in record), and you may ask us to stop emailing you. Email <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> from the address associated with your account and we will respond within 30 days. Depending on where you live, you may also have the right to object to or restrict certain processing and to lodge a complaint with your local data protection authority.</p>
@@ -541,7 +544,7 @@ def terms():
         <p><strong>Inspection Checklists &amp; Authentication:</strong> Any "What to Inspect" or pre-purchase checklist on this site is informational and educational only. It is not an authentication certificate, authentication opinion, appraisal, or warranty, and no result from this site should be read as confirming or denying that an item is genuine. Independent authentication and inspection are performed solely by third-party providers, including independent specialist authenticators. Atelier Valuate does not perform authentication, does not employ authenticators, and does not act as an intermediary for any authentication provider; any arrangement you make with a third-party authenticator is solely between you and that provider, on that provider's own terms and prices.</p>
         <p><strong>Trademarks &amp; Independence:</strong> All luxury brand names, product names, model names and marketplace names (including Hermès, Birkin, Kelly, Chanel, Cartier, Rolex, Louis Vuitton, Vestiaire Collective, Fashionphile, The RealReal, eBay, and Chrono24) are trademarks of their respective owners and are used for identification and editorial reference only. Links to independent authentication services such as LegitGrails and Real Authentication are provided for convenience only and are not an endorsement. Atelier Valuate is an independent price-benchmarking tool and is not affiliated with, endorsed by, sponsored by, or officially connected to any brand, resale platform, or authentication provider.</p>
         <p><strong>FTC Affiliate Disclosure:</strong> As an eBay Partner, Sovrn Commerce affiliate and affiliate publisher, Atelier Valuate may earn a commission or referral fee from qualifying purchases made through outbound marketplace and partner links (for example eBay, Vestiaire Collective, The RealReal, Fashionphile, Chrono24, Sotheby's, LegitGrails and Real Authentication) at no extra cost to you. Including a marketplace link does not imply sponsorship, affiliation, or endorsement by that platform.</p>
-        <p><strong>Billing, cancellation &amp; refunds:</strong> Payments are processed securely by Stripe. <em>Atelier Pro</em> is a recurring subscription of $12 per month (the EARLY75 promotion is $3 for the first month, then $12 per month) that renews automatically until canceled. <em>Deals Under $1,000</em> is a recurring subscription of $1.99 per month during the Early Bird Sale (regular $9.99 per month) that renews automatically until canceled. You can cancel either subscription at any time by emailing <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> from the address used at checkout; cancellation stops future renewals and paid access continues through the end of the billing period you already paid for. <em>The 2027 Resale Field Guide</em> is a one-time purchase of $19 ($4.75 with EARLY75) for a single digital PDF download; it is not a subscription. Promotional prices apply only as stated and later renewals use the regular price. If you were charged in error, did not receive the download, or are not satisfied, email hello@ateliervaluate.com within 14 days of the charge and we will review your request and, where appropriate, issue a refund to the original payment method through Stripe. Nothing in this section limits any non-waivable rights you have under applicable consumer law.</p>
+        <p><strong>Billing, cancellation &amp; refunds:</strong> Payments are processed securely by Stripe. <em>Atelier Pro</em> is a recurring subscription of $12 per month (the EARLY75 promotion is $3 for the first month, then $12 per month) that renews automatically until canceled. <em>Deals Under $1,000</em> is a recurring subscription of $1.99 per month during the Early Bird Sale (regular $9.99 per month) that renews automatically until canceled. You can cancel either subscription at any time by emailing <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> from the address used at checkout; cancellation stops future renewals and paid access continues through the end of the billing period you already paid for. <em>Weekly Undervalued Finds Email Alert</em> is a recurring subscription of $4.99 per month ($4.99/mo) that renews automatically until canceled; you can cancel it at any time with the 1-click unsubscribe link in every email or by emailing hello@ateliervaluate.com, and cancellation stops future renewals while email access continues through the end of the billing period you already paid for. <em>The 2027 Resale Field Guide</em> is a one-time purchase of $19 ($4.75 with EARLY75) for a single digital PDF download; it is not a subscription. Promotional prices apply only as stated and later renewals use the regular price. If you were charged in error, did not receive the download, or are not satisfied, email hello@ateliervaluate.com within 14 days of the charge and we will review your request and, where appropriate, issue a refund to the original payment method through Stripe. Nothing in this section limits any non-waivable rights you have under applicable consumer law.</p>
         <p><strong>No warranty; limitation of liability:</strong> The site and all content are provided "as is" and "as available" without warranties of any kind, express or implied, to the fullest extent permitted by law. To the fullest extent permitted by law, Atelier Valuate and its owner are not liable for any indirect, incidental, special or consequential damages, or for any loss arising from your reliance on a valuation, benchmark, checklist or third-party link — including any purchase or sale decision, lost profit or loss of value. Where liability cannot be excluded, our total liability for any claim relating to the service is limited to the amount you paid Atelier Valuate in the 12 months before the claim.</p>
         <p><strong>Acceptable use:</strong> You may not scrape, overload, reverse-engineer, or use the site to infringe intellectual property or to misrepresent a valuation as an authentication or official appraisal.</p>
         <p><strong>Changes:</strong> We may update these terms; the "Last updated" date above will change and continued use of the site means you accept the updated terms.</p>
@@ -1596,6 +1599,7 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
       <a href="/">Scan a Piece</a>
       <a href="/guides">All Guides</a>
       <a href="/field-guide">Field Guide</a>
+      <a href="/weekly-finds">Weekly Finds</a>
       <a href="/about">About</a>
     </nav>
   </header>
@@ -1603,6 +1607,7 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
   <footer class="site-footer">
     <div>© 2026 Atelier Valuate · Independent price-benchmark tool — not an authentication service; all trademarks belong to their respective owners. As an eBay Partner and affiliate publisher, Atelier Valuate may earn a commission from qualifying purchases made through marketplace links, at no extra cost to you.</div>
     <div>
+      <a href="/weekly-finds">Weekly Finds</a>
       <a href="/about">About</a>
       <a href="/contact">Contact</a>
       <a href="/privacy">Privacy Policy</a>
@@ -2233,6 +2238,518 @@ def field_guide_download():
     )
 
 
+# ---------------------------------------------------------------------------
+# Weekly Undervalued Finds Email Alert — $4.99/mo recurring subscription
+#
+# WEEKLY_ALERTS_CHECKOUT_URL is set in Render to the Stripe Payment Link for the
+# $4.99/mo subscription. Left empty, /weekly-finds shows a graceful
+# "Launching soon / Notify me" mailto instead of a dead buy button, so the page
+# ships safely before the checkout exists.
+# ---------------------------------------------------------------------------
+WEEKLY_ALERTS_PRICE = "$4.99/mo"
+WEEKLY_ALERTS_PRICE_NUMBER = "4.99"
+WEEKLY_ALERTS_PLAN_NAMES = frozenset({
+    "weekly_alerts", "weekly-alerts", "weekly_alerts_email", "weekly-alerts-email",
+    "weekly_alerts_email_alert", "weekly-alerts-email-alert", "weekly-alert",
+    "weekly_undervalued_finds", "weekly-undervalued-finds", "weekly_finds", "weekly-finds",
+    "weekly undervalued finds", "weekly alerts",
+})
+WEEKLY_ALERTS_NOTIFY_EMAIL = "hello@ateliervaluate.com"
+WEEKLY_ALERTS_NOTIFY_SUBJECT = "Weekly%20Undervalued%20Finds%20%28%244.99%2Fmo%29"
+WEEKLY_ALERTS_MIN_ITEMS = 12
+WEEKLY_ALERTS_MAX_ITEMS = 15
+WEEKLY_ALERTS_CAMPAIGN_ID = "5339279923"
+WEEKLY_ALERTS_VALUE_PROP = (
+    "Every Monday morning · the top 12–15 undervalued watches, handbags and jewelry "
+    "from Atelier Valuate's live eBay feed"
+)
+WEEKLY_ALERTS_FAQS = [
+    ("What do I get every Monday?",
+     "One email, sent Monday morning, with the top 12–15 undervalued watches, handbags and "
+     "jewelry from Atelier Valuate's live eBay feed — each showing the ask price, the "
+     "December 2026 resale benchmark and the estimated spread, with a direct link to the "
+     "listing."),
+    ("How are the finds selected?",
+     "Only fixed-price eBay listings with a strict model match and a seller at 98%+ positive "
+     "feedback and 10+ ratings. Listings are ranked by how far the ask price sits below the "
+     "Atelier Valuate resale benchmark; replicas, parts, empty boxes and ended listings are "
+     "filtered out."),
+    ("How much does it cost and how do I cancel?",
+     "Weekly Undervalued Finds is a recurring $4.99/month subscription ($4.99/mo) processed "
+     "securely by Stripe. It renews automatically until canceled. Cancel anytime with one click "
+     "from any email or by emailing hello@ateliervaluate.com; cancellation stops future "
+     "renewals and access continues through the end of the billing period you already paid for."),
+    ("Is this an authentication service or an appraisal?",
+     "No. The digest shows automated price benchmarks for informational and educational "
+     "purposes only. It is not an authentication service, does not verify authenticity, and "
+     "does not issue certificates, authentication opinions or appraisals; verify condition, "
+     "completeness and authenticity independently before buying."),
+    ("How do I unsubscribe from the email?",
+     "Every email includes a signed 1-click unsubscribe link. One click stops the weekly email "
+     "immediately; you can also cancel the subscription by emailing hello@ateliervaluate.com."),
+    ("Do you earn a commission on the listings?",
+     "Yes. Atelier Valuate participates in the eBay Partner Network and other affiliate "
+     "programs and may earn a commission from qualifying purchases made through links in the "
+     "email, at no extra cost to you."),
+]
+
+
+def weekly_alerts_checkout_url():
+    """The configured Stripe $4.99/mo link, or an empty string when not usable."""
+    url = _env_clean("WEEKLY_ALERTS_CHECKOUT_URL")
+    return url if url.startswith(("http://", "https://")) else ""
+
+
+def weekly_alerts_checkout_ready():
+    return bool(weekly_alerts_checkout_url())
+
+
+def weekly_alerts_checkout_href():
+    """Stripe checkout when configured, otherwise the notify-me mailto."""
+    return weekly_alerts_checkout_url() or (
+        f"mailto:{WEEKLY_ALERTS_NOTIFY_EMAIL}?subject={WEEKLY_ALERTS_NOTIFY_SUBJECT}"
+    )
+
+
+def weekly_alerts_cta():
+    url = weekly_alerts_checkout_url()
+    if url:
+        return {
+            "ready": True,
+            "href": url,
+            "label": f"Subscribe — {WEEKLY_ALERTS_PRICE}",
+            "note": "$4.99/mo recurring · cancel anytime · secure Stripe checkout",
+        }
+    return {
+        "ready": False,
+        "href": f"mailto:{WEEKLY_ALERTS_NOTIFY_EMAIL}?subject={WEEKLY_ALERTS_NOTIFY_SUBJECT}",
+        "label": "Notify me when it opens",
+        "note": "Launching soon — email hello@ateliervaluate.com and we will send your "
+                "$4.99/mo link the day it opens.",
+    }
+
+
+def _metadata_says_weekly_alerts(meta):
+    meta = meta or {}
+    for key in ("plan", "tier", "product", "product_slug", "product_name"):
+        value = str(meta.get(key) or "").strip().lower()
+        if value and value in WEEKLY_ALERTS_PLAN_NAMES:
+            return True
+    return False
+
+
+def _stripe_price_ids(node, out=None, depth=0):
+    """Every price/plan id mentioned anywhere in a Stripe event object."""
+    if out is None:
+        out = set()
+    if depth > 8:
+        return out
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "price":
+                if isinstance(value, dict) and value.get("id"):
+                    out.add(str(value["id"]))
+                elif isinstance(value, str) and value:
+                    out.add(value)
+            elif key == "plan":
+                if isinstance(value, dict) and value.get("id"):
+                    out.add(str(value["id"]))
+                elif isinstance(value, str) and value:
+                    out.add(value)
+            elif isinstance(value, (dict, list)):
+                _stripe_price_ids(value, out, depth + 1)
+    elif isinstance(node, list):
+        for entry in node:
+            _stripe_price_ids(entry, out, depth + 1)
+    return out
+
+
+def _weekly_alerts_event_match(meta, obj):
+    """True when a Stripe event belongs to the Weekly Undervalued Finds plan."""
+    if _metadata_says_weekly_alerts(meta):
+        return True
+    for key in ("client_reference_id", "plan", "tier"):
+        value = str((obj or {}).get(key) or "").strip().lower()
+        if value and value in WEEKLY_ALERTS_PLAN_NAMES:
+            return True
+    price_id = _env_clean("WEEKLY_ALERTS_PRICE_ID")
+    if price_id:
+        if str((meta or {}).get("price_id") or "").strip() == price_id:
+            return True
+        if price_id in _stripe_price_ids(obj or {}):
+            return True
+    return False
+
+
+WEEKLY_FINDS_CSS = """
+  body.noir {
+    --bg: #11100E; --surface: #1A1815; --ink: #F4EFE6; --muted: #A99F92;
+    --border: #2C2721; --gold: #C5A073; --gold-soft: #282118; color-scheme: dark;
+  }
+  body.noir .wf-preview-shell { background: #0D0C0A; }
+  body.noir .wf-preview-shell .wf-email-frame { background: #FFFFFF; }
+  .wf-hero { max-width: 760px; margin-bottom: 8px; }
+  .wf-hero h1 { font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(34px, 5.6vw, 52px); line-height: 1.04; font-weight: 500;
+    margin: 0 0 14px; letter-spacing: 0.005em; }
+  .wf-dek { font-size: 16px; line-height: 1.62; color: var(--muted); margin: 0 0 18px; max-width: 660px; }
+  .wf-price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 22px 0 6px; }
+  .wf-price { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 42px; line-height: 1; }
+  .wf-price-meta { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .wf-anchor {
+    margin: 10px 0 14px; padding: 11px 15px; border-left: 2px solid var(--gold);
+    background: var(--gold-soft); border-radius: 0 10px 10px 0;
+    font-size: 13px; line-height: 1.55; color: var(--ink); max-width: 580px;
+  }
+  .wf-anchor strong { font-weight: 600; }
+  .wf-cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 18px 0 0; }
+  .wf-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+    background: var(--ink); color: #fff; text-decoration: none; padding: 14px 28px;
+    border-radius: 999px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; border: 1px solid var(--ink); }
+  .wf-cta:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .wf-secondary { display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; text-decoration: none; }
+  .wf-secondary:hover { color: var(--ink); }
+  .wf-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+  .wf-points { list-style: none; padding: 0; margin: 28px 0 0; display: grid;
+    grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 720px) { .wf-points { grid-template-columns: 1fr 1fr; gap: 16px 30px; } }
+  .wf-points li { display: grid; grid-template-columns: 26px 1fr; gap: 10px;
+    font-size: 14px; line-height: 1.55; color: var(--muted); }
+  .wf-points .n { font-size: 11px; letter-spacing: 0.1em; color: var(--gold); font-weight: 600; padding-top: 3px; }
+  .wf-points strong { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+  .wf-preview-section { margin: 46px 0 0; padding: 30px 0 0; border-top: 1px solid var(--border); }
+  .wf-preview-section h2, .wf-how h2 { font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 500; font-size: clamp(25px, 3.4vw, 34px); margin: 0 0 8px; }
+  .wf-preview-intro { font-size: 13.5px; line-height: 1.6; color: var(--muted); margin: 0 0 18px; max-width: 640px; }
+  .wf-preview-shell { background: #EFE8DD; border: 1px solid var(--border); border-radius: 18px;
+    padding: 16px; margin: 0 0 12px; }
+  @media (min-width: 720px) { .wf-preview-shell { padding: 24px; } }
+  .wf-preview-toolbar { display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0 4px; }
+  .wf-preview-tag { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; }
+  .wf-preview-caption { font-size: 11px; color: var(--muted); }
+  .wf-preview-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .wf-email-frame { min-width: 320px; margin: 0 auto; }
+  .wf-email-frame a { color: inherit; }
+  .wf-fine { font-size: 11.5px; line-height: 1.6; color: var(--muted); margin: 14px 0 0; }
+  .wf-how { margin: 46px 0 0; padding: 30px 0 0; border-top: 1px solid var(--border); }
+  .wf-steps { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 18px 0 0; }
+  @media (min-width: 720px) { .wf-steps { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+  .wf-step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 18px 16px; }
+  .wf-step .n { font-size: 11px; letter-spacing: 0.12em; color: var(--gold); font-weight: 700; }
+  .wf-step h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px;
+    font-weight: 600; margin: 5px 0 6px; }
+  .wf-step p { font-size: 12.8px; line-height: 1.55; color: var(--muted); margin: 0; }
+  .wf-faq { margin: 46px 0 0; padding: 30px 0 0; border-top: 1px solid var(--border); }
+  .wf-faq h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500;
+    font-size: clamp(25px, 3.4vw, 34px); margin: 0 0 12px; }
+  .wf-faq details { border-bottom: 1px solid var(--border); padding: 14px 0; }
+  .wf-faq summary { cursor: pointer; font-size: 14.5px; font-weight: 600; min-height: 28px; }
+  .wf-faq p { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 10px 0 0; max-width: 640px; }
+  .wf-disclaimer { margin-top: 34px; }
+  .wf-theme-btn { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    width: 42px; height: 42px; border-radius: 999px; cursor: pointer; z-index: 20;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 16px; }
+"""
+
+
+def _weekly_finds_body():
+    cta = weekly_alerts_cta()
+    digest = weekly_alerts.build_digest(preview=True)
+    finds = digest.get("finds") or []
+    preview_card = digest.get("previewCard") or weekly_alerts.render_preview_card(finds)
+    date_line = weekly_alerts._format_date(None)
+    cta_attrs = ""
+    if cta["ready"]:
+        cta_attrs = (
+            ' data-atelier-event="click_weekly_alerts_checkout"'
+            ' data-atelier-param-source="weekly_finds_page"'
+            ' data-atelier-param-product="weekly_undervalued_finds"'
+            f' data-atelier-param-value="{esc(WEEKLY_ALERTS_PRICE_NUMBER)}"'
+            ' data-atelier-param-currency="USD"'
+        )
+    faq_html = "".join(
+        f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
+        for i, (q, a) in enumerate(WEEKLY_ALERTS_FAQS)
+    )
+    top_discount = max((int(f.get("discountPct") or 0) for f in finds), default=0)
+    top_spread = max((int(f.get("spreadUsd") or 0) for f in finds), default=0)
+    return f"""
+  <script>
+    try {{ if (localStorage.getItem("av-theme") === "noir") document.body.classList.add("noir"); }} catch (e) {{}}
+    function wfToggleTheme() {{
+      var on = document.body.classList.toggle("noir");
+      try {{ localStorage.setItem("av-theme", on ? "noir" : "travertine"); }} catch (e) {{}}
+      document.getElementById("wfThemeBtn").setAttribute("aria-label", on ? "Switch to Warm Travertine light mode" : "Switch to Atelier Noir dark mode");
+    }}
+  </script>
+  <button type="button" class="wf-theme-btn" id="wfThemeBtn" onclick="wfToggleTheme()" aria-label="Switch to Atelier Noir dark mode" title="Atelier Noir">☾</button>
+
+  <section class="wf-hero">
+    <p class="eyebrow">Atelier Valuate · Weekly email alert</p>
+    <h1>Weekly Undervalued Finds</h1>
+    <p class="wf-dek">{esc(WEEKLY_ALERTS_VALUE_PROP)}. Every listing is filtered for a strict model match and a
+    seller at 98%+ positive feedback, then shown with its ask price, the Atelier Valuate resale
+    benchmark and the estimated spread — so you see the margin before you bid.</p>
+    <div class="wf-price-row">
+      <span class="wf-price">{esc(WEEKLY_ALERTS_PRICE)}</span>
+      <span class="wf-price-meta">Recurring · cancel anytime · Monday morning digest</span>
+    </div>
+    <p class="wf-anchor"><strong>Less than one coffee a week.</strong> One undervalued piece can carry a
+    $200–$1,000+ spread to its resale benchmark — Weekly Undervalued Finds is $4.99/mo, billed
+    through Stripe, cancel anytime.</p>
+    <p class="promo-pill">A live sample of this Monday's email is below — top {len(finds)} finds, up to
+    {top_discount}% below benchmark, biggest estimated spread {esc(weekly_alerts._money(top_spread))}.</p>
+    <div class="wf-cta-row">
+      <a class="wf-cta" id="wfBuyTop" href="{esc(cta["href"])}"{" target=\"_blank\" rel=\"noopener\"" if cta["ready"] else ""}{cta_attrs}>{esc(cta["label"])}</a>
+      <a class="wf-secondary" href="#sampleDigest">See the sample digest ↓</a>
+    </div>
+    <p class="wf-note" id="wfBuyTopNote">{esc(cta["note"])}</p>
+  </section>
+
+  <ul class="wf-points">
+    <li><span class="n">01</span><span><strong>12–15 finds every Monday</strong>
+      Watches, handbags and jewelry from Atelier Valuate's live eBay Browse feed, ranked by
+      how far the ask price sits below the resale benchmark.</span></li>
+    <li><span class="n">02</span><span><strong>Strict model match + 98%+ sellers</strong>
+      Replicas, parts, empty boxes, ended listings and thin-feedback sellers are filtered out
+      before anything reaches your inbox.</span></li>
+    <li><span class="n">03</span><span><strong>Ask price vs. benchmark &amp; spread</strong>
+      Every card shows the ask price, the December 2026 resale benchmark, the estimated spread
+      in dollars and the discount percentage.</span></li>
+    <li><span class="n">04</span><span><strong>One-tap eBay links</strong>
+      Each listing links straight to eBay with Atelier Valuate's partner campaign; the digest
+      is mobile-first and reads in one scroll on a phone.</span></li>
+    <li><span class="n">05</span><span><strong>1-click unsubscribe, cancel anytime</strong>
+      Every email carries a signed 1-click unsubscribe link. Cancel the $4.99/mo subscription
+      anytime from any email or at hello@ateliervaluate.com.</span></li>
+    <li><span class="n">06</span><span><strong>Full FTC &amp; benchmark disclosure</strong>
+      Clear affiliate disclosure and a non-authentication, non-appraisal disclaimer on the page
+      and at the foot of every email.</span></li>
+  </ul>
+
+  <section class="wf-preview-section" id="sampleDigest" aria-labelledby="wfSampleTitle">
+    <h2 id="wfSampleTitle">Sample Monday Digest Preview</h2>
+    <p class="wf-preview-intro">This is the exact email format — rendered live from Atelier
+    Valuate's current Great Deals pool ({esc(digest.get("source") or "curated_benchmark")}).
+    As of {esc(date_line)} it carries {len(finds)} finds.</p>
+    <div class="wf-preview-shell">
+      <div class="wf-preview-toolbar">
+        <span class="wf-preview-tag">Sample · Monday edition</span>
+        <span class="wf-preview-caption">Real subject line: {esc(digest.get("subject") or "")}</span>
+      </div>
+      <div class="wf-preview-scroll">
+        <div class="wf-email-frame">{preview_card}</div>
+      </div>
+    </div>
+    <p class="wf-fine">Sample preview only — prices move daily and listings can sell at any time.
+    Curated benchmark entries link to a price-capped fixed-price eBay search; live eBay entries
+    link to the individual listing.</p>
+  </section>
+
+  <section class="wf-how" aria-labelledby="wfHowTitle">
+    <h2 id="wfHowTitle">How it works</h2>
+    <div class="wf-steps">
+      <div class="wf-step"><div class="n">STEP 01</div><h3>Subscribe once</h3>
+        <p>$4.99/mo recurring through Stripe. No app, no login — just the email address you use
+        at checkout.</p></div>
+      <div class="wf-step"><div class="n">STEP 02</div><h3>Monday morning arrives</h3>
+        <p>Every Monday the digest pulls the top 12–15 undervalued watches, handbags and jewelry
+        from the live eBay pool and checks every card against the seller-feedback and
+        model-match floors.</p></div>
+      <div class="wf-step"><div class="n">STEP 03</div><h3>Buy at the spread</h3>
+        <p>Tap through to eBay, compare ask against benchmark, and decide with the spread in
+        front of you. Unsubscribe in one click whenever you want.</p></div>
+    </div>
+  </section>
+
+  <section class="wf-faq">
+    <h2>Questions</h2>
+    {faq_html}
+    <p class="wf-fine">Atelier Valuate is an independent editorial publisher. All trademarks belong
+    to their respective owners and are used for identification and editorial reference only; this
+    service is not affiliated with, endorsed by, sponsored by, or officially connected to any brand
+    or resale platform. Benchmarks are estimates for education and planning, not offers, and they
+    move daily.</p>
+  </section>
+
+  <section class="wf-faq">
+    <h2>Billing, cancellation &amp; refunds</h2>
+    <p class="wf-fine" style="margin-top:0">Weekly Undervalued Finds is a recurring $4.99/month
+    subscription ($4.99/mo) that renews automatically until canceled, processed securely by Stripe.
+    Cancel anytime with one click from any email or by emailing
+    <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a>; cancellation stops
+    future renewals and access continues through the end of the billing period you already paid
+    for. If you were charged in error or are not satisfied, email hello@ateliervaluate.com within
+    14 days of the charge and we will review your request and, where appropriate, issue a refund
+    to the original payment method through Stripe. See the <a href="/terms">Terms &amp; Disclaimer</a>
+    for full billing, cancellation and refund terms.</p>
+    <p class="wf-fine"><strong>Unsubscribe promise:</strong> every email includes a signed 1-click
+    unsubscribe link and one-click list-unsubscribe header. One click stops the weekly email
+    immediately — no login and no email needed.</p>
+    <p class="wf-fine"><strong>FTC affiliate disclosure:</strong> {esc(AFFILIATE_DISCLOSURE)}</p>
+    <p class="wf-fine"><strong>Not an authentication service:</strong> {esc(AUTHENTICATION_DISCLAIMER)}</p>
+    <p class="wf-fine"><strong>Price benchmarks only:</strong> {esc(weekly_alerts.DISCLAIMER_BENCHMARK)}</p>
+  </section>
+
+  <section class="disclaimer wf-disclaimer">
+    <h3>Trademark &amp; independence</h3>
+    <p>{esc(TRADEMARK_NOTE)}</p>
+    <p><strong>Not an authentication service:</strong> {esc(AUTHENTICATION_DISCLAIMER)}</p>
+    <p><strong>Affiliate disclosure:</strong> {esc(AFFILIATE_DISCLOSURE)}</p>
+  </section>
+"""
+
+
+@app.get("/weekly-finds")
+def weekly_finds():
+    title = "Weekly Undervalued Finds — $4.99/mo | Atelier Valuate"
+    description = (
+        "Every Monday: top 12–15 undervalued luxury watches, handbags & jewelry from eBay, "
+        "with ask price vs. resale benchmark spread — $4.99/mo, cancel anytime."
+    )
+    wf_graph = [
+        {
+            "@type": "Product",
+            "@id": f"{SITE_URL}/weekly-finds#product",
+            "name": "Weekly Undervalued Finds Email Alert",
+            "description": (
+                "A recurring $4.99/month Monday-morning email digest of the top 12–15 undervalued "
+                "luxury watches, handbags and jewelry from Atelier Valuate's live eBay feed, with "
+                "ask price vs. December 2026 resale benchmark and estimated spread."
+            ),
+            "brand": {"@type": "Brand", "name": "Atelier Valuate"},
+            "category": "Luxury resale email subscription",
+            "url": f"{SITE_URL}/weekly-finds",
+            "offers": {
+                "@type": "Offer",
+                "url": f"{SITE_URL}/weekly-finds",
+                "price": f"{WEEKLY_ALERTS_PRICE_NUMBER}",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "seller": {"@type": "Organization", "name": "Atelier Valuate"},
+            },
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
+                {"@type": "ListItem", "position": 2, "name": "Weekly Undervalued Finds", "item": f"{SITE_URL}/weekly-finds"},
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "@id": f"{SITE_URL}/weekly-finds#faq",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": a},
+                }
+                for q, a in WEEKLY_ALERTS_FAQS
+            ],
+        },
+    ]
+    wf_ld = json.dumps({"@context": "https://schema.org", "@graph": wf_graph}, ensure_ascii=False)
+    extra_head = f'<script type="application/ld+json">{wf_ld}</script>\n<style>{WEEKLY_FINDS_CSS}</style>'
+    return render_page(
+        title=title,
+        description=description,
+        body=_weekly_finds_body(),
+        canonical=f"{SITE_URL}/weekly-finds",
+        og_type="product",
+        extra_head=extra_head,
+    )
+
+
+def _unsubscribe_page(status_code, heading, message):
+    body = f"""  <section class="page-hero">
+    <p class="eyebrow">Atelier Valuate · Weekly Undervalued Finds</p>
+    <h1>{esc(heading)}</h1>
+    <p>{esc(message)}</p>
+    <div class="meta-line"><a href="/weekly-finds" style="color:#A67C52;font-weight:600;text-decoration:none;">Weekly Undervalued Finds &rarr;</a> &nbsp;·&nbsp; <a href="/" style="color:#A67C52;font-weight:600;text-decoration:none;">Atelier Valuate &rarr;</a></div>
+  </section>"""
+    return Response(
+        render_page(
+            f"{heading} — Atelier Valuate",
+            "Unsubscribe from the Weekly Undervalued Finds email alert.",
+            body,
+            canonical=f"{SITE_URL}/weekly-finds",
+        ),
+        status=status_code,
+        mimetype="text/html",
+    )
+
+
+@app.route("/api/alerts/unsubscribe", methods=["GET", "POST"])
+def alerts_unsubscribe():
+    """Signed 1-click unsubscribe: GET link or RFC 8058 one-click POST."""
+    token = (request.args.get("token") or "").strip()
+    if not token:
+        payload = request.get_json(silent=True) or {}
+        token = str(payload.get("token") or request.form.get("token") or "").strip()
+    email = weekly_alerts.verify_unsubscribe_token(token)
+    if not email:
+        if "application/json" in (request.headers.get("Accept") or "") and not request.accept_mimetypes.accept_html:
+            return jsonify(error="Invalid or expired unsubscribe token"), 400
+        return _unsubscribe_page(
+            400,
+            "This unsubscribe link is not valid",
+            "The link is missing or has been altered. Email hello@ateliervaluate.com and we will "
+            "remove you from the Weekly Undervalued Finds list right away.",
+        )
+    weekly_alerts.record_subscriber(email, False, source="unsubscribe_link")
+    if request.content_type and "application/json" in request.content_type:
+        return jsonify(unsubscribed=True, email=email)
+    return _unsubscribe_page(
+        200,
+        "You're unsubscribed",
+        f"{email} will no longer receive the Weekly Undervalued Finds email alert. It can take "
+        "a moment for an already-scheduled send to finish. You can resubscribe anytime at "
+        "/weekly-finds.",
+    )
+
+
+def _cron_auth_state():
+    """None when no cron secret is configured, else True/False for this request."""
+    secrets = [s for s in (_env_clean("CRON_SECRET"), _env_clean("ADMIN_TOKEN")) if s]
+    if not secrets:
+        return None
+    supplied = ""
+    auth = (request.headers.get("Authorization") or "").strip()
+    if auth.lower().startswith("bearer "):
+        supplied = auth[7:].strip()
+    if not supplied:
+        supplied = (
+            request.headers.get("X-Cron-Secret")
+            or request.headers.get("X-Admin-Token")
+            or request.headers.get("X-Atelier-Cron")
+            or ""
+        ).strip()
+    if not supplied:
+        return False
+    return any(hmac.compare_digest(supplied, secret) for secret in secrets)
+
+
+@app.post("/api/cron/weekly-alerts")
+def cron_weekly_alerts():
+    """Protected Monday trigger: send the weekly digest to active subscribers."""
+    state = _cron_auth_state()
+    if state is None:
+        return jsonify(error="CRON_SECRET not configured"), 503
+    if not state:
+        return jsonify(error="Unauthorized"), 401
+    body = request.get_json(silent=True) or {}
+    dry_run = _truthy_flag(request.args.get("dry_run") if "dry_run" in request.args else body.get("dry_run"))
+    summary = weekly_alerts.run_weekly_send(dry_run=dry_run)
+    status = 200 if summary.get("ok") else 503
+    return jsonify(summary), status
+
+
 def _verify_stripe_signature(raw_body, sig_header, secret, tolerance=300):
     if not secret or not sig_header:
         return False
@@ -2312,9 +2829,11 @@ def stripe_webhook():
 
     etype = event.get("type") or ""
     obj = (event.get("data") or {}).get("object") or {}
+    meta = obj.get("metadata") or {}
     email = (
         (obj.get("customer_details") or {}).get("email")
         or obj.get("customer_email")
+        or meta.get("email")
         or ""
     ).strip().lower()
     if not email and obj.get("customer") and _env_clean("STRIPE_SECRET_KEY"):
@@ -2329,11 +2848,50 @@ def stripe_webhook():
         except requests.RequestException:
             pass
 
-    meta = obj.get("metadata") or {}
     plan_marker = str(meta.get("plan") or meta.get("tier") or "").strip().lower()
     is_deals_1k = plan_marker in DEALS_1K_PLAN_NAMES
+    is_weekly_alerts = _weekly_alerts_event_match(meta, obj)
 
     updated = False
+    if is_weekly_alerts:
+        customer_id = str(obj.get("customer") or "").strip()
+        sub_field = obj.get("subscription")
+        subscription_id = (sub_field if isinstance(sub_field, str) else "").strip() or str(obj.get("id") or "").strip()
+        if etype == "checkout.session.completed":
+            if obj.get("mode") == "subscription" and email:
+                updated = weekly_alerts.record_subscriber(
+                    email, True,
+                    stripe_customer_id=customer_id,
+                    stripe_subscription_id=subscription_id,
+                    source="stripe_checkout",
+                )
+        elif etype in {"customer.subscription.updated", "customer.subscription.created"}:
+            active = obj.get("status") in {"active", "trialing"}
+            if email:
+                updated = weekly_alerts.record_subscriber(
+                    email, active,
+                    stripe_customer_id=customer_id,
+                    stripe_subscription_id=subscription_id,
+                    source="stripe_subscription",
+                )
+            elif not active:
+                updated = weekly_alerts.set_inactive_by_stripe(
+                    stripe_subscription_id=subscription_id, stripe_customer_id=customer_id
+                )
+        elif etype == "customer.subscription.deleted":
+            if email:
+                updated = weekly_alerts.record_subscriber(
+                    email, False,
+                    stripe_customer_id=customer_id,
+                    stripe_subscription_id=subscription_id,
+                    source="stripe_subscription_deleted",
+                )
+            else:
+                updated = weekly_alerts.set_inactive_by_stripe(
+                    stripe_subscription_id=subscription_id, stripe_customer_id=customer_id
+                )
+        return jsonify(received=True, event=etype, updated=updated, plan="weekly_alerts")
+
     if etype == "checkout.session.completed":
         if obj.get("mode") == "subscription" and email:
             if is_deals_1k:
@@ -2380,7 +2938,8 @@ def sitemap():
         f'<lastmod>2026-12-18</lastmod>{alternates}</url>'
         for code in HOME_LANGS
     )
-    urls = [(f"{SITE_URL}/field-guide", "2026-12-17"),
+    urls = [(f"{SITE_URL}/weekly-finds", "2026-12-18"),
+            (f"{SITE_URL}/field-guide", "2026-12-17"),
             (f"{SITE_URL}/guides", "2026-12-18")]
     urls += [(f"{SITE_URL}/guides/{s}", g.get("updated") or "2026-12-12")
              for s, g in GUIDES.items()]
@@ -2421,6 +2980,11 @@ def public_config():
         deals1kRegularCheckoutUrl=deals_1k_regular_checkout_href(),
         deals1kCheckoutReady=deals_1k_checkout_ready(),
         deals1kUsesProFallback=deals_1k_uses_pro_fallback(),
+        weeklyAlertsPrice=WEEKLY_ALERTS_PRICE,
+        weeklyAlertsCheckoutUrl=weekly_alerts_checkout_href(),
+        weeklyAlertsCheckoutReady=weekly_alerts_checkout_ready(),
+        weeklyAlertsItemsMin=WEEKLY_ALERTS_MIN_ITEMS,
+        weeklyAlertsItemsMax=WEEKLY_ALERTS_MAX_ITEMS,
     )
 
 
