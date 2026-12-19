@@ -1066,8 +1066,113 @@
     .u1k-pagination .gd-page-num { width: 44px; height: 44px; }
     .u1k-pagination .gd-page-btn { min-height: 44px; padding: 8px 12px; }
     .auth-link { min-height: 44px; }
+    .scan-credit-pill { min-height: 44px; padding: 10px 14px; }
+    .scan-topup-link { min-height: 44px; }
+    .scan-bonus-hint { min-height: 44px; display: inline-flex; align-items: center; }
+    .scan-offer-cta { min-height: 48px; }
+    .scan-modal-close { width: 44px; height: 44px; }
+    .scan-bonus-btn { min-height: 44px; }
     footer a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
   }
+
+  /* ── Scanner credits pill + 1-Year Early-Bird paywall ── */
+  .scan-credit-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 10px; flex-wrap: wrap;
+  }
+  .scan-credit-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px;
+    border-radius: 999px; border: 1px solid var(--gold); background: var(--gold-soft);
+    color: var(--ink); font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+    cursor: pointer; font-family: inherit;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .scan-credit-pill:hover { border-color: var(--ink); }
+  .scan-credit-pill.exhausted { background: var(--surface); border-style: dashed; }
+  .scan-credit-pill.pro { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+  .scan-credit-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--gold); flex: none; }
+  .scan-topup-link {
+    background: none; border: none; padding: 6px 4px; color: var(--gold);
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer;
+    text-decoration: underline; font-family: inherit;
+  }
+  .scan-bonus-hint {
+    margin: 4px 0 0; padding: 0; font-size: 11.5px; color: var(--muted);
+    background: none; border: none; cursor: pointer; text-decoration: underline; font-family: inherit;
+  }
+  .scan-bonus-hint[hidden] { display: none; }
+  .scan-modal-backdrop {
+    position: fixed; inset: 0; z-index: 60; background: rgba(22, 20, 18, 0.62);
+    display: flex; align-items: flex-end; justify-content: center; overflow-y: auto;
+  }
+  @media (min-width: 620px) { .scan-modal-backdrop { align-items: center; padding: 24px; } }
+  .scan-modal {
+    position: relative; width: 100%; max-width: 560px; background: var(--bg); color: var(--ink);
+    border: 1px solid var(--gold); border-radius: 18px 18px 0 0;
+    padding: 26px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  }
+  @media (min-width: 620px) { .scan-modal { border-radius: 18px; padding: 30px 28px 26px; } }
+  .scan-modal-close {
+    position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    font-size: 20px; line-height: 1; cursor: pointer;
+  }
+  html[dir="rtl"] .scan-modal-close { right: auto; left: 10px; }
+  .scan-modal-eyebrow {
+    margin: 0 0 6px; padding-right: 44px; font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--gold); font-weight: 700;
+  }
+  html[dir="rtl"] .scan-modal-eyebrow { padding-right: 0; padding-left: 44px; }
+  .scan-modal-title {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; line-height: 1.12;
+    font-weight: 600; margin: 0 0 8px;
+  }
+  .scan-modal-sub { margin: 0 0 16px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .scan-offer {
+    border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+    padding: 16px; margin-bottom: 12px;
+  }
+  .scan-offer.featured { border-color: var(--gold); background: var(--gold-soft); }
+  .scan-offer-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap; margin-bottom: 6px;
+  }
+  .scan-offer-name { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 600; }
+  .scan-offer-badge {
+    display: inline-block; padding: 4px 9px; border-radius: 999px; background: var(--ink);
+    color: var(--on-ink); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .scan-offer-price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .scan-offer-price s { color: var(--muted); font-size: 14px; }
+  .scan-offer-price strong { font-size: 26px; font-weight: 700; color: var(--ink); }
+  .scan-offer-once { font-size: 12px; color: var(--muted); }
+  .scan-offer-flag {
+    margin: 0 0 4px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700;
+  }
+  .scan-offer-per { font-size: 11.5px; color: var(--muted); margin: 0 0 6px; }
+  .scan-offer-copy { font-size: 13px; line-height: 1.5; margin: 0 0 12px; color: var(--ink); }
+  .scan-offer-cta {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px;
+    padding: 12px 16px; border-radius: 10px; border: 1px solid var(--ink); background: var(--ink);
+    color: var(--on-ink); font-size: 14px; font-weight: 700; letter-spacing: 0.03em;
+    text-decoration: none; text-align: center;
+  }
+  .scan-offer-cta.secondary { background: var(--surface); color: var(--ink); border-color: var(--ink); }
+  .scan-offer-cta:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .scan-offer-note { margin: 8px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .scan-bonus-box {
+    border: 1px dashed var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 0 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .scan-bonus-box p { margin: 0; font-size: 12.5px; color: var(--ink); font-weight: 600; }
+  .scan-bonus-btn {
+    min-height: 40px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--gold);
+    background: var(--gold-soft); color: var(--ink); font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .scan-modal-fine { margin: 10px 0 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
 
 </style>
 </head>
@@ -1130,6 +1235,14 @@
         </div>
       </div>
       <button class="btn" id="scanBtn" disabled data-i18n="analyzeBtn">Analyze &amp; Price Piece</button>
+      <div class="scan-credit-row">
+        <button type="button" class="scan-credit-pill" id="scanCreditsPill" aria-live="polite">
+          <span class="scan-credit-dot" aria-hidden="true"></span>
+          <span id="scanCreditsText">3 free scans left</span>
+        </button>
+        <button type="button" class="scan-topup-link" id="scanTopupBtn" data-i18n="scanTopup">Top up scans</button>
+      </div>
+      <button type="button" class="scan-bonus-hint" id="scanBonusBtn" hidden data-i18n="scanBonusHint">Sign in with Google · +2 bonus scans</button>
       <div class="sample-row">
         <p class="sample-try-label" data-i18n="sampleTryLabel">No photo handy? 1 tap, no upload:</p>
         <div class="sample-chips" role="group" aria-label="Try a sample piece">
@@ -1483,6 +1596,54 @@
   </footer>
 </div>
 
+<!-- Scanner credits paywall: 1-Year Early-Bird 10-Scan Pack + Atelier Pro Year 1 -->
+<div class="scan-modal-backdrop" id="scanPaywall" role="dialog" aria-modal="true" aria-labelledby="scanPaywallTitle" style="display:none;">
+  <div class="scan-modal">
+    <button type="button" class="scan-modal-close" id="scanPaywallClose" aria-label="Close" title="Close">×</button>
+    <p class="scan-modal-eyebrow" data-i18n="scanModalEyebrow">1-Year Early-Bird Launch Offer</p>
+    <h2 class="scan-modal-title" id="scanPaywallTitle" data-i18n="scanModalTitle">Your free scans are used up.</h2>
+    <p class="scan-modal-sub" data-i18n="scanModalSub">Every scan you skip is a piece you might underprice or overpay for. Lock the 1-Year Early-Bird price before it returns to $9.99 and $12/mo.</p>
+
+    <div class="scan-bonus-box" id="scanBonusBox" style="display:none;">
+      <p data-i18n="scanBonusTitle">Not signed in yet?</p>
+      <button type="button" class="scan-bonus-btn" id="scanBonusCta">Sign in with Google for +2 bonus scans</button>
+    </div>
+
+    <div class="scan-offer">
+      <div class="scan-offer-head">
+        <span class="scan-offer-name" data-i18n="scanPackName">10-Scan Pack</span>
+        <span class="scan-offer-badge" data-i18n="scanOfferBadge">1-Year Early Bird · 50% OFF</span>
+      </div>
+      <div class="scan-offer-price">
+        <s id="pwPackReg">$9.99</s>
+        <strong id="pwPackPrice">$4.99</strong>
+        <span class="scan-offer-once" data-i18n="scanPackOnce">one-time</span>
+      </div>
+      <p class="scan-offer-copy" data-i18n="scanPackCopy">10 live photo scans — about $0.50 each, with model, likely year, resale value and net payout.</p>
+      <a class="scan-offer-cta secondary" id="scanPackCta" href="mailto:hello@ateliervaluate.com">Get 10 scans — $4.99</a>
+      <p class="scan-offer-note" data-i18n="scanPackNote">Credits stay on your account across devices when you sign in with the same email.</p>
+    </div>
+
+    <div class="scan-offer featured">
+      <div class="scan-offer-head">
+        <span class="scan-offer-name" data-i18n="scanProName">Atelier Pro · Year 1</span>
+        <span class="scan-offer-badge" data-i18n="scanOfferRecommended">Best value</span>
+      </div>
+      <div class="scan-offer-price">
+        <s id="pwProReg">$12/mo</s>
+        <strong id="pwProPrice">$6/mo</strong>
+      </div>
+      <p class="scan-offer-flag" data-i18n="scanOfferBadge">1-Year Early Bird · 50% OFF</p>
+      <p class="scan-offer-per" data-i18n="scanProPer">first 12 months, then $12/mo</p>
+      <p class="scan-offer-copy" data-i18n="scanProCopy">Unlimited scans + Great Deals Vault + Japan Deals + Weekly Alerts.</p>
+      <a class="scan-offer-cta" id="scanProCta" href="mailto:hello@ateliervaluate.com">Go Unlimited — $6/mo</a>
+      <p class="scan-offer-note" data-i18n="scanProNote">Cancel anytime · secure Stripe checkout</p>
+    </div>
+
+    <p class="scan-modal-fine" data-i18n="scanModalFine">One-time pack or monthly membership — processed securely by Stripe. Prices in USD.</p>
+  </div>
+</div>
+
 <script>
 // Add your affiliate tracking query params here once approved (e.g. "&campid=..." for eBay Partner Network)
 const AFFILIATE_PARAMS = {
@@ -1726,7 +1887,35 @@ const I18N = {
     jpBandMeta: "Duty estimator · Dec 2026 US benchmarks",
     jpBandCta: "See Japan Deals →",
     jpBandFine: "Affiliate links · price benchmarks only, not an authentication service or customs advice.",
-    footJapan: "Japan Deals"
+    footJapan: "Japan Deals",
+    scanPillPro: "Pro · Unlimited scans",
+    scanPillFree: "{n} free scans left",
+    scanPillOne: "1 free scan left",
+    scanPillPaid: "{n} scans left",
+    scanPillMixed: "{free} free + {paid} credits",
+    scanPillNone: "0 scans left — top up",
+    scanTopup: "Top up scans",
+    scanBonusHint: "Sign in with Google · +2 bonus scans",
+    scanBonusApplied: "Bonus unlocked — +2 bonus scans added",
+    scanModalEyebrow: "1-Year Early-Bird Launch Offer",
+    scanModalTitle: "Your free scans are used up.",
+    scanModalSub: "Every scan you skip is a piece you might underprice or overpay for. Lock the 1-Year Early-Bird price before it returns to $9.99 and $12/mo.",
+    scanOfferBadge: "1-Year Early Bird · 50% OFF",
+    scanPackName: "10-Scan Pack",
+    scanPackOnce: "one-time",
+    scanPackCopy: "10 live photo scans — about $0.50 each, with model, likely year, resale value and net payout.",
+    scanPackCta: "Get 10 scans — {price}",
+    scanPackNote: "Credits stay on your account across devices when you sign in with the same email.",
+    scanProName: "Atelier Pro · Year 1",
+    scanProCopy: "Unlimited scans + Great Deals Vault + Japan Deals + Weekly Alerts.",
+    scanProPer: "first 12 months, then $12/mo",
+    scanProCta: "Go Unlimited — {price}",
+    scanProNote: "Cancel anytime · secure Stripe checkout",
+    scanOfferRecommended: "Best value",
+    scanBonusTitle: "Not signed in yet?",
+    scanBonusCta: "Sign in with Google for +2 bonus scans",
+    scanModalFine: "One-time pack or monthly membership — processed securely by Stripe. Prices in USD.",
+    scanExhaustedMsg: "Your free scans are used. Pick a pack below to keep scanning."
   },
   es: {
     tagline: "Inteligencia de Reventa de Lujo",
@@ -1947,7 +2136,35 @@ const I18N = {
     jpBandMeta: "Estimador de aranceles · referencias EE. UU. dic. 2026",
     jpBandCta: "Ver Ofertas de Japón →",
     jpBandFine: "Enlaces de afiliado · solo referencias de precio, no es un servicio de autenticación ni asesoría aduanera.",
-    footJapan: "Ofertas de Japón"
+    footJapan: "Ofertas de Japón",
+    scanPillPro: "Pro · Escaneos ilimitados",
+    scanPillFree: "Quedan {n} escaneos gratis",
+    scanPillOne: "Queda 1 escaneo gratis",
+    scanPillPaid: "Quedan {n} escaneos",
+    scanPillMixed: "{free} gratis + {paid} créditos",
+    scanPillNone: "0 escaneos — recarga",
+    scanTopup: "Recargar escaneos",
+    scanBonusHint: "Inicia sesión con Google · +2 escaneos gratis",
+    scanBonusApplied: "Bono activado — se añadieron +2 escaneos gratis",
+    scanModalEyebrow: "Oferta de lanzamiento Early Bird de 1 año",
+    scanModalTitle: "Has agotado tus escaneos gratis.",
+    scanModalSub: "Cada escaneo que te saltas es una pieza que podrías valorar por debajo o pagar de más. Asegura el precio Early Bird de 1 año antes de que vuelva a $9.99 y $12/mes.",
+    scanOfferBadge: "Early Bird de 1 año · 50 % de descuento",
+    scanPackName: "Paquete de 10 escaneos",
+    scanPackOnce: "pago único",
+    scanPackCopy: "10 escaneos de fotos en vivo — unos $0.50 cada uno, con modelo, año probable, valor de reventa y pago neto.",
+    scanPackCta: "Obtener 10 escaneos — {price}",
+    scanPackNote: "Los créditos quedan en tu cuenta en todos tus dispositivos al iniciar sesión con el mismo correo.",
+    scanProName: "Atelier Pro · Año 1",
+    scanProCopy: "Escaneos ilimitados + Bóveda de Grandes Ofertas + Ofertas de Japón + Hallazgos semanales.",
+    scanProPer: "primeros 12 meses, luego $12/mes",
+    scanProCta: "Hazte ilimitado — {price}",
+    scanProNote: "Cancela cuando quieras · pago seguro con Stripe",
+    scanOfferRecommended: "Mejor valor",
+    scanBonusTitle: "¿Aún no inicias sesión?",
+    scanBonusCta: "Inicia sesión con Google y recibe +2 escaneos gratis",
+    scanModalFine: "Paquete único o suscripción mensual — procesado de forma segura por Stripe. Precios en USD.",
+    scanExhaustedMsg: "Has usado tus escaneos gratis. Elige un paquete abajo para seguir escaneando."
   },
   zh: {
     tagline: "奢侈品二手估价分析",
@@ -2168,7 +2385,35 @@ const I18N = {
     jpBandMeta: "关税估算器 · 2026 年 12 月美国基准价",
     jpBandCta: "查看日本特惠 →",
     jpBandFine: "联盟链接 · 仅为价格基准，并非真伪鉴定服务或海关建议。",
-    footJapan: "日本特惠"
+    footJapan: "日本特惠",
+    scanPillPro: "Pro · 无限次扫描",
+    scanPillFree: "剩余 {n} 次免费扫描",
+    scanPillOne: "剩余 1 次免费扫描",
+    scanPillPaid: "剩余 {n} 次扫描",
+    scanPillMixed: "{free} 次免费 + {paid} 次付费额度",
+    scanPillNone: "0 次扫描 — 立即充值",
+    scanTopup: "充值扫描次数",
+    scanBonusHint: "使用 Google 登录 · 赠送 +2 次免费扫描",
+    scanBonusApplied: "奖励已解锁 — 已增加 +2 次免费扫描",
+    scanModalEyebrow: "1 年 Early Bird 上线特惠",
+    scanModalTitle: "你的免费扫描次数已用完。",
+    scanModalSub: "每跳过一次次扫描，就可能低估或高买一件宝贝。趁 1 年 Early Bird 价格恢复为 $9.99 和 $12/月 前锁定它。",
+    scanOfferBadge: "1 年 Early Bird · 50% 折扣",
+    scanPackName: "10 次扫描包",
+    scanPackOnce: "一次性付款",
+    scanPackCopy: "10 次实时照片扫描 — 每次约 $0.50，含型号、可能年份、转售价值与净到手价。",
+    scanPackCta: "获取 10 次扫描 — {price}",
+    scanPackNote: "使用同一邮箱登录后，额度可在所有设备上同步使用。",
+    scanProName: "Atelier Pro · 第 1 年",
+    scanProCopy: "无限次扫描 + 超值优惠金库 + 日本特惠 + 每周好物提醒。",
+    scanProPer: "前 12 个月，之后 $12/月",
+    scanProCta: "解锁无限扫描 — {price}",
+    scanProNote: "随时取消 · Stripe 安全结账",
+    scanOfferRecommended: "最超值",
+    scanBonusTitle: "还没有登录？",
+    scanBonusCta: "使用 Google 登录，赠送 +2 次免费扫描",
+    scanModalFine: "一次性套餐或月度会员 — 均由 Stripe 安全处理。价格以美元计。",
+    scanExhaustedMsg: "免费扫描次数已用完。选择下方套餐继续扫描。"
   },
   fr: {
     tagline: "L'intelligence de la revente de luxe",
@@ -2387,7 +2632,35 @@ const I18N = {
     jpBandMeta: "Estimateur de droits · repères américains déc. 2026",
     jpBandCta: "Voir les Offres du Japon →",
     jpBandFine: "Liens affiliés · repères de prix uniquement, ni service d'authentification ni conseil douanier.",
-    footJapan: "Offres du Japon"
+    footJapan: "Offres du Japon",
+    scanPillPro: "Pro · Analyses illimitées",
+    scanPillFree: "{n} analyses gratuites restantes",
+    scanPillOne: "1 analyse gratuite restante",
+    scanPillPaid: "{n} analyses restantes",
+    scanPillMixed: "{free} gratuites + {paid} crédits",
+    scanPillNone: "0 analyse restante — recharger",
+    scanTopup: "Recharger des analyses",
+    scanBonusHint: "Connexion avec Google · +2 analyses gratuites",
+    scanBonusApplied: "Bonus débloqué — +2 analyses gratuites ajoutées",
+    scanModalEyebrow: "Offre de lancement Early Bird 1 an",
+    scanModalTitle: "Vos analyses gratuites sont épuisées.",
+    scanModalSub: "Chaque analyse sautée est une pièce que vous risquez de sous-vendre ou de surpayer. Bloquez le prix Early Bird 1 an avant le retour à 9,99 $ et 12 $/mois.",
+    scanOfferBadge: "Early Bird 1 an · 50 % de réduction",
+    scanPackName: "Pack de 10 analyses",
+    scanPackOnce: "paiement unique",
+    scanPackCopy: "10 analyses photo en direct — environ 0,50 $ chacune, avec modèle, année probable, valeur de revente et gain net.",
+    scanPackCta: "Obtenir 10 analyses — {price}",
+    scanPackNote: "Les crédits suivent votre compte sur tous vos appareils quand vous vous connectez avec le même e-mail.",
+    scanProName: "Atelier Pro · An 1",
+    scanProCopy: "Analyses illimitées + Coffre des Bonnes Affaires + Offres du Japon + Trouvailles hebdo.",
+    scanProPer: "12 premiers mois, puis 12 $/mois",
+    scanProCta: "Passer en illimité — {price}",
+    scanProNote: "Annulable à tout moment · paiement sécurisé Stripe",
+    scanOfferRecommended: "Meilleure offre",
+    scanBonusTitle: "Pas encore connecté ?",
+    scanBonusCta: "Connectez-vous avec Google pour +2 analyses gratuites",
+    scanModalFine: "Pack unique ou abonnement mensuel — traité de façon sécurisée par Stripe. Prix en USD.",
+    scanExhaustedMsg: "Vos analyses gratuites sont épuisées. Choisissez un pack ci-dessous pour continuer."
   },
   ja: {
     tagline: "ラグジュアリーリセール相場診断",
@@ -2608,7 +2881,35 @@ const I18N = {
     jpBandMeta: "関税試算 · 2026年12月 米国相場",
     jpBandCta: "ジャパン・ディールを見る →",
     jpBandFine: "アフィリエイトリンク · 価格目安のみであり、真贋鑑定サービスや通関アドバイスではありません。",
-    footJapan: "ジャパン・ディール"
+    footJapan: "ジャパン・ディール",
+    scanPillPro: "Pro · スキャン無制限",
+    scanPillFree: "無料スキャン残り {n} 回",
+    scanPillOne: "無料スキャン残り 1 回",
+    scanPillPaid: "スキャン残り {n} 回",
+    scanPillMixed: "無料 {free} 回 + クレジット {paid} 回",
+    scanPillNone: "残り 0 回 — チャージ",
+    scanTopup: "スキャンを追加",
+    scanBonusHint: "Google でログイン · 無料 +2 回",
+    scanBonusApplied: "特典解除 — 無料スキャン +2 回を追加",
+    scanModalEyebrow: "1年間 Early Bird ローンチ特典",
+    scanModalTitle: "無料スキャンを使い切りました。",
+    scanModalSub: "スキャンを飛ばすたび、安く売りすぎたり高く買いすぎたりするリスクが生まれます。$9.99 と月 $12 に戻る前に、1年間の Early Bird 価格を確保しましょう。",
+    scanOfferBadge: "1年間 Early Bird · 50% オフ",
+    scanPackName: "10回スキャンパック",
+    scanPackOnce: "一回払い",
+    scanPackCopy: "ライブ写真スキャン10回 — 1回あたり約 $0.50、モデル・推定年式・リセール価値・手取り額つき。",
+    scanPackCta: "10回スキャンを購入 — {price}",
+    scanPackNote: "同じメールでログインすると、クレジットは複数端末のアカウントで利用できます。",
+    scanProName: "Atelier Pro · 1年目",
+    scanProCopy: "無料スキャン無制限 + グレートディール・ボールト + ジャパン・ディール + 週次お宝。",
+    scanProPer: "最初の12か月、その後 月 $12",
+    scanProCta: "無制限にする — {price}",
+    scanProNote: "いつでも解約可能 · Stripe の安全な決済",
+    scanOfferRecommended: "最もお得",
+    scanBonusTitle: "まだログインしていませんか？",
+    scanBonusCta: "Google でログインして無料スキャン +2 回",
+    scanModalFine: "単発パックまたは月額会員 — Stripe で安全に処理されます。価格は米ドル。",
+    scanExhaustedMsg: "無料スキャンは終了しました。下のパックを選んで続けてください。"
   },
   ko: {
     tagline: "럭셔리 리셀 시세 인텔리전스",
@@ -2829,7 +3130,35 @@ const I18N = {
     jpBandMeta: "관세 계산기 · 2026년 12월 미국 기준가",
     jpBandCta: "일본 특가 보기 →",
     jpBandFine: "제휴 링크 · 가격 기준일 뿐 정품 감정 서비스나 통관 조언이 아닙니다.",
-    footJapan: "일본 특가"
+    footJapan: "일본 특가",
+    scanPillPro: "Pro · 무제한 스캔",
+    scanPillFree: "무료 스캔 {n}회 남음",
+    scanPillOne: "무료 스캔 1회 남음",
+    scanPillPaid: "스캔 {n}회 남음",
+    scanPillMixed: "무료 {free}회 + 크레딧 {paid}회",
+    scanPillNone: "스캔 0회 남음 — 충전하기",
+    scanTopup: "스캔 충전",
+    scanBonusHint: "Google로 로그인 · 무료 +2회",
+    scanBonusApplied: "보너스 해제 — 무료 스캔 +2회 추가",
+    scanModalEyebrow: "1년 얼리버드 론칭 특가",
+    scanModalTitle: "무료 스캔을 모두 사용했습니다.",
+    scanModalSub: "스캔을 건너뛸 때마다 너무 싸게 팔거나 비싸게 살 위험이 생깁니다. $9.99와 월 $12로 돌아가기 전에 1년 얼리버드 가격을 지금 잠그세요.",
+    scanOfferBadge: "1년 얼리버드 · 50% 할인",
+    scanPackName: "10회 스캔 팩",
+    scanPackOnce: "일회 결제",
+    scanPackCopy: "실시간 사진 스캔 10회 — 회당 약 $0.50, 모델·예상 연도·리세일 가치·순수령액 포함.",
+    scanPackCta: "10회 스캔 받기 — {price}",
+    scanPackNote: "같은 이메일로 로그인하면 크레딧이 모든 기기의 계정에 유지됩니다.",
+    scanProName: "Atelier Pro · 1년 차",
+    scanProCopy: "무제한 스캔 + 특가 보관함 + 일본 특가 + 주간 매물.",
+    scanProPer: "첫 12개월, 이후 월 $12",
+    scanProCta: "무제한으로 전환 — {price}",
+    scanProNote: "언제든 해지 · Stripe 보안 결제",
+    scanOfferRecommended: "최고의 가성비",
+    scanBonusTitle: "아직 로그인하지 않으셨나요?",
+    scanBonusCta: "Google로 로그인하고 무료 스캔 +2회 받기",
+    scanModalFine: "일회 팩 또는 월간 멤버십 — Stripe가 안전하게 처리합니다. 가격은 미국 달러 기준.",
+    scanExhaustedMsg: "무료 스캔을 다 썼습니다. 아래 팩을 선택해 계속 스캔하세요."
   },
   ar: {
     tagline: "ذكاء إعادة بيع الفخامة",
@@ -3050,7 +3379,35 @@ const I18N = {
     jpBandMeta: "حاسبة الرسوم · معايير أمريكية ديسمبر 2026",
     jpBandCta: "شاهد عروض اليابان ←",
     jpBandFine: "روابط تابعة · مؤشرات أسعار فقط، ليست خدمة مصادقة ولا استشارة جمركية.",
-    footJapan: "عروض اليابان"
+    footJapan: "عروض اليابان",
+    scanPillPro: "Pro · عمليات مسح غير محدودة",
+    scanPillFree: "باقٍ {n} عمليات مسح مجانية",
+    scanPillOne: "باقية عملية مسح مجانية واحدة",
+    scanPillPaid: "باقٍ {n} عملية مسح",
+    scanPillMixed: "{free} مجانية + {paid} رصيد",
+    scanPillNone: "لا عمليات مسح متبقية — اشحن الآن",
+    scanTopup: "شحن عمليات المسح",
+    scanBonusHint: "سجّل الدخول عبر Google · +2 عملية مسح مجانية",
+    scanBonusApplied: "تم تفعيل المكافأة — أُضيفت +2 عملية مسح مجانية",
+    scanModalEyebrow: "عرض الإطلاق المبكر لمدة سنة",
+    scanModalTitle: "لقد استنفدت عمليات المسح المجانية.",
+    scanModalSub: "كل عملية مسح تتخطاها هي قطعة قد تبيعها بأقل من قيمتها أو تدفع فيها أكثر. احجز سعر الإطلاق المبكر لمدة سنة قبل أن يعود إلى 9.99 $ و12 $/شهر.",
+    scanOfferBadge: "إطلاق مبكر سنة · خصم 50%",
+    scanPackName: "حزمة 10 عمليات مسح",
+    scanPackOnce: "دفعة واحدة",
+    scanPackCopy: "10 عمليات مسح فوري للصور — نحو 0.50 $ لكل عملية، مع الطراز والسنة المحتملة وقيمة إعادة البيع وصافي العائد.",
+    scanPackCta: "احصل على 10 عمليات مسح — {price}",
+    scanPackNote: "يبقى الرصيد في حسابك على جميع الأجهزة عند تسجيل الدخول بالبريد نفسه.",
+    scanProName: "Atelier Pro · السنة الأولى",
+    scanProCopy: "مسح غير محدود + خزنة أفضل العروض + عروض اليابان + فرص الأسبوع.",
+    scanProPer: "أول 12 شهراً، ثم 12 $/شهر",
+    scanProCta: "انتقل إلى غير المحدود — {price}",
+    scanProNote: "إلغاء في أي وقت · دفع آمن عبر Stripe",
+    scanOfferRecommended: "الأفضل قيمة",
+    scanBonusTitle: "لم تسجّل الدخول بعد؟",
+    scanBonusCta: "سجّل الدخول عبر Google واحصل على +2 عملية مسح مجانية",
+    scanModalFine: "حزمة دفعة واحدة أو عضوية شهرية — تتم معالجتها بأمان عبر Stripe. الأسعار بالدولار الأمريكي.",
+    scanExhaustedMsg: "لقد استخدمت عمليات المسح المجانية. اختر حزمة أدناه لمتابعة المسح."
   }
 };
 
@@ -3172,6 +3529,7 @@ function refreshLocalizedChrome() {
     renderPayouts(adjustedRecUsd());
     updateDealVerdict();
   }
+  renderScanCreditsPill();
 }
 
 /* ── Atelier Noir theme ── */
@@ -3531,6 +3889,7 @@ async function initAuth() {
         renderHistory();
       }
       refreshLocalizedChrome();
+      refreshScanStatus();  // signing in unlocks +2 bonus free scans
     };
 
     authBtn.addEventListener("click", async () => {
@@ -3658,6 +4017,191 @@ function renderHistory() {
 }
 renderHistory();
 initAuth();
+
+/* ── Scanner credits & 1-Year Early-Bird paywall ──
+   Every visitor gets 3 free live photo scans (+2 bonus when signed in with
+   Google). Past that, the paywall offers the 10-Scan Pack ($4.99 one-time,
+   regular $9.99) or Atelier Pro Year 1 ($6/mo, regular $12/mo, Unlimited
+   scans + Great Deals Vault + Japan Deals + Weekly Alerts). The signed,
+   HTTP-only av_scan_token cookie carries the allowance between visits. */
+var scanCredits = { freeRemaining: 3, paidCredits: 0, totalRemaining: 3, isPro: false, bonusUnlocked: false, freeGranted: 3, freeUsed: 0, scanCheckoutRef: "" };
+var scanOfferCfg = {
+  scanPackCheckoutUrl: "",
+  proEarlyBirdCheckoutUrl: "",
+  proCheckoutUrl: "",
+  scanPackPrice: "$4.99",
+  scanPackRegPrice: "$9.99",
+  proEarlyBirdPrice: "$6/mo",
+  proEarlyBirdRegPrice: "$12/mo",
+  scanPackCredits: 10
+};
+
+function scanDict() { return I18N[currentLang] || I18N.en; }
+
+function applyScanCredits(data) {
+  if (!data) return;
+  ["freeRemaining", "paidCredits", "totalRemaining", "freeGranted", "freeUsed"].forEach(k => {
+    if (typeof data[k] === "number") scanCredits[k] = data[k];
+  });
+  if (typeof data.isPro === "boolean") scanCredits.isPro = data.isPro;
+  if (typeof data.bonusUnlocked === "boolean") scanCredits.bonusUnlocked = data.bonusUnlocked;
+  if (data.scanCheckoutRef) scanCredits.scanCheckoutRef = data.scanCheckoutRef;
+  renderScanCreditsPill();
+}
+
+function renderScanCreditsPill() {
+  var pill = document.getElementById("scanCreditsPill");
+  if (!pill || !scanCredits) return;
+  var txt = document.getElementById("scanCreditsText");
+  var topup = document.getElementById("scanTopupBtn");
+  var bonusBtn = document.getElementById("scanBonusBtn");
+  if (!txt) return;
+  var d = scanDict();
+  var label;
+  if (scanCredits.isPro) {
+    label = d.scanPillPro || "Pro · Unlimited scans";
+  } else if (scanCredits.totalRemaining <= 0) {
+    label = d.scanPillNone || "0 scans left — top up";
+  } else if (scanCredits.freeRemaining === 1 && scanCredits.paidCredits <= 0) {
+    label = d.scanPillOne || "1 free scan left";
+  } else if (scanCredits.freeRemaining > 0 && scanCredits.paidCredits <= 0) {
+    label = fillCopy(d.scanPillFree, "{n} free scans left", { n: scanCredits.freeRemaining });
+  } else if (scanCredits.freeRemaining <= 0) {
+    label = fillCopy(d.scanPillPaid, "{n} scans left", { n: scanCredits.paidCredits });
+  } else {
+    label = fillCopy(d.scanPillMixed, "{free} free + {paid} credits", { free: scanCredits.freeRemaining, paid: scanCredits.paidCredits });
+  }
+  txt.textContent = label;
+  pill.classList.toggle("exhausted", !scanCredits.isPro && scanCredits.totalRemaining <= 0);
+  pill.classList.toggle("pro", !!scanCredits.isPro);
+  if (topup) topup.style.display = scanCredits.isPro ? "none" : "";
+  if (bonusBtn) bonusBtn.hidden = !!(scanCredits.isPro || scanCredits.bonusUnlocked || !sbClient);
+  renderScanPaywall();
+}
+
+function buildScanCheckoutHref(base, email) {
+  if (!base || !/^https?:/i.test(base)) return base || "";
+  try {
+    var url = new URL(base);
+    if (scanCredits.scanCheckoutRef && !url.searchParams.get("client_reference_id")) {
+      url.searchParams.set("client_reference_id", scanCredits.scanCheckoutRef);
+    }
+    if (email && !url.searchParams.get("prefilled_email")) {
+      url.searchParams.set("prefilled_email", email);
+    }
+    return url.toString();
+  } catch (e) { return base; }
+}
+
+function renderScanPaywall() {
+  if (!scanOfferCfg || !scanCredits) return;
+  var d = scanDict();
+  var email = (typeof sbUser !== "undefined" && sbUser && sbUser.email) ? sbUser.email : "";
+  var packPrice = scanOfferCfg.scanPackPrice || "$4.99";
+  var proPrice = scanOfferCfg.proEarlyBirdPrice || "$6/mo";
+  var packReg = document.getElementById("pwPackReg");
+  var packPriceEl = document.getElementById("pwPackPrice");
+  var proReg = document.getElementById("pwProReg");
+  var proPriceEl = document.getElementById("pwProPrice");
+  if (packReg) packReg.textContent = scanOfferCfg.scanPackRegPrice || "$9.99";
+  if (packPriceEl) packPriceEl.textContent = packPrice;
+  if (proReg) proReg.textContent = scanOfferCfg.proEarlyBirdRegPrice || "$12/mo";
+  if (proPriceEl) proPriceEl.textContent = proPrice;
+  var packCta = document.getElementById("scanPackCta");
+  var proCta = document.getElementById("scanProCta");
+  if (packCta) {
+    packCta.textContent = fillCopy(d.scanPackCta, "Get 10 scans — {price}", { price: packPrice });
+    packCta.href = buildScanCheckoutHref(scanOfferCfg.scanPackCheckoutUrl || "", email);
+    packCta.target = /^https?:/i.test(packCta.href) ? "_blank" : "_self";
+    packCta.rel = "noopener";
+  }
+  if (proCta) {
+    proCta.textContent = fillCopy(d.scanProCta, "Go Unlimited — {price}", { price: proPrice });
+    proCta.href = buildScanCheckoutHref(scanOfferCfg.proEarlyBirdCheckoutUrl || scanOfferCfg.proCheckoutUrl || "", email);
+    proCta.target = /^https?:/i.test(proCta.href) ? "_blank" : "_self";
+    proCta.rel = "noopener";
+  }
+  var bonusBox = document.getElementById("scanBonusBox");
+  if (bonusBox) bonusBox.style.display = (scanCredits.bonusUnlocked || scanCredits.isPro || !sbClient) ? "none" : "flex";
+  var bonusCta = document.getElementById("scanBonusCta");
+  if (bonusCta) bonusCta.textContent = d.scanBonusCta || "Sign in with Google for +2 bonus scans";
+}
+
+function openScanPaywall() {
+  renderScanPaywall();
+  var modal = document.getElementById("scanPaywall");
+  if (!modal) return;
+  modal.style.display = "flex";
+  document.body.style.overflow = "hidden";
+  var closeBtn = document.getElementById("scanPaywallClose");
+  if (closeBtn && closeBtn.focus) { try { closeBtn.focus(); } catch (e) {} }
+}
+
+function closeScanPaywall() {
+  var modal = document.getElementById("scanPaywall");
+  if (!modal) return;
+  modal.style.display = "none";
+  document.body.style.overflow = "";
+}
+
+async function refreshScanStatus() {
+  try {
+    var res = await fetch("/api/scan/status", {
+      headers: gdAuthHeaders({ "Accept": "application/json" }),
+      credentials: "same-origin"
+    });
+    if (!res.ok) return;
+    applyScanCredits(await res.json());
+  } catch (e) {}
+}
+
+async function initScanCredits() {
+  try {
+    var res = await fetch("/api/public-config", {
+      headers: gdAuthHeaders({ "Accept": "application/json" }),
+      credentials: "same-origin"
+    });
+    if (!res.ok) return;
+    var cfg = await res.json();
+    ["scanPackCheckoutUrl", "proEarlyBirdCheckoutUrl", "proCheckoutUrl", "scanPackPrice",
+     "scanPackRegPrice", "proEarlyBirdPrice", "proEarlyBirdRegPrice"].forEach(function (k) {
+      if (cfg[k]) scanOfferCfg[k] = cfg[k];
+    });
+    if (typeof cfg.scanPackCredits === "number") scanOfferCfg.scanPackCredits = cfg.scanPackCredits;
+    applyScanCredits(cfg);
+  } catch (e) {}
+}
+
+(function wireScanPaywall() {
+  var pill = document.getElementById("scanCreditsPill");
+  var topup = document.getElementById("scanTopupBtn");
+  var closeBtn = document.getElementById("scanPaywallClose");
+  var modal = document.getElementById("scanPaywall");
+  var bonusBtn = document.getElementById("scanBonusBtn");
+  var bonusCta = document.getElementById("scanBonusCta");
+  var proCta = document.getElementById("scanProCta");
+  if (pill) pill.addEventListener("click", openScanPaywall);
+  if (topup) topup.addEventListener("click", openScanPaywall);
+  if (closeBtn) closeBtn.addEventListener("click", closeScanPaywall);
+  if (modal) modal.addEventListener("click", function (e) { if (e.target === modal) closeScanPaywall(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeScanPaywall(); });
+  function startGoogleSignIn() {
+    if (!sbClient) return;
+    sbClient.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + "/" } });
+  }
+  if (bonusBtn) bonusBtn.addEventListener("click", startGoogleSignIn);
+  if (bonusCta) bonusCta.addEventListener("click", startGoogleSignIn);
+  if (proCta) proCta.addEventListener("click", function () {
+    if (!/^https?:/i.test(proCta.getAttribute("href") || "")) return;
+    trackEvent("click_pro_checkout", { source: "scan_paywall", product: "atelier_pro_year1", value: 6, currency: "USD" });
+  });
+  // A purchase completes in the Stripe tab; refresh the pill when the reader returns.
+  window.addEventListener("focus", function () { refreshScanStatus(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") refreshScanStatus();
+  });
+})();
+initScanCredits();
 
 function computeArchetype(item) {
   const retail = parseMoney(item.avg_retail_price);
@@ -4044,12 +4588,19 @@ scanBtn.addEventListener("click", async () => {
     const fd = new FormData();
     fd.append("image", resized, "piece.jpg");
     fd.append("lang", currentLang);
-    const res = await fetch("/api/scan", { method: "POST", body: fd });
+    const res = await fetch("/api/scan", { method: "POST", body: fd, headers: gdAuthHeaders(), credentials: "same-origin" });
     const raw = await res.text();
     let data;
     try { data = JSON.parse(raw); }
     catch { throw new Error(`Server returned ${res.status}. Try once more in 10s.`); }
+    if (res.status === 402 && data.code === "scan_credits_exhausted") {
+      applyScanCredits(data);
+      statusEl.textContent = (I18N[currentLang] || I18N.en).scanExhaustedMsg || "Your free scans are used. Pick a pack below to keep scanning.";
+      openScanPaywall();
+      return;
+    }
     if (!res.ok) throw new Error(data.error || `Scan failed (${res.status})`);
+    applyScanCredits(data.scanStatus || data);
 
     data.thumb = thumb;
     renderScanResult(data);

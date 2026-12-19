@@ -6,6 +6,8 @@ import json
 import math
 import os
 import re
+import secrets
+import tempfile
 import threading
 import time
 import unicodedata
@@ -521,12 +523,13 @@ def privacy():
         <title>Privacy Policy — Atelier Valuate</title></head>
         <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
         <h1>Privacy Policy</h1>
-        <p><strong>Last updated:</strong> December 18, 2026</p>
+        <p><strong>Last updated:</strong> December 19, 2026</p>
         <p>Atelier Valuate is an independent price-benchmarking website at <a href="https://ateliervaluate.com/">ateliervaluate.com</a>. This policy explains what data we process, why, who processes it, and how to ask for access or deletion. We do not sell your personal information.</p>
         <p><strong>Uploaded photos &amp; AI valuation:</strong> Photos you upload or photograph are sent securely to OpenAI's API solely to identify the luxury model and estimate market pricing; they are not sold to third parties and are not used for authentication. Recent valuations are stored in your browser's local storage unless you sign in to save them to your account.</p>
         <p><strong>Advertising &amp; Cookies (Google AdSense):</strong> Third-party vendors, including Google, use cookies to serve ads based on prior visits to this or other websites. You may opt out of personalized advertising at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> or <a href="https://optout.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>. Google's handling of advertising data is described in <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. Outbound affiliate links (including eBay Partner Network and Sovrn Commerce) may also set referral cookies when clicked.</p>
         <p><strong>Analytics:</strong> Atelier Valuate uses Google Analytics (Google Tag Manager container GTM-565BJ8TZ, measurement ID G-KGMF5346YJ) to understand how the site is used. Google Analytics sets first-party cookies (<code>_ga</code> and <code>_ga_*</code>) that help us measure aggregate traffic, page views, and general usage patterns; we do not use them to identify you personally. The usage data these cookies collect is processed by Google as our analytics provider under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. You can opt out of Google Analytics across all websites by installing Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Analytics Opt-out Browser Add-on</a>.</p>
-        <p><strong>Payments (Stripe):</strong> Paid products — the 2027 Resale Field Guide ($19 one-time), Atelier Pro ($12/month subscription), Deals Under $1,000 ($1.99/month Early Bird or $9.99/month regular subscription) and the Weekly Undervalued Finds Email Alert ($4.99/month subscription) — are processed by Stripe through its secure checkout. Stripe receives your payment details and email address; we never see or store your full card number. Stripe's handling of your data is governed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener">Stripe's Privacy Policy</a>.</p>
+        <p><strong>Payments (Stripe):</strong> Paid products — the 2027 Resale Field Guide ($19 one-time), Atelier Pro ($12/month subscription), Atelier Pro Year 1 Early-Bird ($6/month for the first 12 months), the 10-Scan Pack ($4.99 one-time), Deals Under $1,000 ($1.99/month Early Bird or $9.99/month regular subscription) and the Weekly Undervalued Finds Email Alert ($4.99/month subscription) — are processed by Stripe through its secure checkout. Stripe receives your payment details and email address; we never see or store your full card number. Stripe's handling of your data is governed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener">Stripe's Privacy Policy</a>.</p>
+        <p><strong>Free scan allowance &amp; credits:</strong> To count your 3 free scans (plus 2 bonus free scans when you sign in) and any 10-Scan Pack credits or Pro access tied to your purchase, the site sets a signed, HTTP-only first-party cookie (<code>av_scan_token</code>) and keeps a record in our Supabase <code>scanner_credits</code> store with a random token hash, your scan count, credit balance and — if you sign in or buy — your email address and Stripe customer/subscription identifiers. It is used only to meter scans, deliver purchased credits and activate Pro, and is deleted on request.</p>
         <p><strong>Weekly Undervalued Finds Email Alert (email delivery via Resend):</strong> If you subscribe to the $4.99/month Weekly Undervalued Finds Email Alert, we store your email address, subscription status and Stripe customer/subscription identifiers so we can send the Monday digest. Emails are delivered through <a href="https://resend.com" target="_blank" rel="noopener">Resend</a>, which receives your email address solely to deliver the message. Every email includes a signed 1-click unsubscribe link (with a matching one-click list-unsubscribe header); one click stops the weekly email immediately, and you can also cancel the subscription anytime by emailing <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a>. You can ask us to delete your subscriber record at any time.</p>
         <p><strong>Google Sign-In &amp; Saved History:</strong> If you choose to sign in with Google (powered by Supabase Auth), we store your email/user ID and the valuations you save so you can access your history across devices. You can delete any saved valuation at any time.</p>
         <p><strong>Third-party links:</strong> Marketplace, affiliate and independent authentication links (for example eBay, Vestiaire Collective, The RealReal, Fashionphile, Chrono24, LegitGrails and Real Authentication) lead to sites we do not control; their privacy practices are governed by their own policies.</p>
@@ -546,14 +549,14 @@ def terms():
         <title>Terms & Disclaimer — Atelier Valuate</title></head>
         <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
         <h1>Terms &amp; Disclaimer</h1>
-        <p><strong>Last updated:</strong> December 18, 2026</p>
+        <p><strong>Last updated:</strong> December 19, 2026</p>
         <p>By using Atelier Valuate (ateliervaluate.com) you agree to these terms. If you do not agree, please do not use the site.</p>
         <p><strong>Automated estimates only:</strong> Valuations, model identifications, production year estimates, price benchmarks and payout calculations are automated market estimates for informational and educational purposes only. They are not a formal appraisal, an offer, or a guarantee of value or accuracy, and actual offers move with condition, completeness, colour and market timing. Prices are shown in US dollars for the December 2026 US market unless stated otherwise.</p>
         <p><strong>Not an authentication service:</strong> Atelier Valuate provides automated market-price benchmarks and educational resale reference only. It is not an authentication service, does not verify authenticity, and does not issue certificates, authentication opinions or appraisals. It gives no warranty and accepts no liability for any buying or selling decision.</p>
         <p><strong>Inspection Checklists &amp; Authentication:</strong> Any "What to Inspect" or pre-purchase checklist on this site is informational and educational only. It is not an authentication certificate, authentication opinion, appraisal, or warranty, and no result from this site should be read as confirming or denying that an item is genuine. Independent authentication and inspection are performed solely by third-party providers, including independent specialist authenticators. Atelier Valuate does not perform authentication, does not employ authenticators, and does not act as an intermediary for any authentication provider; any arrangement you make with a third-party authenticator is solely between you and that provider, on that provider's own terms and prices.</p>
         <p><strong>Trademarks &amp; Independence:</strong> All luxury brand names, product names, model names and marketplace names (including Hermès, Birkin, Kelly, Chanel, Cartier, Rolex, Louis Vuitton, Vestiaire Collective, Fashionphile, The RealReal, eBay, and Chrono24) are trademarks of their respective owners and are used for identification and editorial reference only. Links to independent authentication services such as LegitGrails and Real Authentication are provided for convenience only and are not an endorsement. Atelier Valuate is an independent price-benchmarking tool and is not affiliated with, endorsed by, sponsored by, or officially connected to any brand, resale platform, or authentication provider.</p>
         <p><strong>FTC Affiliate Disclosure:</strong> As an eBay Partner, Sovrn Commerce affiliate and affiliate publisher, Atelier Valuate may earn a commission or referral fee from qualifying purchases made through outbound marketplace and partner links (for example eBay, Vestiaire Collective, The RealReal, Fashionphile, Chrono24, Sotheby's, LegitGrails and Real Authentication) at no extra cost to you. Including a marketplace link does not imply sponsorship, affiliation, or endorsement by that platform.</p>
-        <p><strong>Billing, cancellation &amp; refunds:</strong> Payments are processed securely by Stripe. <em>Atelier Pro</em> is a recurring subscription of $12 per month (the EARLY75 promotion is $3 for the first month, then $12 per month) that renews automatically until canceled. <em>Deals Under $1,000</em> is a recurring subscription of $1.99 per month during the Early Bird Sale (regular $9.99 per month) that renews automatically until canceled. You can cancel either subscription at any time by emailing <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> from the address used at checkout; cancellation stops future renewals and paid access continues through the end of the billing period you already paid for. <em>Weekly Undervalued Finds Email Alert</em> is a recurring subscription of $4.99 per month ($4.99/mo) that renews automatically until canceled; you can cancel it at any time with the 1-click unsubscribe link in every email or by emailing hello@ateliervaluate.com, and cancellation stops future renewals while email access continues through the end of the billing period you already paid for. <em>The 2027 Resale Field Guide</em> is a one-time purchase of $19 ($4.75 with EARLY75) for a single digital PDF download; it is not a subscription. Promotional prices apply only as stated and later renewals use the regular price. If you were charged in error, did not receive the download, or are not satisfied, email hello@ateliervaluate.com within 14 days of the charge and we will review your request and, where appropriate, issue a refund to the original payment method through Stripe. Nothing in this section limits any non-waivable rights you have under applicable consumer law.</p>
+        <p><strong>Billing, cancellation &amp; refunds:</strong> Payments are processed securely by Stripe. <em>Free scans:</em> every visitor gets 3 free live photo scans (signing in adds 2 bonus free scans); the three static sample pieces are free and unlimited. <em>Atelier Pro</em> is a recurring subscription of $12 per month (the EARLY75 promotion is $3 for the first month, then $12 per month) that renews automatically until canceled. <em>Atelier Pro Year 1 (1-Year Early-Bird)</em> is a recurring subscription of $6 per month for the first 12 months (regular $12 per month thereafter) that renews automatically until canceled and includes unlimited scans. <em>10-Scan Pack</em> is a one-time purchase of $4.99 for 10 live photo scans (regular $9.99); it is not a subscription. <em>Deals Under $1,000</em> is a recurring subscription of $1.99 per month during the Early Bird Sale (regular $9.99 per month) that renews automatically until canceled. You can cancel either subscription at any time by emailing <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> from the address used at checkout; cancellation stops future renewals and paid access continues through the end of the billing period you already paid for. <em>Weekly Undervalued Finds Email Alert</em> is a recurring subscription of $4.99 per month ($4.99/mo) that renews automatically until canceled; you can cancel it at any time with the 1-click unsubscribe link in every email or by emailing hello@ateliervaluate.com, and cancellation stops future renewals while email access continues through the end of the billing period you already paid for. <em>The 2027 Resale Field Guide</em> is a one-time purchase of $19 ($4.75 with EARLY75) for a single digital PDF download; it is not a subscription. Promotional prices apply only as stated and later renewals use the regular price. If you were charged in error, did not receive the download, or are not satisfied, email hello@ateliervaluate.com within 14 days of the charge and we will review your request and, where appropriate, issue a refund to the original payment method through Stripe. Nothing in this section limits any non-waivable rights you have under applicable consumer law.</p>
         <p><strong>No warranty; limitation of liability:</strong> The site and all content are provided "as is" and "as available" without warranties of any kind, express or implied, to the fullest extent permitted by law. To the fullest extent permitted by law, Atelier Valuate and its owner are not liable for any indirect, incidental, special or consequential damages, or for any loss arising from your reliance on a valuation, benchmark, checklist or third-party link — including any purchase or sale decision, lost profit or loss of value. Where liability cannot be excluded, our total liability for any claim relating to the service is limited to the amount you paid Atelier Valuate in the 12 months before the claim.</p>
         <p><strong>Acceptable use:</strong> You may not scrape, overload, reverse-engineer, or use the site to infringe intellectual property or to misrepresent a valuation as an authentication or official appraisal.</p>
         <p><strong>Changes:</strong> We may update these terms; the "Last updated" date above will change and continued use of the site means you accept the updated terms.</p>
@@ -2965,6 +2968,21 @@ def stripe_webhook():
     plan_marker = str(meta.get("plan") or meta.get("tier") or "").strip().lower()
     is_deals_1k = plan_marker in DEALS_1K_PLAN_NAMES
     is_weekly_alerts = _weekly_alerts_event_match(meta, obj)
+    scan_checkout_ref = str(
+        obj.get("client_reference_id") or meta.get("checkout_ref") or meta.get("scan_ref") or ""
+    ).strip()
+    amount_total_cents = _truthy_cents(obj.get("amount_total"))
+    amount_subtotal_cents = _truthy_cents(obj.get("amount_subtotal"))
+    currency = str(obj.get("currency") or "").strip().lower()
+    is_scan_pack = bool(
+        plan_marker in SCAN_PACK_PLAN_NAMES
+        or (
+            etype == "checkout.session.completed"
+            and obj.get("mode") == "payment"
+            and currency in ("", "usd")
+            and SCAN_PACK_PRICE_CENTS in (amount_total_cents, amount_subtotal_cents)
+        )
+    )
 
     updated = False
     if is_weekly_alerts:
@@ -3007,24 +3025,87 @@ def stripe_webhook():
         return jsonify(received=True, event=etype, updated=updated, plan="weekly_alerts")
 
     if etype == "checkout.session.completed":
+        if is_scan_pack:
+            # 10-Scan Pack: $4.99 one-time (regular $9.99). Credit +10 scans to
+            # the buyer's signed scan record (client_reference_id) or email.
+            updated = False
+            if email or scan_checkout_ref:
+                updated = scanner_credit_add_scans(
+                    email, SCAN_PACK_CREDITS,
+                    checkout_ref=scan_checkout_ref,
+                    stripe_customer_id=str(obj.get("customer") or ""),
+                )
+            return jsonify(received=True, event=etype, updated=updated, plan="scan_pack")
         if obj.get("mode") == "subscription" and email:
+            customer_id = str(obj.get("customer") or "").strip()
+            sub_field = obj.get("subscription")
+            subscription_id = (
+                sub_field if isinstance(sub_field, str) else ""
+            ).strip() or str(obj.get("id") or "").strip()
             if is_deals_1k:
                 updated = _set_supabase_user_deals_1k(email, True)
             else:
-                updated = _set_supabase_user_pro(email, True)
+                sb_updated = _set_supabase_user_pro(email, True)
+                credits_updated = scanner_record_pro(
+                    email, True,
+                    checkout_ref=scan_checkout_ref,
+                    stripe_customer_id=customer_id,
+                    stripe_subscription_id=subscription_id,
+                    source="stripe_webhook",
+                )
+                updated = bool(sb_updated or credits_updated)
+                _pro_verdict_cache.clear()
     elif etype in {"customer.subscription.updated", "customer.subscription.created"}:
         active = obj.get("status") in {"active", "trialing"}
+        customer_id = str(obj.get("customer") or "").strip()
+        subscription_id = str(obj.get("id") or "").strip()
         if email:
             if is_deals_1k:
                 updated = _set_supabase_user_deals_1k(email, active)
             else:
-                updated = _set_supabase_user_pro(email, active)
+                sb_updated = _set_supabase_user_pro(email, active)
+                credits_updated = scanner_record_pro(
+                    email, active,
+                    stripe_customer_id=customer_id,
+                    stripe_subscription_id=subscription_id,
+                    source="stripe_subscription",
+                )
+                updated = bool(sb_updated or credits_updated)
+                _pro_verdict_cache.clear()
+        elif not is_deals_1k:
+            # No email on the subscription event: resolve the record by its
+            # Stripe ids so an activation or cancellation still lands.
+            rec = (_scanner_find_by_stripe("stripe_subscription_id", subscription_id)
+                   or _scanner_find_by_stripe("stripe_customer_id", customer_id))
+            if rec is not None:
+                rec["is_pro"] = bool(active)
+                rec["pro_source"] = "stripe_subscription" if active else ""
+                updated = _scanner_save(rec)
+                _pro_verdict_cache.clear()
     elif etype == "customer.subscription.deleted":
+        customer_id = str(obj.get("customer") or "").strip()
+        subscription_id = str(obj.get("id") or "").strip()
         if email:
             if is_deals_1k:
                 updated = _set_supabase_user_deals_1k(email, False)
             else:
-                updated = _set_supabase_user_pro(email, False)
+                sb_updated = _set_supabase_user_pro(email, False)
+                credits_updated = scanner_record_pro(
+                    email, False,
+                    stripe_customer_id=customer_id,
+                    stripe_subscription_id=subscription_id,
+                    source="stripe_subscription_deleted",
+                )
+                updated = bool(sb_updated or credits_updated)
+                _pro_verdict_cache.clear()
+        elif not is_deals_1k:
+            rec = (_scanner_find_by_stripe("stripe_subscription_id", subscription_id)
+                   or _scanner_find_by_stripe("stripe_customer_id", customer_id))
+            if rec is not None:
+                rec["is_pro"] = False
+                rec["pro_source"] = ""
+                updated = _scanner_save(rec)
+                _pro_verdict_cache.clear()
 
     return jsonify(received=True, event=etype, updated=updated)
 
@@ -3080,7 +3161,8 @@ def sitemap():
 
 @app.get("/api/public-config")
 def public_config():
-    return jsonify(
+    scan_status, _record, _token, issue_token, _is_pro, _email, _source = _scan_request_state()
+    payload = dict(
         supabaseUrl="".join(os.environ.get("SUPABASE_URL", "").split()),
         supabaseAnonKey="".join(os.environ.get("SUPABASE_ANON_KEY", "").split()),
         guideCheckoutUrl=guide_checkout_url(),
@@ -3114,7 +3196,34 @@ def public_config():
         weeklyAlertsCheckoutReady=weekly_alerts_checkout_ready(),
         weeklyAlertsItemsMin=WEEKLY_ALERTS_MIN_ITEMS,
         weeklyAlertsItemsMax=WEEKLY_ALERTS_MAX_ITEMS,
+        # Scanner credits & 1-Year Early-Bird Sale
+        freeScans=SCAN_FREE_SCANS,
+        bonusScans=SCAN_BONUS_SCANS,
+        scanPackCredits=SCAN_PACK_CREDITS,
+        scanPackPrice=SCAN_PACK_PRICE,
+        scanPackRegPrice=SCAN_PACK_REG_PRICE,
+        scanPackCheckoutUrl=scan_pack_checkout_href(),
+        scanPackCheckoutReady=bool(scan_pack_checkout_url()),
+        scanPackCheckoutSource=scan_pack_checkout_source(),
+        proEarlyBirdPrice=PRO_EARLY_BIRD_PRICE,
+        proEarlyBirdRegPrice=PRO_EARLY_BIRD_REG_PRICE,
+        proEarlyBirdCheckoutUrl=pro_early_bird_checkout_href(),
+        proEarlyBirdCheckoutReady=bool(pro_early_bird_checkout_url()),
+        proEarlyBirdCheckoutSource=pro_early_bird_checkout_source(),
     )
+    payload.update(scan_status)
+    response = jsonify(payload)
+    response.headers["Cache-Control"] = "private, no-store"
+    return _attach_scan_cookie(response, issue_token)
+
+
+@app.get("/api/scan/status")
+def scan_status():
+    """Remaining free scans, purchased credits, and Pro for this visitor."""
+    status, _record, _token, issue_token, _is_pro, _email, _source = _scan_request_state()
+    response = jsonify(status)
+    response.headers["Cache-Control"] = "private, no-store"
+    return _attach_scan_cookie(response, issue_token)
 
 
 # ---------------------------------------------------------------------------
@@ -3267,9 +3376,21 @@ def scan():
     if not file:
         return jsonify(error="No image uploaded"), 400
 
+    # Scanner credits: gate before any OpenAI spend; a credit is only charged
+    # after a successful valuation (HTTP 200). Pro bypasses the allowance.
+    status, record, _scan_tok, issue_token, pro_effective, _scan_email, _scan_src = (
+        _scan_request_state()
+    )
+    if not pro_effective and status["totalRemaining"] <= 0:
+        response = jsonify(_scan_credits_exhausted_payload(status))
+        response.status_code = 402
+        response.headers["Cache-Control"] = "private, no-store"
+        return _attach_scan_cookie(response, issue_token)
+
     api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not api_key:
-        return jsonify(
+        status_after = _consume_scan_credit(record["id"], pro_effective)
+        demo_payload = dict(
             demo=True,
             brand="Cartier",
             model="Panthère de Cartier Small (Two-Tone / Gold)",
@@ -3304,6 +3425,11 @@ def scan():
                 },
             ],
         )
+        demo_payload.update(status_after)
+        demo_payload["scanStatus"] = status_after
+        response = jsonify(demo_payload)
+        response.headers["Cache-Control"] = "private, no-store"
+        return _attach_scan_cookie(response, issue_token)
 
     b64 = base64.b64encode(file.read()).decode("utf-8")
     mime = file.mimetype or "image/jpeg"
@@ -3374,7 +3500,13 @@ def scan():
         app.logger.warning("Vision: model returned %s instead of an object", type(data).__name__)
         return jsonify(error="Could not read the appraisal for this photo. Please try again."), 422
     data["demo"] = False
-    return jsonify(with_inspect_points(data))
+    status_after = _consume_scan_credit(record["id"], pro_effective)
+    out = with_inspect_points(data)
+    out.update(status_after)
+    out["scanStatus"] = status_after
+    response = jsonify(out)
+    response.headers["Cache-Control"] = "private, no-store"
+    return _attach_scan_cookie(response, issue_token)
 
 
 # ---------------------------------------------------------------------------
@@ -4482,6 +4614,579 @@ def _int_query_arg(name, default, low, high):
 
 
 # ---------------------------------------------------------------------------
+# Scanner credits & the 1-Year Early-Bird Sale
+#
+# Every visitor gets 3 free live photo scans. The three static sample pieces
+# stay free and unlimited ($0 API cost). The allowance rides on a signed,
+# HTTP-only cookie (`av_scan_token`) plus a server-side record, so clearing
+# the browser or opening a private tab does not reset the 3 free scans;
+# signing in with a verified Supabase account unlocks +2 bonus free scans
+# (the email-capture hook).
+#
+# Past the free allowance the reader can buy:
+#   - 10-Scan Pack: $4.99 one-time (regular $9.99), "1-Year Early Bird · 50% OFF"
+#   - Atelier Pro Year 1: $6/mo for the first 12 months (regular $12/mo),
+#     Unlimited scans + Great Deals Vault + Japan Deals + Weekly Alerts
+# SCAN_PACK_CHECKOUT_URL and PRO_EARLY_BIRD_CHECKOUT_URL hold the two Stripe
+# Payment Links. Unset, they fall back to PRO_CHECKOUT_URL, then to a mailto
+# so no CTA is ever a dead button. Records live in Supabase (`scanner_credits`,
+# service-role key) when configured, with a local JSON fallback for
+# development and tests (Render's free tier wipes local files on redeploy, so
+# Supabase is the durable store in production).
+# ---------------------------------------------------------------------------
+SCAN_FREE_SCANS = 3
+SCAN_BONUS_SCANS = 2
+SCAN_PACK_CREDITS = 10
+SCAN_PACK_PRICE = "$4.99"
+SCAN_PACK_REG_PRICE = "$9.99"
+SCAN_PACK_PRICE_CENTS = 499
+SCAN_PACK_PLAN_NAMES = frozenset({
+    "scan_pack", "scan-pack", "scan pack", "scanpack", "scan_credits",
+    "scan-credits", "10_scans", "10-scans", "scans",
+})
+PRO_EARLY_BIRD_PRICE = "$6/mo"
+PRO_EARLY_BIRD_REG_PRICE = "$12/mo"
+SCAN_NOTIFY_EMAIL = "hello@ateliervaluate.com"
+SCAN_PACK_NOTIFY_SUBJECT = "Atelier%20Valuate%20—%2010-Scan%20Pack%20(%244.99)"
+PRO_EARLY_BIRD_NOTIFY_SUBJECT = "Atelier%20Pro%20Year%201%20(%246%2Fmo%20Early%20Bird)"
+SCAN_TOKEN_COOKIE = "av_scan_token"
+SCAN_TOKEN_MAX_AGE = 365 * 24 * 3600
+SCANNER_CREDITS_TABLE = "scanner_credits"
+SCANNER_CREDITS_FILE_ENV = "SCANNER_CREDITS_FILE"
+
+_scanner_store_lock = threading.RLock()
+
+
+def _clean_checkout_url(name):
+    """An http(s) checkout link from the env, or '' (the href rule for CTAs)."""
+    url = _env_clean(name)
+    return url if url.startswith(("http://", "https://")) else ""
+
+
+def scan_pack_checkout_url():
+    """The configured $4.99 10-Scan Pack Payment Link, or ''."""
+    return _clean_checkout_url("SCAN_PACK_CHECKOUT_URL")
+
+
+def pro_early_bird_checkout_url():
+    """The configured $6/mo Year-1 Early-Bird Pro Payment Link, or ''."""
+    return _clean_checkout_url("PRO_EARLY_BIRD_CHECKOUT_URL")
+
+
+def scan_pack_checkout_source():
+    if scan_pack_checkout_url():
+        return "scan_pack"
+    if pro_checkout_url():
+        return "pro"
+    return "mailto"
+
+
+def pro_early_bird_checkout_source():
+    if pro_early_bird_checkout_url():
+        return "pro_early_bird"
+    if pro_checkout_url():
+        return "pro"
+    return "mailto"
+
+
+def scan_pack_checkout_href():
+    """Scan Pack CTA: its own link, else the Pro link, else a notify mailto."""
+    return scan_pack_checkout_url() or pro_checkout_url() or (
+        f"mailto:{SCAN_NOTIFY_EMAIL}?subject={SCAN_PACK_NOTIFY_SUBJECT}"
+    )
+
+
+def pro_early_bird_checkout_href():
+    """Year-1 Pro CTA: its own link, else the Pro link, else a notify mailto."""
+    return pro_early_bird_checkout_url() or pro_checkout_url() or (
+        f"mailto:{SCAN_NOTIFY_EMAIL}?subject={PRO_EARLY_BIRD_NOTIFY_SUBJECT}"
+    )
+
+
+# -- signed scan-token cookie -------------------------------------------------
+
+def _scan_token_secret():
+    for name in ("SCAN_TOKEN_SECRET", "GUIDE_DOWNLOAD_SECRET", "STRIPE_WEBHOOK_SECRET",
+                 "WEEKLY_ALERTS_SECRET", "CRON_SECRET"):
+        secret = _env_clean(name)
+        if secret:
+            return secret
+    return "atelier-valuate-scan-token-fallback-2026"
+
+
+def _scan_token_signature(token):
+    return hmac.new(_scan_token_secret().encode("utf-8"), token.encode("utf-8"),
+                    hashlib.sha256).hexdigest()[:32]
+
+
+def _new_scan_token():
+    return secrets.token_urlsafe(24)
+
+
+def _sign_scan_token(token):
+    return f"{token}.{_scan_token_signature(token)}"
+
+
+def _parse_scan_token(cookie_value):
+    """The raw token behind a valid `av_scan_token` cookie value, or ''."""
+    raw = (cookie_value or "").strip()
+    if "." not in raw:
+        return ""
+    token, sig = raw.rsplit(".", 1)
+    if len(token) < 16 or not hmac.compare_digest(sig, _scan_token_signature(token)):
+        return ""
+    return token
+
+
+def _hash_scan_token(token):
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _scan_cookie_token():
+    return _parse_scan_token(request.cookies.get(SCAN_TOKEN_COOKIE, ""))
+
+
+def _attach_scan_cookie(response, issue_token):
+    """Set the signed HTTP-only cookie only when a fresh token was minted."""
+    if issue_token:
+        response.set_cookie(
+            SCAN_TOKEN_COOKIE,
+            _sign_scan_token(issue_token),
+            max_age=SCAN_TOKEN_MAX_AGE,
+            httponly=True,
+            samesite="Lax",
+            secure=bool(request.is_secure),
+            path="/",
+        )
+    return response
+
+
+# -- scanner_credits store: Supabase first, local JSON fallback ----------------
+
+def _scanner_store_path():
+    configured = os.environ.get(SCANNER_CREDITS_FILE_ENV, "").strip()
+    if configured:
+        return configured
+    return os.path.join(tempfile.gettempdir(), "atelier_valuate_scanner_credits.json")
+
+
+def _scanner_read_local():
+    path = _scanner_store_path()
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        if isinstance(data, dict) and isinstance(data.get("records"), dict):
+            return data
+    except (OSError, ValueError):
+        pass
+    return {"records": {}}
+
+
+def _scanner_write_local(data):
+    path = _scanner_store_path()
+    directory = os.path.dirname(path) or "."
+    try:
+        os.makedirs(directory, exist_ok=True)
+        fd, tmp_path = tempfile.mkstemp(prefix="scanner-credits-", suffix=".json", dir=directory)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(data, fh, ensure_ascii=False, indent=2, sort_keys=True)
+            os.replace(tmp_path, path)
+        except Exception:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+            raise
+    except OSError as err:
+        app.logger.warning("Scanner credits: local store write failed: %s", err)
+        return False
+    return True
+
+
+def _scanner_supabase_admin():
+    base = _env_clean("SUPABASE_URL").rstrip("/")
+    service_key = _env_clean("SUPABASE_SERVICE_ROLE_KEY")
+    if not base or not service_key:
+        return "", {}
+    headers = {
+        "apikey": service_key,
+        "Authorization": f"Bearer {service_key}",
+        "Content-Type": "application/json",
+    }
+    return f"{base}/rest/v1/{SCANNER_CREDITS_TABLE}", headers
+
+
+def _scanner_sb_select(params):
+    url, headers = _scanner_supabase_admin()
+    if not url:
+        return None
+    try:
+        resp = requests.get(url, headers=headers, params=params, timeout=8)
+        if resp.status_code != 200:
+            return None
+        data = resp.json()
+        return data if isinstance(data, list) else None
+    except (requests.RequestException, ValueError):
+        return None
+
+
+def _scanner_sb_upsert(row):
+    url, headers = _scanner_supabase_admin()
+    if not url:
+        return False
+    headers = dict(headers)
+    headers["Prefer"] = "resolution=merge-duplicates,return=representation"
+    try:
+        resp = requests.post(url, headers=headers, params={"on_conflict": "id"},
+                             json=row, timeout=8)
+        return resp.status_code in (200, 201, 204)
+    except requests.RequestException:
+        return False
+
+
+def _scanner_sb_delete(record_id):
+    url, headers = _scanner_supabase_admin()
+    if not url:
+        return False
+    try:
+        resp = requests.delete(url, headers=headers, params={"id": f"eq.{record_id}"}, timeout=8)
+        return resp.status_code in (200, 204)
+    except requests.RequestException:
+        return False
+
+
+def _scan_now_iso():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _new_scan_record(record_id, *, token_hash="", email="", checkout_ref=""):
+    now = _scan_now_iso()
+    return {
+        "id": record_id,
+        "token_hash": token_hash or "",
+        "email": (email or "").strip().lower(),
+        "checkout_ref": checkout_ref or secrets.token_hex(12),
+        "free_used": 0,
+        "paid_credits": 0,
+        "bonus_unlocked": False,
+        "is_pro": False,
+        "pro_source": "",
+        "stripe_customer_id": "",
+        "stripe_subscription_id": "",
+        "created_at": now,
+        "updated_at": now,
+    }
+
+
+def _scan_record_normalize(row):
+    rec = dict(row or {})
+    try:
+        rec["free_used"] = max(0, int(rec.get("free_used") or 0))
+    except (TypeError, ValueError):
+        rec["free_used"] = 0
+    try:
+        rec["paid_credits"] = max(0, int(rec.get("paid_credits") or 0))
+    except (TypeError, ValueError):
+        rec["paid_credits"] = 0
+    rec["bonus_unlocked"] = bool(rec.get("bonus_unlocked"))
+    rec["is_pro"] = bool(rec.get("is_pro"))
+    rec["email"] = str(rec.get("email") or "").strip().lower()
+    rec["token_hash"] = str(rec.get("token_hash") or "")
+    rec["checkout_ref"] = str(rec.get("checkout_ref") or "")
+    rec["pro_source"] = str(rec.get("pro_source") or "")
+    return rec
+
+
+def _scanner_load(record_id):
+    """One scanner_credits record by `id` (Supabase, then local JSON)."""
+    if not record_id:
+        return None
+    rows = _scanner_sb_select({"id": f"eq.{record_id}", "select": "*", "limit": "1"})
+    if rows:
+        return _scan_record_normalize(rows[0])
+    with _scanner_store_lock:
+        row = (_scanner_read_local().get("records") or {}).get(record_id)
+    if isinstance(row, dict):
+        return _scan_record_normalize(row)
+    return None
+
+
+def _scanner_save(record):
+    if not record or not record.get("id"):
+        return False
+    rec = _scan_record_normalize(record)
+    rec["updated_at"] = _scan_now_iso()
+    rec.setdefault("created_at", rec["updated_at"])
+    saved = _scanner_sb_upsert(rec)
+    if not saved:
+        with _scanner_store_lock:
+            data = _scanner_read_local()
+            data.setdefault("records", {})[rec["id"]] = rec
+            saved = _scanner_write_local(data)
+    return saved
+
+
+def _scanner_delete(record_id):
+    if not record_id:
+        return
+    _scanner_sb_delete(record_id)
+    with _scanner_store_lock:
+        data = _scanner_read_local()
+        if record_id in (data.get("records") or {}):
+            data["records"].pop(record_id, None)
+            _scanner_write_local(data)
+
+
+def _scanner_find_by_checkout_ref(ref):
+    ref = (ref or "").strip()
+    if not ref:
+        return None
+    rows = _scanner_sb_select({"checkout_ref": f"eq.{ref}", "select": "*", "limit": "1"})
+    if rows:
+        return _scan_record_normalize(rows[0])
+    with _scanner_store_lock:
+        for row in (_scanner_read_local().get("records") or {}).values():
+            if isinstance(row, dict) and str(row.get("checkout_ref") or "") == ref:
+                return _scan_record_normalize(row)
+    return None
+
+
+def _scanner_find_by_stripe(field, value):
+    value = (value or "").strip()
+    if not value or field not in ("stripe_customer_id", "stripe_subscription_id"):
+        return None
+    rows = _scanner_sb_select({field: f"eq.{value}", "select": "*", "limit": "1"})
+    if rows:
+        return _scan_record_normalize(rows[0])
+    with _scanner_store_lock:
+        for row in (_scanner_read_local().get("records") or {}).values():
+            if isinstance(row, dict) and str(row.get(field) or "") == value:
+                return _scan_record_normalize(row)
+    return None
+
+
+def _scanner_free_granted(record):
+    return SCAN_FREE_SCANS + (SCAN_BONUS_SCANS if (record or {}).get("bonus_unlocked") else 0)
+
+
+def _scan_status_fields(record, is_pro):
+    record = record or {}
+    free_granted = _scanner_free_granted(record)
+    free_used = min(int(record.get("free_used") or 0), free_granted)
+    free_remaining = max(0, free_granted - free_used)
+    paid = max(0, int(record.get("paid_credits") or 0))
+    return {
+        "freeRemaining": free_remaining,
+        "paidCredits": paid,
+        "totalRemaining": free_remaining + paid,
+        "isPro": bool(is_pro),
+        "bonusUnlocked": bool(record.get("bonus_unlocked")),
+        "freeGranted": free_granted,
+        "freeUsed": free_used,
+    }
+
+
+def _scanner_email_is_pro(email):
+    """True when the Stripe webhook activated Pro for this verified email."""
+    email = (email or "").strip().lower()
+    if not email:
+        return False
+    rec = _scanner_load("email:" + email)
+    return bool(rec and rec.get("is_pro"))
+
+
+def _scanner_token_is_pro(token):
+    """True when this browser's signed scan token carries an active Pro."""
+    token = (token or "").strip()
+    if not token:
+        return False
+    rec = _scanner_load("tok:" + _hash_scan_token(token))
+    return bool(rec and rec.get("is_pro"))
+
+
+def _resolve_scan_record(token, email, *, grant_bonus=True):
+    """The credit record for (token, verified email); creates or merges on sign-in.
+
+    Signing in adopts the browser's anonymous token record into the email
+    record (or merges the two), so the 3 free scans never reset by signing in
+    or out, and +2 bonus free scans unlock once per verified email.
+    Returns (record, dirty).
+    """
+    email = (email or "").strip().lower()
+    token_hash = _hash_scan_token(token) if token else ""
+
+    if email:
+        email_id = "email:" + email
+        token_id = "tok:" + token_hash if token_hash else ""
+        rec = _scanner_load(email_id)
+        tok_rec = _scanner_load(token_id) if token_id else None
+        dirty = False
+        if rec is None and tok_rec is not None:
+            rec = tok_rec
+            rec["id"] = email_id
+            rec["email"] = email
+            if token_hash and not rec.get("token_hash"):
+                rec["token_hash"] = token_hash
+            if not rec.get("checkout_ref"):
+                rec["checkout_ref"] = secrets.token_hex(12)
+            dirty = True
+            if token_id:
+                _scanner_delete(token_id)
+        elif rec is not None and tok_rec is not None:
+            rec["free_used"] = max(rec["free_used"], tok_rec["free_used"])
+            rec["paid_credits"] = rec["paid_credits"] + tok_rec["paid_credits"]
+            rec["bonus_unlocked"] = rec["bonus_unlocked"] or tok_rec["bonus_unlocked"]
+            rec["is_pro"] = rec["is_pro"] or tok_rec["is_pro"]
+            for key in ("stripe_customer_id", "stripe_subscription_id"):
+                if not rec.get(key) and tok_rec.get(key):
+                    rec[key] = tok_rec[key]
+            if not rec.get("pro_source") and tok_rec.get("pro_source"):
+                rec["pro_source"] = tok_rec["pro_source"]
+            if token_hash and not rec.get("token_hash"):
+                rec["token_hash"] = token_hash
+            dirty = True
+            if token_id:
+                _scanner_delete(token_id)
+        elif rec is None:
+            rec = _new_scan_record(email_id, token_hash=token_hash, email=email)
+            dirty = True
+        elif token_hash and not rec.get("token_hash"):
+            rec["token_hash"] = token_hash
+            dirty = True
+        if grant_bonus and not rec.get("bonus_unlocked"):
+            rec["bonus_unlocked"] = True
+            dirty = True
+        return rec, dirty
+
+    if not token_hash:
+        return None, False
+    token_id = "tok:" + token_hash
+    rec = _scanner_load(token_id)
+    if rec is None:
+        return _new_scan_record(token_id, token_hash=token_hash), True
+    return rec, False
+
+
+def _scan_request_state():
+    """(status, record, token, issue_token, pro_effective, email, source) for this request."""
+    token = _scan_cookie_token()
+    issue_token = ""
+    if not token:
+        token = _new_scan_token()
+        issue_token = token
+    is_pro_flag, email, source = pro_status()
+    record, dirty = _resolve_scan_record(token, email, grant_bonus=True)
+    if record is None:
+        token_hash = _hash_scan_token(token)
+        record = _new_scan_record("tok:" + token_hash, token_hash=token_hash)
+        dirty = True
+    if dirty:
+        _scanner_save(record)
+    pro_effective = bool(is_pro_flag) or bool(record.get("is_pro"))
+    status = _scan_status_fields(record, pro_effective)
+    status["scanCheckoutRef"] = record.get("checkout_ref") or ""
+    return status, record, token, issue_token, pro_effective, email, source
+
+
+def _consume_scan_credit(record_id, is_pro):
+    """Charge one scan after a successful valuation: free scans first, then paid."""
+    if is_pro:
+        rec = _scanner_load(record_id) or _new_scan_record(record_id)
+        return _scan_status_fields(rec, True)
+    with _scanner_store_lock:
+        rec = _scanner_load(record_id) or _new_scan_record(record_id)
+        free_granted = _scanner_free_granted(rec)
+        if int(rec.get("free_used") or 0) < free_granted:
+            rec["free_used"] = int(rec.get("free_used") or 0) + 1
+        elif int(rec.get("paid_credits") or 0) > 0:
+            rec["paid_credits"] = int(rec.get("paid_credits") or 0) - 1
+        _scanner_save(rec)
+        status = _scan_status_fields(rec, False)
+        status["scanCheckoutRef"] = rec.get("checkout_ref") or ""
+    return status
+
+
+def _scan_credits_exhausted_payload(status):
+    payload = {
+        "error": (
+            "You have used all your free scans. Get 10 more scans for $4.99 "
+            "(regular $9.99), or unlock Unlimited scans with Atelier Pro Year 1 at $6/mo."
+        ),
+        "code": "scan_credits_exhausted",
+        "scanPackCheckoutUrl": scan_pack_checkout_href(),
+        "scanPackCheckoutReady": bool(scan_pack_checkout_url()),
+        "scanPackCheckoutSource": scan_pack_checkout_source(),
+        "proEarlyBirdCheckoutUrl": pro_early_bird_checkout_href(),
+        "proEarlyBirdCheckoutReady": bool(pro_early_bird_checkout_url()),
+        "proEarlyBirdCheckoutSource": pro_early_bird_checkout_source(),
+        "proCheckoutUrl": pro_checkout_href(),
+        "scanPackPrice": SCAN_PACK_PRICE,
+        "scanPackRegPrice": SCAN_PACK_REG_PRICE,
+        "scanPackCredits": SCAN_PACK_CREDITS,
+        "proEarlyBirdPrice": PRO_EARLY_BIRD_PRICE,
+        "proEarlyBirdRegPrice": PRO_EARLY_BIRD_REG_PRICE,
+    }
+    payload.update(status)
+    return payload
+
+
+def scanner_credit_add_scans(email=None, count=SCAN_PACK_CREDITS, *, checkout_ref="",
+                             stripe_customer_id=""):
+    """Credit a 10-Scan Pack purchase to the buyer's email or browser record."""
+    count = max(1, int(count or SCAN_PACK_CREDITS))
+    email = (email or "").strip().lower()
+    ref = (checkout_ref or "").strip()
+    with _scanner_store_lock:
+        rec = _scanner_find_by_checkout_ref(ref) if ref else None
+        if rec is None and email:
+            rec = _scanner_load("email:" + email)
+        if rec is None and email:
+            rec = _new_scan_record("email:" + email, email=email)
+        if rec is None:
+            return False
+        if email and not rec.get("email"):
+            rec["email"] = email
+        if stripe_customer_id:
+            rec["stripe_customer_id"] = stripe_customer_id.strip()
+        rec["paid_credits"] = int(rec.get("paid_credits") or 0) + count
+        return _scanner_save(rec)
+
+
+def scanner_record_pro(email=None, is_pro=True, *, checkout_ref="",
+                       stripe_customer_id="", stripe_subscription_id="",
+                       source="stripe_webhook"):
+    """Activate or deactivate Atelier Pro on a scanner_credits record."""
+    email = (email or "").strip().lower()
+    ref = (checkout_ref or "").strip()
+    rec = _scanner_find_by_checkout_ref(ref) if ref else None
+    if rec is None and email:
+        rec = _scanner_load("email:" + email)
+    if rec is None and email:
+        rec = _new_scan_record("email:" + email, email=email)
+    if rec is None:
+        return False
+    if email and not rec.get("email"):
+        rec["email"] = email
+    rec["is_pro"] = bool(is_pro)
+    rec["pro_source"] = source if is_pro else ""
+    if stripe_customer_id:
+        rec["stripe_customer_id"] = stripe_customer_id.strip()
+    if stripe_subscription_id:
+        rec["stripe_subscription_id"] = stripe_subscription_id.strip()
+    saved = _scanner_save(rec)
+    _pro_verdict_cache.clear()
+    return saved
+
+
+def _truthy_cents(value):
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return 0
+
+
+# ---------------------------------------------------------------------------
 # Atelier Pro — the $12/mo membership that opens Great Deals
 #
 # Free (signed-out or free account): page 1 only, with deals up to 40% below
@@ -4677,6 +5382,8 @@ def pro_status():
                 verdict = (True, email, "supabase_profiles")
             elif email and email in pro_member_emails():
                 verdict = (True, email, "pro_member_email")
+            elif email and _scanner_email_is_pro(email):
+                verdict = (True, email, "scanner_credits")
             else:
                 verdict = (False, email, "free")
             _pro_verdict_cache[verdict_key] = (now + PRO_VERDICT_CACHE_TTL, verdict)
@@ -4684,6 +5391,12 @@ def pro_status():
                 for stale in sorted(_pro_verdict_cache, key=lambda k: _pro_verdict_cache[k][0])[:128]:
                     _pro_verdict_cache.pop(stale, None)
             return verdict
+
+    # A Year-1 Early-Bird Pro bought from the paywall before signing in rides
+    # on this browser's signed scan token, so Great Deals / Japan Deals open
+    # right away and for 12 months of membership.
+    if _scanner_token_is_pro(_scan_cookie_token()):
+        return True, "", "scanner_credits_token"
 
     if email_override_allowed():
         supplied = _supplied_email()

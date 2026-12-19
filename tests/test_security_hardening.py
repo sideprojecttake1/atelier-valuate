@@ -64,6 +64,7 @@ class SecurityHarness(unittest.TestCase):
             os.environ.pop(key, None)
         self._orig_build = server.build_great_deals
         self._orig_post = server.requests.post
+        self._orig_pro_status = server.pro_status
         server._great_deals_cache.clear()
         server._rate_windows.clear()
         self.client = server.app.test_client()
@@ -71,6 +72,7 @@ class SecurityHarness(unittest.TestCase):
     def tearDown(self):
         server.build_great_deals = self._orig_build
         server.requests.post = self._orig_post
+        server.pro_status = self._orig_pro_status
         for key, value in self._env.items():
             if value is None:
                 os.environ.pop(key, None)
@@ -80,6 +82,11 @@ class SecurityHarness(unittest.TestCase):
         server._rate_windows.clear()
 
     # -- helpers ---------------------------------------------------------
+    def become_pro(self):
+        """Scans are metered per visitor (3 free); rate-limit tests need an
+        unlimited Pro caller so the 10/min bucket, not the paywall, answers."""
+        server.pro_status = lambda: (True, "security-test@example.com", "test_stub")
+
     def stub_deals(self):
         def fake_build(query, avg_resale):
             return server._deals_response("curated_benchmark", [], "camp", query, avg_resale, "stub")
@@ -113,6 +120,7 @@ class SecurityHarness(unittest.TestCase):
 
     # -- rate limits (H1) ------------------------------------------------
     def test_scan_is_capped_at_ten_a_minute_per_client(self):
+        self.become_pro()
         for _ in range(10):
             self.assertEqual(self.scan().status_code, 200)
         blocked = self.scan()
@@ -130,6 +138,7 @@ class SecurityHarness(unittest.TestCase):
         self.assertGreaterEqual(int(blocked.headers["Retry-After"]), 1)
 
     def test_rate_limits_are_counted_per_client(self):
+        self.become_pro()
         for _ in range(10):
             self.assertEqual(self.scan().status_code, 200)
         self.assertEqual(self.scan().status_code, 429)

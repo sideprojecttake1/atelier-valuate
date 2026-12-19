@@ -84,7 +84,8 @@ class ArabicDictionaryTests(unittest.TestCase):
     def test_arabic_exists_and_covers_every_english_key(self):
         self.assertIn("ar", self.dictionaries)
         self.assertEqual(sorted(self.ar), sorted(self.en))
-        self.assertEqual(len(self.ar), 219)
+        # 219 keys before the scanner-credits / 1-Year Early-Bird paywall (28 new keys)
+        self.assertEqual(len(self.ar), 247)
 
     def test_no_arabic_value_is_empty(self):
         for key, value in self.ar.items():
