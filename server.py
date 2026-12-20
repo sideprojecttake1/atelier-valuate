@@ -3455,6 +3455,9 @@ def scan():
             },
             json={
                 "model": model_name,
+                # gpt-6-luna defaults to medium reasoning; "none" keeps the
+                # GPT-4o request shape (temperature, JSON mode) accepted.
+                "reasoning_effort": "none",
                 "temperature": 0.1,
                 "response_format": {"type": "json_object"},
                 "messages": [
@@ -3466,12 +3469,14 @@ def scan():
                         ],
                     }
                 ],
-                "max_tokens": 1000,
+                "max_completion_tokens": 1000,
             },
             timeout=55,
         )
 
-    resp = call_vision("gpt-4o", "high")
+    # GPT-4o / GPT-4o mini retire from the OpenAI API on 2027-01-14;
+    # OpenAI's recommended replacement for both is gpt-6-luna.
+    resp = call_vision("gpt-6-luna", "high")
     if not resp.ok:
         # The provider body can name the key, the account or an upstream host,
         # so it goes to the log and the visitor gets a neutral message.
@@ -3481,7 +3486,7 @@ def scan():
     message = _vision_message(resp)
     content = (message or {}).get("content")
     if not content:
-        resp = call_vision("gpt-4o-mini", "auto")
+        resp = call_vision("gpt-6-luna", "auto")
         if not resp.ok:
             app.logger.warning("Vision API retry error (%s): %s", resp.status_code, (resp.text or "")[:500])
             return jsonify(error="Could not appraise this photo. Try a clearer close-up of the item."), 422
