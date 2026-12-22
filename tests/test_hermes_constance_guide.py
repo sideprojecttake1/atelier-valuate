@@ -56,7 +56,7 @@ def node_of(nodes, node_type):
 
 def test_guide_is_in_the_library_and_renders_on_its_own_url():
     assert SLUG in server.GUIDES
-    assert len(server.GUIDES) == 20
+    assert len(server.GUIDES) == 21
     html = fetch(URL)
     assert html.count("<h1>") == 1
     assert "Hermès Constance" in tag(html, r"<h1>(.*?)</h1>")
@@ -167,7 +167,7 @@ def test_guide_links_related_guides_plus_scanner_field_guide_and_deals():
     assert 'href="/#deals-1k"' in prose
     assert 'class="guide-funnel"' in html
     assert 'href="/#deals-1k"' in html
-    assert 'href="/guides">See all 20 guides' in html
+    assert 'href="/guides">See all 21 guides' in html
     # The anchor the funnel points at exists on the homepage.
     assert 'id="deals-1k"' in fetch("/")
 
@@ -199,18 +199,18 @@ def test_homepage_links_the_new_guide_and_shows_20_guides():
     html = fetch("/")
     assert f'href="{URL}"' in html
     assert 'href="/guides/hermes-constance-resale-value">Hermès Constance Resale</a>' in html
-    assert "All Price Guides (20)" in html
-    assert "All Price Guides (19)" not in html
-    assert "Tous les guides de prix (20)" in html
-    assert "كل أدلة الأسعار (20)" in html
+    assert "All Price Guides (21)" in html
+    assert "All Price Guides (20)" not in html
+    assert "Tous les guides de prix (21)" in html
+    assert "كل أدلة الأسعار (21)" in html
 
 
 def test_guides_index_lists_the_new_guide_and_counts_20():
     html = fetch("/guides")
     assert f'href="{URL}"' in html
     assert server.esc(server.GUIDES[SLUG]["title"]) in html
-    assert "20 editorial benchmarks" in html
-    assert "20 guides" in html
+    assert "21 editorial benchmarks" in html
+    assert "21 guides" in html
 
 
 def test_sitemap_includes_new_guide_with_today_lastmod():

@@ -3,7 +3,7 @@
 AdSense returned ateliervaluate.com as \"Needs attention — Low value content\".
 The 2026-12-22 audit found: a tool-first homepage with thin static editorial,
 an empty AdSense placeholder box on every guide and on the homepage, a 166-word
-/about, no /methodology page, a 404 at /deals-under-1k, 15 of 20 guides under
+/about, no /methodology page, a 404 at /deals-under-1k, 15 of 21 guides under
 1,000 visible words, 11 guides with no FAQ block, and an indexable thin
 /field-guide/success page.
 
@@ -18,7 +18,7 @@ These tests hold the fix in place:
   standards page, both linked in navigation, footers and the sitemap;
 - /deals-under-1k, /japan-deals and /weekly-finds carry original buying-guide
   content (fee math, customs math, condition grading, authentication);
-- every one of the 20 guides renders 1,500+ words, a condition-grading table,
+- every one of the 21 guides renders 1,500+ words, a condition-grading table,
   a fee-adjusted net-payout table, an inspection checklist, a deep dive and a
   4+ entry visible FAQ matching its FAQPage schema;
 - transactional routes (/field-guide/success, /field-guide/download) are
@@ -149,7 +149,7 @@ def test_adsense_script_publisher_id_and_ads_txt_stay_intact():
 
 
 def test_every_guide_renders_depth_sections_and_word_count():
-    assert len(server.GUIDES) == 20
+    assert len(server.GUIDES) == 21
     for slug, guide in server.GUIDES.items():
         html = fetch(f"/guides/{slug}")
         count = visible_words(html)
