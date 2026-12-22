@@ -1,9 +1,9 @@
 """Scanner credits & the 1-Year Early-Bird Sale.
 
-Free tier: 10 live photo scans per visitor (the 3 static samples stay free and
+Free tier: 5 live photo scans per visitor (the 3 static samples stay free and
 unlimited), tracked by a signed HTTP-only `av_scan_token` cookie plus a
 server-side `scanner_credits` record. Signing in with a verified Supabase
-account adds +2 bonus free scans. Past the allowance (the 11th scan):
+account adds +2 bonus free scans. Past the allowance (the 6th scan):
   - 10-Scan Pack: $4.99 one-time (regular $9.99), "1-Year Early Bird · 50% OFF"
   - Atelier Pro Year 1: $6/mo (regular $12/mo) — Unlimited scans + Vault + ...
 
@@ -99,10 +99,10 @@ def test_status_issues_signed_httponly_cookie_and_reports_free_scans(credits):
     res = client.get("/api/scan/status")
     assert res.status_code == 200
     data = res.get_json()
-    assert data["freeRemaining"] == 10
-    assert data["freeGranted"] == 10
+    assert data["freeRemaining"] == 5
+    assert data["freeGranted"] == 5
     assert data["paidCredits"] == 0
-    assert data["totalRemaining"] == 10
+    assert data["totalRemaining"] == 5
     assert data["isPro"] is False
     assert data["bonusUnlocked"] is False
     assert data["scanCheckoutRef"]
@@ -119,7 +119,7 @@ def test_status_issues_signed_httponly_cookie_and_reports_free_scans(credits):
     again = client.get("/api/scan/status")
     assert again.status_code == 200
     assert not any(c.startswith("av_scan_token=") for c in again.headers.getlist("Set-Cookie"))
-    assert again.get_json()["freeRemaining"] == 10
+    assert again.get_json()["freeRemaining"] == 5
 
 
 def test_tampered_scan_token_is_replaced_not_trusted(credits):
@@ -133,7 +133,7 @@ def test_tampered_scan_token_is_replaced_not_trusted(credits):
     res = client.get("/api/scan/status")
     assert res.status_code == 200
     assert any(c.startswith("av_scan_token=") for c in res.headers.getlist("Set-Cookie"))
-    assert res.get_json()["freeRemaining"] == 10
+    assert res.get_json()["freeRemaining"] == 5
 
 
 def test_scan_status_reports_cookie_backed_balance(credits):
@@ -141,23 +141,23 @@ def test_scan_status_reports_cookie_backed_balance(credits):
     client.get("/api/scan/status")
     _scan(client)
     data = client.get("/api/scan/status").get_json()
-    assert data["freeRemaining"] == 9
-    assert data["totalRemaining"] == 9
+    assert data["freeRemaining"] == 4
+    assert data["totalRemaining"] == 4
     assert data["freeUsed"] == 1
-    assert data["freeGranted"] == 10
+    assert data["freeGranted"] == 5
 
 
 # ---------------------------------------------------------------------------
 # Free-scan decrement + 402 paywall
 # ---------------------------------------------------------------------------
 
-def test_ten_free_scans_decrement_then_402_paywall(credits, monkeypatch):
+def test_five_free_scans_decrement_then_402_paywall(credits, monkeypatch):
     monkeypatch.setenv("SCAN_PACK_CHECKOUT_URL", "https://buy.stripe.com/scanpack499")
     monkeypatch.setenv("PRO_EARLY_BIRD_CHECKOUT_URL", "https://buy.stripe.com/proyear1_6")
     client = _client()
-    assert client.get("/api/scan/status").get_json()["freeRemaining"] == 10
+    assert client.get("/api/scan/status").get_json()["freeRemaining"] == 5
 
-    for expected in range(9, -1, -1):
+    for expected in range(4, -1, -1):
         res = _scan(client)
         assert res.status_code == 200
         data = res.get_json()
@@ -166,7 +166,7 @@ def test_ten_free_scans_decrement_then_402_paywall(credits, monkeypatch):
         assert data["isPro"] is False
         assert data["scanStatus"]["freeRemaining"] == expected
 
-    # The 11th scan is refused with the paywall (402).
+    # The 6th scan is refused with the paywall (402).
     blocked = _scan(client)
     assert blocked.status_code == 402
     payload = blocked.get_json()
@@ -200,7 +200,7 @@ def test_failed_valuation_does_not_consume_a_credit(credits, monkeypatch):
     monkeypatch.setattr(server.requests, "post", lambda url, **kw: Bad())
     res = _scan(client)
     assert res.status_code == 502
-    assert client.get("/api/scan/status").get_json()["freeRemaining"] == 10
+    assert client.get("/api/scan/status").get_json()["freeRemaining"] == 5
 
 
 def test_unreadable_model_output_does_not_consume_a_credit(credits, monkeypatch):
@@ -219,7 +219,7 @@ def test_unreadable_model_output_does_not_consume_a_credit(credits, monkeypatch)
     monkeypatch.setattr(server.requests, "post", lambda url, **kw: Garbage())
     res = _scan(client)
     assert res.status_code == 422
-    assert client.get("/api/scan/status").get_json()["freeRemaining"] == 10
+    assert client.get("/api/scan/status").get_json()["freeRemaining"] == 5
 
 
 # ---------------------------------------------------------------------------
@@ -231,10 +231,10 @@ def test_signed_in_user_gets_two_bonus_free_scans(credits, monkeypatch):
     auth = _sign_in(monkeypatch, "free-reader@example.com")
     status = client.get("/api/scan/status", headers=auth).get_json()
     assert status["bonusUnlocked"] is True
-    assert status["freeGranted"] == 12
-    assert status["freeRemaining"] == 12
+    assert status["freeGranted"] == 7
+    assert status["freeRemaining"] == 7
 
-    for expected in range(11, -1, -1):
+    for expected in range(6, -1, -1):
         res = _scan(client, headers=auth)
         assert res.status_code == 200
         assert res.get_json()["freeRemaining"] == expected
@@ -246,14 +246,14 @@ def test_anonymous_progress_carries_into_signed_in_bonus(credits, monkeypatch):
     client = _client()
     _scan(client)
     _scan(client)
-    assert client.get("/api/scan/status").get_json()["freeRemaining"] == 8
+    assert client.get("/api/scan/status").get_json()["freeRemaining"] == 3
 
     auth = _sign_in(monkeypatch, "reader@example.com")
     status = client.get("/api/scan/status", headers=auth).get_json()
     assert status["bonusUnlocked"] is True
-    assert status["freeGranted"] == 12
+    assert status["freeGranted"] == 7
     assert status["freeUsed"] == 2
-    assert status["freeRemaining"] == 10
+    assert status["freeRemaining"] == 5
 
 
 # ---------------------------------------------------------------------------
@@ -268,7 +268,7 @@ def test_pro_from_supabase_app_metadata_bypasses_the_allowance(credits, monkeypa
         assert res.status_code == 200
         data = res.get_json()
         assert data["isPro"] is True
-        assert data["totalRemaining"] == 12  # 10 free + 2 signed-in bonus, never decremented for Pro
+        assert data["totalRemaining"] == 7  # 5 free + 2 signed-in bonus, never decremented for Pro
     status = client.get("/api/scan/status", headers=auth).get_json()
     assert status["isPro"] is True
     assert status["paidCredits"] == 0
@@ -342,8 +342,8 @@ def test_stripe_scan_pack_webhook_credits_the_browser_record_by_reference(credit
     monkeypatch.setenv("STRIPE_WEBHOOK_SECRET", "whsec_test_scanner")
     client = _client()
     ref = client.get("/api/scan/status").get_json()["scanCheckoutRef"]
-    # Use all 10 free scans so the purchased credits are what remains.
-    for _ in range(10):
+    # Use all 5 free scans so the purchased credits are what remains.
+    for _ in range(5):
         assert _scan(client).status_code == 200
     assert _scan(client).status_code == 402
 
@@ -362,9 +362,9 @@ def test_stripe_scan_pack_webhook_credits_the_browser_record_by_reference(credit
     assert status["totalRemaining"] == 10
 
     # The next scan spends a paid credit and succeeds.
-    eleventh = _scan(client)
-    assert eleventh.status_code == 200
-    assert eleventh.get_json()["paidCredits"] == 9
+    sixth = _scan(client)
+    assert sixth.status_code == 200
+    assert sixth.get_json()["paidCredits"] == 9
 
 
 def test_stripe_scan_pack_ignores_other_one_time_amounts(credits, monkeypatch):
@@ -463,11 +463,11 @@ def test_public_config_exposes_early_bird_prices_links_and_scan_status(credits, 
     assert cfg["scanPackCheckoutReady"] is True
     assert cfg["proEarlyBirdCheckoutUrl"] == "https://buy.stripe.com/proyear1"
     assert cfg["proEarlyBirdCheckoutReady"] is True
-    assert cfg["freeScans"] == 10
+    assert cfg["freeScans"] == 5
     assert cfg["bonusScans"] == 2
     for key in ("freeRemaining", "paidCredits", "totalRemaining", "isPro", "bonusUnlocked"):
         assert key in cfg, key
-    assert cfg["freeRemaining"] == 10
+    assert cfg["freeRemaining"] == 5
     assert cfg["isPro"] is False
 
 
@@ -497,18 +497,21 @@ def test_homepage_shows_scan_pill_and_early_bird_paywall():
     assert '<strong id="pwProPrice">$6/mo</strong>' in modal
     assert 'data-i18n="scanModalEyebrow"' in modal
 
-    # The browser's bootstrap copy carries the 10-scan free allowance.
-    assert 'id="scanCreditsText">10 free scans left<' in html
-    assert "freeRemaining: 10" in html and "freeGranted: 10" in html
+    # The browser's bootstrap copy carries the 5-scan free allowance.
+    assert 'id="scanCreditsText">5 free scans left<' in html
+    assert "freeRemaining: 5" in html and "freeGranted: 5" in html
+    assert "10 free scans" not in html
     assert "3 free scans" not in html
 
 
-def test_terms_and_privacy_state_ten_free_scans():
+def test_terms_and_privacy_state_five_free_scans():
     client = _client()
     privacy = client.get("/privacy").get_data(as_text=True)
     terms = client.get("/terms").get_data(as_text=True)
-    assert "your 10 free scans (plus 2 bonus free scans when you sign in)" in privacy
-    assert "every visitor gets 10 free live photo scans (signing in adds 2 bonus free scans)" in terms
+    assert "your 5 free scans (plus 2 bonus free scans when you sign in)" in privacy
+    assert "every visitor gets 5 free live photo scans (signing in adds 2 bonus free scans)" in terms
+    assert "10 free scans" not in privacy
+    assert "10 free live photo scans" not in terms
     assert "3 free scans" not in privacy
     assert "3 free live photo scans" not in terms
 

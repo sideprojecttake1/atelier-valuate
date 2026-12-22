@@ -1265,7 +1265,7 @@
       <div class="scan-credit-row">
         <button type="button" class="scan-credit-pill" id="scanCreditsPill" aria-live="polite">
           <span class="scan-credit-dot" aria-hidden="true"></span>
-          <span id="scanCreditsText">10 free scans left</span>
+          <span id="scanCreditsText">5 free scans left</span>
         </button>
         <button type="button" class="scan-topup-link" id="scanTopupBtn" data-i18n="scanTopup">Top up scans</button>
       </div>
@@ -1734,7 +1734,7 @@
         <p>The scan identifies the most likely brand, model, size and production era from your photo using an OpenAI
         vision model, then looks up our December 2026 benchmark range. Lighting, angle or a missing stamp can move the
         identification, so confirm the reference, serial or date code before pricing. It is free, needs no sign-up,
-        and includes 10 free live scans.</p>
+        and includes 5 free live scans.</p>
       </article>
       <article>
         <h3>Does Atelier Valuate buy, sell or authenticate items?</h3>
@@ -4218,12 +4218,12 @@ renderHistory();
 initAuth();
 
 /* ── Scanner credits & 1-Year Early-Bird paywall ──
-   Every visitor gets 10 free live photo scans (+2 bonus when signed in with
+   Every visitor gets 5 free live photo scans (+2 bonus when signed in with
    Google). Past that, the paywall offers the 10-Scan Pack ($4.99 one-time,
    regular $9.99) or Atelier Pro Year 1 ($6/mo, regular $12/mo, Unlimited
    scans + Great Deals Vault + Japan Deals + Weekly Alerts). The signed,
    HTTP-only av_scan_token cookie carries the allowance between visits. */
-var scanCredits = { freeRemaining: 10, paidCredits: 0, totalRemaining: 10, isPro: false, bonusUnlocked: false, freeGranted: 10, freeUsed: 0, scanCheckoutRef: "" };
+var scanCredits = { freeRemaining: 5, paidCredits: 0, totalRemaining: 5, isPro: false, bonusUnlocked: false, freeGranted: 5, freeUsed: 0, scanCheckoutRef: "" };
 var scanOfferCfg = {
   scanPackCheckoutUrl: "",
   proEarlyBirdCheckoutUrl: "",

@@ -83,7 +83,7 @@ class SecurityHarness(unittest.TestCase):
 
     # -- helpers ---------------------------------------------------------
     def become_pro(self):
-        """Scans are metered per visitor (10 free); rate-limit tests need an
+        """Scans are metered per visitor (5 free); rate-limit tests need an
         unlimited Pro caller so the 10/min bucket, not the paywall, answers."""
         server.pro_status = lambda: (True, "security-test@example.com", "test_stub")
 
