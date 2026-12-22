@@ -508,6 +508,33 @@
   .editorial p, .editorial li { font-size: 14px; line-height: 1.6; color: var(--muted); }
   .editorial ul { margin: 8px 0 0; padding-left: 18px; }
 
+  /* Editorial deep-dive sections (2026-12-22 AdSense low-value-content fix) */
+  .editorial-deep { margin-top: 20px; }
+  .ed-kicker { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin: 0 0 6px; }
+  .editorial-deep h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; line-height: 1.25; margin: 18px 0 6px; color: var(--ink); }
+  .editorial-deep a { color: var(--ink); text-decoration-color: var(--gold); }
+  .editorial-deep .table-scroll { overflow-x: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; }
+  .editorial-deep table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 12.5px; }
+  .editorial-deep th { background: var(--gold-soft); color: var(--ink); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .editorial-deep td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; line-height: 1.5; font-size: 12.5px; }
+  .editorial-deep tbody tr:last-child td { border-bottom: none; }
+  .editorial-deep td.num { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); font-weight: 600; }
+  .editorial-deep td:first-child { color: var(--ink); font-weight: 600; }
+  .editorial-deep .table-note { font-size: 11.5px; line-height: 1.55; color: var(--muted); margin-top: 8px; }
+  .editorial-faq { display: grid; grid-template-columns: 1fr; gap: 0 28px; margin-top: 8px; }
+  @media (min-width: 760px) { .editorial-faq { grid-template-columns: 1fr 1fr; } }
+  .editorial-faq article { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .editorial-faq h3 { margin: 0 0 4px; font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; line-height: 1.4; font-weight: 600; color: var(--ink); }
+  .editorial-faq p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .editorial-deep .ed-more { margin: 14px 0 0; font-size: 13px; font-weight: 600; }
+  .u1k-guide { margin-top: 18px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+  .u1k-guide h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; line-height: 1.2; margin: 0 0 8px; color: var(--ink); }
+  .u1k-guide p, .u1k-guide li { font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .u1k-guide ul { margin: 8px 0 0; padding-left: 18px; }
+  .u1k-guide a { color: var(--ink); text-decoration-color: var(--gold); }
+  html[dir="rtl"] .editorial-deep ul,
+  html[dir="rtl"] .u1k-guide ul { padding-left: 0; padding-right: 18px; }
+
   .cur-switch {
     display: inline-flex; gap: 4px; background: var(--surface);
     border: 1px solid var(--border); border-radius: 999px; padding: 3px;
@@ -1471,6 +1498,32 @@
     <div class="u1k-grid" id="u1kGrid" aria-live="polite"></div>
     <nav class="gd-pagination u1k-pagination" id="u1kPagination" aria-label="Deals Under $1,000 pages" hidden></nav>
     <p class="gd-foot" data-i18n="u1kFoot">Prices update from eBay listings. Atelier Valuate may earn a commission on qualifying purchases at no extra cost to you. Listing details are not an authentication.</p>
+
+    <div class="u1k-guide" id="under1kBuyingGuide">
+      <p class="ed-kicker">Buying guide</p>
+      <h3>How to buy luxury under $1,000 without overpaying</h3>
+      <p>The sub-$1,000 tier is where entry-level luxury resale lives: nylon and coated-canvas mini bags, vintage
+      steel dress watches and 1990s quartz pieces, signed estate jewelry and pre-owned leather goods. At this price a
+      piece is judged on condition, completeness and authenticity more than on brand. Our guides give one reference
+      point: a Prada Re-Edition 2000 in Re-Nylon asks about $950 against $1,320 retail (72%), while a Re-Edition 2005
+      falls to about $850 (36%) when its pouch or strap is missing.</p>
+      <ul>
+        <li><strong>How the 15 live finds are screened:</strong> fixed-price eBay listings in USD, a strict model match
+        to a December 2026 benchmark, sellers at 98%+ positive feedback with 10+ ratings, and a live-listing check
+        that drops ended, out-of-stock or below-floor sellers. Replicas, parts, empty boxes and mislabelled listings
+        are removed.</li>
+        <li><strong>The fee rule:</strong> on a $950 benchmark, eBay's ~13.25% leaves about $824, Poshmark's 20%
+        leaves $760 and a ~30% consignment leaves about $665. Aim for an ask at least 30%–40% below the benchmark — a
+        10%–15% discount only covers the fee and leaves nothing for shipping, returns or risk.</li>
+        <li><strong>Condition grades:</strong> on a $950 benchmark, Unworn is about $1,045, Excellent $998, Very good
+        $950, Good $836 and Fair $684. Corners, handle edges, zip pulls, hardware plating and missing pouches or
+        straps are the faults to check in the photos.</li>
+        <li><strong>Japan-sourced finds:</strong> the $800 de minimis exemption was suspended on August 29, 2025, so
+        every parcel is dutiable — use the free <a href="/japan-deals#landedCost">landed-cost estimator</a> before
+        you bid.</li>
+      </ul>
+      <p class="ed-more"><a href="/deals-under-1k">Read the full Deals Under $1,000 buying guide — fee math, condition grading, seller vetting &amp; authentication →</a></p>
+    </div>
   </section>
 
   <!-- 🇯🇵 Japan Deals -->
@@ -1537,13 +1590,8 @@
     </div>
   </section>
 
-  <!-- AdSense Display Unit -->
-  <aside class="ad-slot" aria-label="Advertisement">
-    <div class="ad-label" data-i18n="adLabel">Advertisement</div>
-    <div class="ad-placeholder">
-      Google AdSense Responsive Display Slot (728×90 / Mobile Banner)
-    </div>
-  </aside>
+  <!-- AdSense: approved <ins class="adsbygoogle"> units go here after review. The empty
+       placeholder box was removed for the 2026-12-22 "Low value content" re-review. -->
 
   <section class="editorial">
     <h2 data-i18n="edTitle">How Luxury Resale Pricing Works</h2>
@@ -1581,14 +1629,165 @@
     </div>
   </section>
 
+  <section class="editorial editorial-deep" id="valuation-methodology" aria-labelledby="methodTitle">
+    <p class="ed-kicker">Editorial standards</p>
+    <h2 id="methodTitle">Valuation Methodology: How We Build 2026–2027 Resale Benchmarks</h2>
+    <p>Atelier Valuate is an independent price reference published by <strong>Atelier Elaine</strong> and operated by
+    Elaine Park in Chicago, Illinois. Every number on the site follows one method, documented in full on the
+    <a href="/methodology">Valuation Methodology &amp; Editorial Standards</a> page:</p>
+    <ul>
+      <li><strong>Retail</strong> is the brand's US boutique price in December 2026, before sales tax, read from the
+      brand's US site or published price list; discontinued references show their last listed retail.</li>
+      <li><strong>Resale</strong> is the December 2026 US secondary-market level for the exact size, leather or
+      reference. Where reliable completed-sale data exists we use the median (for example, the Goyard Saint Louis PM
+      at $2,295 across 1,918 US sales); where it does not, we use current asking prices and label them. Asking prices
+      run above what buyers actually pay, so a benchmark built on asks is a ceiling, not a promise.</li>
+      <li><strong>Condition and completeness</strong> shift the figure with the same factors the scanner's toggles
+      use: Unworn 110% of the benchmark, Excellent 105%, Very good 100% (the benchmark grade), Good 88%, Fair 72%,
+      and about +8% for a full set (box, papers, dust bag or receipt).</li>
+      <li><strong>Configuration</strong> is priced separately, never blended: size (Rolex Datejust 31mm at $12,200 vs.
+      26mm at $7,100), leather and hardware, generation (post-2017 Cartier Panthère solid-link bracelets vs. 1990s
+      examples), and completeness (a Neverfull MM with its pochette at $1,700 vs. $1,300 without).</li>
+      <li><strong>Net payout</strong> subtracts one simplified set of planning fees — Direct 0%, Vestiaire Collective
+      ~12%, eBay ~13.25%, Poshmark 20%, The RealReal ~30% — before shipping, returns, authentication fees and taxes.
+      Category-specific rates differ; confirm the marketplace's published fee before you list.</li>
+    </ul>
+    <p>Atelier Valuate is not an appraisal or authentication service. Benchmarks are editorial estimates for research
+    and education, and offers move with condition, colour, completeness and timing. For a specific piece,
+    <a href="/">scan a photo in the free valuation tool</a> or read one of the
+    <a href="/guides">20 market guides</a>.</p>
+  </section>
+
+  <section class="editorial editorial-deep" id="platform-fee-comparison" aria-labelledby="feeTitle">
+    <p class="ed-kicker">Net payout math</p>
+    <h2 id="feeTitle">2026–2027 Platform Fee &amp; Net-Payout Comparison</h2>
+    <p>The sticker price is not what a seller keeps. These are the five planning rates our calculator and every guide
+    use, shown on a $1,000 sale and a $4,000 sale:</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Channel</th><th>Planning fee</th><th>Net on $1,000</th><th>Net on $4,000</th><th>What the rate assumes</th></tr></thead>
+        <tbody>
+          <tr><td>Direct / private sale</td><td class="num">0%</td><td class="num">$1,000</td><td class="num">$4,000</td><td>No marketplace commission; you handle payment, shipping and returns.</td></tr>
+          <tr><td>Vestiaire Collective</td><td class="num">~12%</td><td class="num">$880</td><td class="num">$3,520</td><td>Blended Vestiaire seller-commission planning rate.</td></tr>
+          <tr><td>eBay</td><td class="num">~13.25%</td><td class="num">$868</td><td class="num">$3,470</td><td>Final-value-fee planning rate before per-order fees, promoted listings and shipping.</td></tr>
+          <tr><td>Poshmark</td><td class="num">20%</td><td class="num">$800</td><td class="num">$3,200</td><td>Flat 20% planning rate used by the scanner.</td></tr>
+          <tr><td>The RealReal</td><td class="num">~30%</td><td class="num">$700</td><td class="num">$2,800</td><td>Consignment commission planning rate for typical sellers.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Planning rates are blended, pre-shipping estimates. They exclude payment-processing and per-order fees on some channels, promoted-listing spend, shipping, returns, authentication fees and sales tax; category rates differ. All-in seller costs including processing, shipping and promotions typically land in the 17%–30% band quoted at the top of this page.</p>
+    <h3>Worked example: a $8,200 Chanel Classic Flap Medium</h3>
+    <p>At the December 2026 benchmark of $8,200, a direct sale keeps <strong>$8,200</strong>, Vestiaire's ~12% rate
+    leaves about <strong>$7,216</strong>, eBay's ~13.25% leaves about <strong>$7,114</strong>, Poshmark's 20% leaves
+    <strong>$6,560</strong> and The RealReal's ~30% leaves about <strong>$5,740</strong> — a $2,460 gap between the
+    best and worst channel on the same bag. On a $4,000 consignment, a ~30% fee costs about $1,200. That is why our
+    guides show the net payout for the benchmark piece next to every price table, and why a low fee is not always the
+    best net: a marketplace with more buyers may clear a higher price, so compare net and speed together.</p>
+    <p>Outbound marketplace and authentication links on this site may be affiliate links (marked
+    <em>rel="sponsored"</em>), at no extra cost to you. Commissions never change our benchmarks, the order of a
+    table or which pieces we cover.</p>
+  </section>
+
+  <section class="editorial editorial-deep" id="authentication-condition-primer" aria-labelledby="authTitle">
+    <p class="ed-kicker">Buying &amp; selling reference</p>
+    <h2 id="authTitle">Authentication &amp; Condition Grading Primer (Not an Authentication Service)</h2>
+    <p>Condition and completeness move a resale price more than most buyers expect. This is the five-grade scale the
+    scanner and our guides use, applied to the very good, full-set benchmark:</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Grade</th><th>What it means</th><th>Factor</th></tr></thead>
+        <tbody>
+          <tr><td>Unworn / new</td><td>Factory-fresh with no visible wear; packaging may remain.</td><td class="num">110%</td></tr>
+          <tr><td>Excellent</td><td>Minimal signs of use; corners, edges and hardware clean.</td><td class="num">105%</td></tr>
+          <tr><td>Very good</td><td>The benchmark grade: light wear, no structural faults.</td><td class="num">100%</td></tr>
+          <tr><td>Good</td><td>Visible wear at corners, handles or hardware; fully functional.</td><td class="num">88%</td></tr>
+          <tr><td>Fair</td><td>Heavy wear, stretched or faded, or needing repair.</td><td class="num">72%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Full set (box, papers, dust bag, receipt) adds about +8%. The free scanner's level toggles use the same factors — Excellent +5%, Very good the benchmark, Good −12%. Sotheby's notes that a Birkin with visible wear sells for about 30%+ less than a store-fresh example of the same specification.</p>
+    <h3>What to check before you pay</h3>
+    <ul>
+      <li><strong>Watches:</strong> match the reference number and serial engraving (between the lugs or on the rehaut) to the warranty card; check the caseback, crown and pushers, movement or service history, and bracelet stretch.</li>
+      <li><strong>Handbags:</strong> confirm the interior heat stamp, date code or microchip, hardware engraving, stitching alignment and edge paint; inspect corners, handles and zipper pulls, and account for any missing pouch, strap or charm.</li>
+      <li><strong>Jewelry:</strong> look for the maker's hallmark (for example 750 for 18k gold) and serial, check the clasp or closure operates cleanly, and match the certificate and box to the piece; inspect stones, edges and plating for wear.</li>
+    </ul>
+    <p>This primer is educational pre-purchase reference only. Atelier Valuate is not an authentication service, does
+    not verify authenticity, and does not issue certificates, authentication opinions or appraisals; it gives no
+    warranty and accepts no liability for any buying or selling decision. For authentication, use an independent
+    specialist such as LegitGrails, Real Authentication, Fashionphile, Vestiaire Collective or Chrono24 Escrow, and
+    read the full checklists in the <a href="/field-guide">2027 Resale Field Guide</a>.</p>
+  </section>
+
+  <section class="editorial editorial-deep" id="editorial-faq" aria-labelledby="edFaqTitle">
+    <p class="ed-kicker">Editorial FAQ</p>
+    <h2 id="edFaqTitle">Editorial FAQ: How to Read Our Resale Benchmarks</h2>
+    <div class="editorial-faq">
+      <article>
+        <h3>Are these December 2026 US prices?</h3>
+        <p>Yes. Retail is the brand's US boutique price in December 2026 and resale is the December 2026 US
+        secondary-market level. Where completed-sale medians exist we use them; where they do not, we use current
+        asking prices and say so in the table note.</p>
+      </article>
+      <article>
+        <h3>How accurate is the AI photo scan?</h3>
+        <p>The scan identifies the most likely brand, model, size and production era from your photo using an OpenAI
+        vision model, then looks up our December 2026 benchmark range. Lighting, angle or a missing stamp can move the
+        identification, so confirm the reference, serial or date code before pricing. It is free, needs no sign-up,
+        and includes 10 free live scans.</p>
+      </article>
+      <article>
+        <h3>Does Atelier Valuate buy, sell or authenticate items?</h3>
+        <p>No. We are an independent price reference. Atelier Valuate is not an authentication service, does not
+        verify authenticity, and does not issue certificates, authentication opinions, appraisals or warranties; it
+        gives no warranty and accepts no liability for any buying or selling decision.</p>
+      </article>
+      <article>
+        <h3>How do platform fees change what I keep?</h3>
+        <p>On a $4,000 sale, a direct sale keeps $4,000, Vestiaire's ~12% rate leaves $3,520, eBay's ~13.25% leaves
+        about $3,470, Poshmark's 20% leaves $3,200 and a ~30% consignment leaves $2,800. Always price the channel
+        before you agree on the price.</p>
+      </article>
+      <article>
+        <h3>What does "full set" mean and what is it worth?</h3>
+        <p>Box, papers, dust bag, receipt, cards or certificate. A full set adds about 8% against the same piece
+        without it, and some accessories carry more on their own: the matching pochette on a Louis Vuitton Neverfull
+        MM is worth $300–$400, taking the bag from about $1,300 to $1,700.</p>
+      </article>
+      <article>
+        <h3>Why do some bags resell above retail while others keep half?</h3>
+        <p>Scarcity more than size or sticker price. A Chanel Mini Rectangular asks 105% of $5,600 while the Jumbo
+        keeps 57% of $12,600; a Hermès Birkin 25 asks 200% of $13,500 while the Birkin 35 keeps 109% of $16,300. A
+        Goyard Saint Louis PM sells for more used ($2,295) than new ($1,890) because boutique supply is short.</p>
+      </article>
+      <article>
+        <h3>How often are benchmarks updated?</h3>
+        <p>Guides are revised when a brand raises its US prices or when fresh completed-sale data contradicts a table,
+        and each guide shows its update date. Spot an error? Email hello@ateliervaluate.com with the page URL and the
+        figure and we will correct it.</p>
+      </article>
+      <article>
+        <h3>Do you earn affiliate commissions?</h3>
+        <p>Yes — from the eBay Partner Network, Sovrn Commerce and other affiliate programs, alongside display
+        advertising (Google AdSense, in review) and paid products. Affiliate links are marked rel="sponsored" and
+        cost you nothing extra. Commissions do not change our figures, tables or rankings.</p>
+      </article>
+    </div>
+    <p class="ed-more">Read the full <a href="/methodology">Valuation Methodology &amp; Editorial Standards</a> or
+    <a href="/about">more about Atelier Valuate</a>.</p>
+  </section>
+
   <footer>
     <div data-i18n="footLegal">© 2026 Atelier Valuate · Independent price-benchmark tool — not an authentication service; all trademarks belong to their respective owners. As an eBay Partner and Sovrn Commerce affiliate, Atelier Valuate may earn a commission from qualifying purchases made through affiliate links, at no extra cost to you.</div>
     <div>
       <a href="https://sovrn.co/zcidgw0" target="_blank" rel="sponsored noopener" data-i18n="footCompsRealReal">Browse Comps on The RealReal (Affiliate)</a>
       <a href="/about" data-i18n="footAbout">About</a>
+      <a href="/guides">All Guides</a>
+      <a href="/methodology">Methodology</a>
       <a href="/field-guide">Field Guide</a>
       <a href="/weekly-finds" data-i18n="footWeekly">Weekly Finds</a>
       <a href="/japan-deals" data-i18n="footJapan">Japan Deals</a>
+      <a href="/deals-under-1k">Deals Under $1,000</a>
       <a href="/contact">Contact</a>
       <a href="/privacy" data-i18n="footPrivacy">Privacy Policy</a>
       <a href="/terms" data-i18n="footTerms">Terms &amp; Disclaimer</a>

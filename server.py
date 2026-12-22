@@ -585,17 +585,549 @@ def contact():
 
 @app.get("/about")
 def about():
+    body = f"""  <section class="page-hero">
+    <p class="eyebrow">Atelier Valuate · About</p>
+    <h1>About Atelier Valuate</h1>
+    <p>An independent luxury resale price reference — published from Chicago by Atelier Elaine and operated by Elaine Park.</p>
+    <div class="meta-line">Independent editorial publisher · Chicago, Illinois · Updated December 22, 2026</div>
+  </section>
+
+  <div class="prose">
+    <h2>Who publishes Atelier Valuate</h2>
+    <p>Atelier Valuate (ateliervaluate.com) is published by <strong>Atelier Elaine</strong> and operated by
+    <strong>Elaine Park</strong> in Chicago, Illinois. It grew out of Elaine's own resale work: buying, selling and
+    consigning luxury handbags, watches and jewelry on Vestiaire Collective and The RealReal since 2023, and selling
+    through live-auction and marketplace channels. Atelier Valuate turns that hands-on experience into a free photo
+    valuation tool, December 2026–2027 US resale benchmarks, net-payout math and 20 original market guides.</p>
+
+    <h2>What we do</h2>
+    <ul>
+      <li><strong>Free AI photo valuation:</strong> upload or snap a photo of a handbag, watch or piece of jewelry to
+      see the likely model and era, retail and resale benchmarks, a recommended selling price and net payout on five
+      channels.</li>
+      <li><strong>20 market guides</strong> with December 2026–2027 US benchmarks, condition-tier pricing, authentication
+      checkpoints and fee-adjusted net-payout examples.</li>
+      <li><strong>The 2027 Luxury Resale Pricing &amp; Inspection Field Guide</strong> — a 20-page PDF with 18 brand
+      playbooks and inspection checklists.</li>
+      <li><strong>Deals Under $1,000, Japan Deals and Weekly Undervalued Finds</strong> — live eBay finds screened for a
+      strict model match and 98%+ sellers, with net-payout and landed-cost math.</li>
+    </ul>
+
+    <h2>Editorial standards</h2>
+    <p>Every guide states its basis: retail is the brand's US boutique price in December 2026; resale is the December
+    2026 US market level — completed-sale medians where they exist, asking prices where they do not, and each table
+    says which. Condition grades, full-set adjustments and the five channel planning fees are applied the same way
+    across the site. Read the full <a href="/methodology"><strong>Valuation Methodology &amp; Editorial Standards</strong></a>
+    page for the sourcing rules, the fee model and the corrections policy.</p>
+
+    <h2>Editorial independence &amp; funding</h2>
+    <p>Atelier Valuate is funded by display advertising (Google AdSense, currently in review), affiliate commissions
+    from the eBay Partner Network, Sovrn Commerce and other affiliate programs, and paid products: Atelier Pro, the
+    10-Scan Pack, the 2027 Field Guide, Deals Under $1,000 and the Weekly Undervalued Finds email. Marketplace and
+    authentication links may be affiliate links, marked <em>rel="sponsored"</em>, at no extra cost to you.
+    Commissions do not determine which pieces we cover, the benchmark figures or the order of a table, and no sponsor
+    reviews content before publication.</p>
+
+    <h2>Corrections &amp; contact</h2>
+    <p>We correct errors when they are found. Email <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a>
+    with the page URL and the figure; creator collaborations and press go to
+    <a href="mailto:creators@ateliervaluate.com">creators@ateliervaluate.com</a>. We usually reply within 1–2
+    business days.</p>
+
+    <h2>What we are not</h2>
+    <div class="disclaimer">
+      <h3>Trademark &amp; independence</h3>
+      <p>{esc(TRADEMARK_NOTE)}</p>
+      <p><strong>Not an authentication service:</strong> Atelier Valuate provides automated market-price benchmarks and editorial resale reference only. It is not an authentication service, does not verify authenticity, and does not issue certificates, authentication opinions or appraisals. It gives no warranty and accepts no liability for any buying or selling decision. For authentication, consult an independent specialist.</p>
+      <p><strong>Affiliate disclosure:</strong> {esc(AFFILIATE_DISCLOSURE)}</p>
+    </div>
+
+    <p style="margin-top:24px;"><a href="/methodology">Valuation Methodology</a> · <a href="/guides">All 20 guides</a> ·
+    <a href="/deals-under-1k">Deals Under $1,000</a> · <a href="/japan-deals">Japan Deals</a> ·
+    <a href="/weekly-finds">Weekly Finds</a> · <a href="/privacy">Privacy Policy</a> ·
+    <a href="/terms">Terms &amp; Disclaimer</a> · <a href="/contact">Contact</a></p>
+  </div>"""
+    about_ld = json.dumps({
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "AboutPage",
+                "name": "About Atelier Valuate",
+                "url": f"{SITE_URL}/about",
+                "description": "Atelier Valuate is an independent luxury resale price reference published by Atelier Elaine and operated by Elaine Park in Chicago, Illinois.",
+                "isPartOf": {"@type": "WebSite", "name": "Atelier Valuate", "url": f"{SITE_URL}/"},
+                "publisher": {"@type": "Organization", "name": "Atelier Elaine", "url": f"{SITE_URL}/"},
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "About", "item": f"{SITE_URL}/about"},
+                ],
+            },
+        ],
+    }, ensure_ascii=False)
     return Response(
-        f"""<!doctype html><html><head>{GOOGLE_TAG_SNIPPET}<meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>About — Atelier Valuate</title></head>
-        <body style="font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6;">
-        <h1>About Atelier Valuate</h1>
-        <p>Atelier Valuate helps luxury buyers and resellers quickly identify designer pieces, estimate production years, and benchmark retail vs. secondary-market pricing alongside live marketplace comps, net-payout math and editorial resale guides.</p>
-        <p><strong>Trademarks &amp; independence:</strong> Atelier Valuate is an independent price-benchmarking tool. All brand, model and marketplace names (including Hermès, Chanel, Cartier, Rolex, Louis Vuitton and others) are trademarks of their respective owners and are used for identification and editorial reference only. Atelier Valuate is not affiliated with, endorsed by, sponsored by, or officially connected to any brand, resale platform, or authentication provider.</p>
-        <p><strong>Not an authentication service:</strong> Atelier Valuate provides automated market-price benchmarks and editorial resale reference only. It is not an authentication service, does not verify authenticity, and does not issue certificates, authentication opinions or appraisals. It gives no warranty and accepts no liability for any buying or selling decision. For authentication, consult an independent specialist.</p>
-        <p><strong>Contact:</strong> <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> · <a href="/japan-deals">Japan Deals</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms &amp; Disclaimer</a></p>
-        <p><a href="/">Back to Atelier Valuate</a></p></body></html>""",
+        render_page(
+            "About — Atelier Valuate",
+            "About Atelier Valuate: an independent luxury resale price reference published by Atelier Elaine and operated by Elaine Park in Chicago, Illinois.",
+            body,
+            canonical=f"{SITE_URL}/about",
+            extra_head=f'<script type="application/ld+json">{about_ld}</script>\\n',
+        ),
+        mimetype="text/html",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Valuation methodology & editorial standards (added 2026-12-22)
+# ---------------------------------------------------------------------------
+METHODOLOGY_FAQS = [
+    ("Where do Atelier Valuate's resale benchmarks come from?",
+     "Each guide uses December 2026 US resale levels for the exact size, leather or reference it names. Where reliable "
+     "completed-sale data exists we use the median (for example, the Goyard Saint Louis PM at $2,295 across 1,918 US "
+     "sales to 6 December 2026); where it does not, we use current asking prices from established resale platforms and "
+     "label that in the table note. Asking prices run above what buyers actually pay."),
+    ("How do you adjust a benchmark for condition and completeness?",
+     "We apply editorial planning factors to a very good, full-set benchmark: Unworn 110%, Excellent 105%, Very good "
+     "100%, Good 88%, Fair 72%, and about +8% for a full set (box, papers, dust bag or receipt). The free scanner's "
+     "toggles use the same scale — Excellent +5%, Very good the benchmark, Good −12%."),
+    ("Which platform fees does the net-payout math use?",
+     "One simplified set of planning rates, used by both the scanner and the guides: Direct 0%, Vestiaire Collective "
+     "~12%, eBay ~13.25%, Poshmark 20% and The RealReal ~30%. They exclude shipping, returns, authentication fees, "
+     "promoted listings, per-order fees and taxes; check the marketplace's current published fee before you list."),
+    ("Is Atelier Valuate an appraisal or authentication service?",
+     "No. Valuations and benchmarks are automated market estimates for information and education only — not an "
+     "appraisal, offer or guarantee, and not an authentication service. Atelier Valuate does not verify authenticity "
+     "or issue certificates, authentication opinions or appraisals; use an independent specialist for authentication."),
+    ("How often are the guides updated?",
+     "Guides are revised when a brand raises its US prices or when fresh completed-sale data contradicts a table, and "
+     "each guide carries its update date. To report an error, email hello@ateliervaluate.com with the page URL and the "
+     "figure."),
+    ("Do affiliate commissions affect your benchmarks or rankings?",
+     "No. Atelier Valuate earns from display ads, affiliate links (eBay Partner Network, Sovrn Commerce and others) "
+     "and paid products, and marks affiliate links as sponsored. Commissions do not change which pieces we cover, the "
+     "figures, the order of a table or whether a guide is published."),
+]
+
+
+def _methodology_body():
+    fee_rows = "".join(
+        "<tr>"
+        f"<td>{esc(name)}</td><td class=\"num\">{esc(label)}</td>"
+        f"<td class=\"num\">{_usd_round(1000 * keep)}</td>"
+        f"<td class=\"num\">{_usd_round(4000 * keep)}</td>"
+        "</tr>"
+        for name, label, keep, _note in PLATFORM_FEES
+    )
+    cond_rows = "".join(
+        f"<tr><td>{esc(tier)}</td><td>{esc(meaning)}</td><td class=\"num\">{int(round(factor * 100))}%</td></tr>"
+        for tier, meaning, factor in CONDITION_TIERS
+    )
+    faq_html = "".join(
+        f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
+        for i, (q, a) in enumerate(METHODOLOGY_FAQS)
+    )
+    return f"""  <section class="page-hero">
+    <p class="eyebrow">Atelier Valuate · Editorial standards</p>
+    <h1>Valuation Methodology &amp; Editorial Standards</h1>
+    <p>How Atelier Valuate compiles its December 2026–2027 US resale benchmarks, what the AI photo scanner does and
+    does not do, and how platform fees change what a seller actually keeps.</p>
+    <div class="meta-line">Published by Atelier Elaine · Chicago, Illinois · Last updated December 22, 2026</div>
+  </section>
+
+  <div class="prose">
+    <h2>Publisher and editorial independence</h2>
+    <p>Atelier Valuate (ateliervaluate.com) is an independent luxury resale price-reference site published by
+    <strong>Atelier Elaine</strong> and operated by <strong>Elaine Park</strong> in Chicago, Illinois. It is not
+    affiliated with, endorsed by, sponsored by, or officially connected to any brand, resale platform or authentication
+    provider it writes about. All brand, model and marketplace names are trademarks of their respective owners and are
+    used for identification and editorial reference only.</p>
+    <p>We publish a free AI photo valuation tool, 20 long-form market guides, the paid 2027 Resale Field Guide (20
+    pages, 18 brand playbooks), and three live-listing shelves — Deals Under $1,000, Japan Deals and Weekly
+    Undervalued Finds — each with its own buying-guide and methodology sections.</p>
+
+    <h2>1. Retail benchmarks: the brand's December 2026 US price</h2>
+    <p>Retail is the brand's US boutique price in December 2026, before sales tax, read from the brand's US site or
+    published price list. When a reference is discontinued the guide shows its last listed retail and marks it with an
+    asterisk. Where a 2026 increase moved the sticker, we use the new price and name the change — for example Chanel's
+    2 April 2026 increase, Cartier's 21 May 2026 increase, Louis Vuitton's 27 May 2026 increase and Hermès's January
+    2026 US price list. Retail anchors the retention percentage; it is not a promise that any boutique will have the
+    piece in stock.</p>
+
+    <h2>2. Resale benchmarks: completed sales first, asking prices labelled</h2>
+    <p>Resale is the December 2026 US secondary-market level for the specification stated in each row: very good
+    condition, full set unless the row says otherwise, in a neutral colour with standard hardware. Where reliable
+    completed-sale data exists we use the median — for example the Goyard Saint Louis PM's $2,295 median across 1,918
+    US transactions and the GM's $2,595 across 1,187 (to 6 December 2026), or the Hermès Constance 18's $11,395
+    median across 648 sales (to 30 November 2026). Where the completed-sale sample is too thin, we use current asking
+    prices from established resale platforms and dealers and say so in the table note.</p>
+    <p>Asking prices run above what buyers actually pay; a benchmark built on asks is a ceiling, not a promise. We do
+    not average across sizes, leathers or generations. Every row names the size, reference, leather or colour it
+    describes, and rows for unworn, pristine or incomplete examples say so on the row. Vintage watches are priced from
+    realized auction results where those exist, with dealer asks noted separately.</p>
+
+    <h2>3. Condition, completeness and configuration</h2>
+    <p>Condition is the widest driver of value after the model itself, so every guide prices the same grade scale.
+    These are editorial planning factors applied to the very good benchmark, not regression coefficients:</p>
+    <section class="table-card">
+      <div class="table-head"><h2>Condition grading factors</h2><p>Applied to the guide's very good, full-set benchmark.</p></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Grade</th><th>What it means</th><th>Factor</th></tr></thead>
+        <tbody>{cond_rows}</tbody>
+      </table></div>
+      <div class="table-note">The free scanner's toggles use the same scale: Excellent +5%, Very good the benchmark,
+      Good −12%, and Full set +8%. Sotheby's notes that a Birkin with visible wear sells for about 30% or more below a
+      store-fresh example of the same specification. Grades are estimates, not appraisals.</div>
+    </section>
+    <p>Configuration is priced separately rather than blended: size (a Datejust 31mm vs. 26mm, a Birkin 25 vs. 35),
+    generation (post-2017 Panthère bracelets vs. 1990s links), leather and hardware (caviar vs. lambskin, gold vs.
+    ruthenium) and completeness (pochette, strap, charm, box, card, receipt). Each guide states the configuration its
+    table assumes.</p>
+
+    <h2>4. Platform fees and net-payout math</h2>
+    <p>Net payout is the resale benchmark minus the marketplace's selling cost. The scanner and every editorial table
+    use one simplified set of <em>planning rates</em>:</p>
+    <section class="table-card">
+      <div class="table-head"><h2>Planning fee model</h2><p>The same five-channel model used by the free calculator and every guide.</p></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Channel</th><th>Planning fee</th><th>Net on a $1,000 sale</th><th>Net on a $4,000 sale</th></tr></thead>
+        <tbody>{fee_rows}</tbody>
+      </table></div>
+      <div class="table-note">Planning rates are blended, pre-shipping estimates. They exclude payment-processing and
+      per-order fees on some channels, promoted-listing spend, shipping, returns, authentication fees and sales tax,
+      and category-specific rates differ. All-in seller costs including processing, shipping and promotions typically
+      land in the 17%–30% band quoted on the homepage. Confirm the marketplace's current published fee before you
+      list.</div>
+    </section>
+    <p>A 30% consignment on a $4,000 sale costs about $1,200; the same sale direct keeps $4,000. That is why every
+    guide shows the net payout for the benchmark piece and why <a href="/guides/hermes-constance-resale-value">the
+    Constance guide</a> and others warn that a bag selling for its boutique price still leaves the seller short after
+    commission.</p>
+
+    <h2>5. The AI photo scanner: what it does and does not do</h2>
+    <p>Upload or photograph a piece and an OpenAI vision model identifies the most likely brand, model, size and
+    production era. Atelier Valuate then looks up its December 2026 benchmark range and shows retail, resale, a
+    recommended selling price and the net payout on five channels, with condition and completeness toggles and a
+    Buy-or-Pass deal checker. Lighting, angle, a missing stamp or an uncommon colour can move the identification, so
+    confirm the reference, serial, size or date code before pricing or buying. Photos are sent to OpenAI solely to
+    identify and price the piece; they are not used for authentication, are not sold, and recent valuations stay in
+    your browser unless you sign in to save them. See the <a href="/privacy">Privacy Policy</a>.</p>
+
+    <h2>6. Trend outlooks</h2>
+    <p>The two Looking Ahead guides (2027 runway and street style) are editorial outlooks for 2027, not forecasts. They
+    name the direction of colour, texture and silhouette and attach the December 2026 benchmark for each example.
+    Colour premiums are the most volatile line in any table, and we say so; we do not publish guarantees or projected
+    returns.</p>
+
+    <h2>7. Corrections, updates and citing us</h2>
+    <p>Benchmarks are reviewed when a brand raises its US prices or when fresh completed-sale data contradicts a table.
+    Each guide shows its update date and the sitemap carries a lastmod date. If you find an error, email
+    <a href="mailto:hello@ateliervaluate.com">hello@ateliervaluate.com</a> with the page URL and the figure; we
+    correct the page and note the change. You may cite Atelier Valuate in editorial work with a link to the page and
+    its date; you may not present our figures as an appraisal or an authentication opinion.</p>
+
+    <h2>8. Affiliate links, advertising and funding</h2>
+    <p>Atelier Valuate is funded by display advertising (Google AdSense, currently in review), affiliate commissions
+    from the eBay Partner Network, Sovrn Commerce and other affiliate programs, and paid products: Atelier Pro, the
+    10-Scan Pack, the 2027 Field Guide, Deals Under $1,000 and the Weekly Undervalued Finds email. Outbound
+    marketplace and authentication links may be affiliate links (marked <em>rel="sponsored"</em>), at no extra cost to
+    you. Commissions do not change which pieces we cover, the benchmark figures, the order of a table or whether a
+    guide is published; no sponsor reviews content before publication. The affiliate disclosure is repeated on every
+    guide page, the <a href="/guides">guide index</a> and the homepage.</p>
+
+    <h2>9. What we are not</h2>
+    <div class="disclaimer">
+      <h3>Trademark &amp; independence</h3>
+      <p>{esc(TRADEMARK_NOTE)}</p>
+      <p><strong>Not an authentication service:</strong> {esc(AUTHENTICATION_DISCLAIMER)}</p>
+      <p><strong>Billing and refunds:</strong> paid products are processed by Stripe under the
+      <a href="/terms">Terms &amp; Disclaimer</a>; questions go to hello@ateliervaluate.com.</p>
+    </div>
+  </div>
+
+  <section class="faq">
+    <h2>Methodology questions</h2>
+    {faq_html}
+  </section>"""
+
+
+@app.get("/methodology")
+def methodology():
+    title = "Valuation Methodology & Editorial Standards — Atelier Valuate"
+    description = (
+        "How Atelier Valuate compiles December 2026–2027 US resale benchmarks, condition grading factors, "
+        "platform-fee net-payout math and its editorial independence policy."
+    )
+    ld = json.dumps({
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebPage",
+                "name": "Valuation Methodology & Editorial Standards",
+                "url": f"{SITE_URL}/methodology",
+                "description": description,
+                "dateModified": "2026-12-22",
+                "isPartOf": {"@type": "WebSite", "name": "Atelier Valuate", "url": f"{SITE_URL}/"},
+                "publisher": {"@type": "Organization", "name": "Atelier Elaine", "url": f"{SITE_URL}/"},
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Methodology", "item": f"{SITE_URL}/methodology"},
+                ],
+            },
+            {
+                "@type": "FAQPage",
+                "@id": f"{SITE_URL}/methodology#faq",
+                "mainEntity": [
+                    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                    for q, a in METHODOLOGY_FAQS
+                ],
+            },
+        ],
+    }, ensure_ascii=False)
+    return Response(
+        render_page(
+            title,
+            description,
+            _methodology_body(),
+            canonical=f"{SITE_URL}/methodology",
+            extra_head=f'<script type="application/ld+json">{ld}</script>\\n',
+        ),
+        mimetype="text/html",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Deals Under $1,000 — editorial buying-guide page (added 2026-12-22)
+# ---------------------------------------------------------------------------
+DEALS_UNDER_1K_FAQS = [
+    ("What is Deals Under $1,000?",
+     "A shelf of 15 live eBay watches, handbags and jewelry priced under $1,000, screened for a strict model match "
+     "against Atelier Valuate's December 2026 resale benchmarks and for sellers at 98%+ positive feedback with 10+ "
+     "ratings. One deal is free to view; the other 14 unlock with the $1.99/mo Early Bird (regular $9.99/mo) or "
+     "Atelier Pro."),
+    ("What can I actually buy for under $1,000 in luxury resale?",
+     "This tier is where entry-level luxury lives: nylon and coated-canvas mini bags, vintage steel dress watches and "
+     "1990s quartz pieces, signed estate jewelry and pre-owned leather goods. A reference point from our guides is the "
+     "Prada Re-Edition 2000 in Re-Nylon at about $950 against $1,320 retail (72%); accessories and condition matter "
+     "more than brand at this price."),
+    ("How are the 15 listings chosen?",
+     "Fixed-price eBay listings in USD, screened for strict model match, US shipping, sellers at 98%+ positive feedback "
+     "with 10+ ratings, and a live-listing check that drops ended, out-of-stock, 404/410 or below-floor sellers. "
+     "Replicas, parts, empty boxes and mislabelled listings are removed before a card is shown."),
+    ("What discount below the benchmark makes a sub-$1,000 deal worth it?",
+     "Aim for an ask at least 30%–40% below the December 2026 resale benchmark. After a ~13.25% eBay fee or a 20% "
+     "Poshmark fee, a 10%–15% discount only covers the fee and leaves nothing for shipping, returns or risk."),
+    ("Does the $1.99/mo Early Bird unlock other deals too?",
+     "The Deals Under $1,000 pass is a $1.99/month subscription (regular $9.99/month) that unlocks all 15 under-$1,000 "
+     "deals. Weekly Undervalued Finds ($4.99/mo) or Atelier Pro ($12/mo) also unlocks them, together with Japan Deals "
+     "and the Weekly Finds digest."),
+    ("How do I cancel, and do you earn a commission?",
+     "Cancel anytime by emailing hello@ateliervaluate.com; cancellation stops future renewals and access continues to "
+     "the end of the period you paid for. Atelier Valuate participates in the eBay Partner Network and may earn a "
+     "commission from qualifying purchases through its links, at no extra cost to you."),
+]
+
+
+def _deals_under_1k_body():
+    fee_rows = "".join(
+        "<tr>"
+        f"<td>{esc(name)}</td><td class=\"num\">{esc(label)}</td>"
+        f"<td class=\"num\">{_usd_round(950 * keep)}</td>"
+        f"<td class=\"num\">{_usd_round(650 * keep) if keep < 1 else '—'}</td>"
+        "</tr>"
+        for name, label, keep, _note in PLATFORM_FEES
+    )
+    cond_rows = "".join(
+        f"<tr><td>{esc(tier)}</td><td>{esc(meaning)}</td>"
+        f'<td class="num">{int(round(factor * 100))}%</td>'
+        f'<td class="num">{_usd_round(950 * factor)}</td></tr>'
+        for tier, meaning, factor in CONDITION_TIERS
+    )
+    faq_html = "".join(
+        f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
+        for i, (q, a) in enumerate(DEALS_UNDER_1K_FAQS)
+    )
+    return f"""  <section class="page-hero">
+    <p class="eyebrow">Atelier Valuate · Deals Under $1,000</p>
+    <h1>Deals Under $1,000: Luxury Buying Guide (2026–2027)</h1>
+    <p>What $1,000 buys in the December 2026 US resale market, how the 15 live eBay finds are screened, and the fee,
+    condition and authentication math to run before you bid.</p>
+    <div class="meta-line">15 live finds · 1 free to view, 14 with membership · Early Bird $1.99/mo (regular $9.99/mo) · Updated December 2026</div>
+    <p style="margin:18px 0 0;"><a class="btn" href="/#deals-1k">See today's live Deals Under $1,000 &rarr;</a>
+    <a class="btn btn-ghost" href="/weekly-finds">Weekly Undervalued Finds</a>
+    <a class="btn btn-ghost" href="/japan-deals">Japan Deals</a></p>
+  </section>
+
+  <div class="prose">
+    <h2>What $1,000 buys in December 2026</h2>
+    <p>The sub-$1,000 tier is where entry-level luxury resale lives: nylon and coated-canvas mini bags, vintage steel
+    dress watches and 1990s quartz pieces, signed estate jewelry, and pre-owned leather goods from diffusion and legacy
+    lines. At this price a piece has to be judged on condition, completeness and authenticity more than on brand,
+    because the margin between a good buy and a bad one is smaller in dollars.</p>
+    <p>One reference point from our own guides is the <strong>Prada Re-Edition 2000</strong> in Re-Nylon: about $950
+    against $1,320 retail (72% of retail). The related <a href="/guides/prada-re-edition-nylon-resale">Re-Edition 2000 vs.
+    2005 guide</a> shows a Re-Edition 2005 at $1,200 (51%) with all its accessories, falling to $850 (36%) when the
+    pouch or strap is missing, and a Re-Edition 2000 seasonal colour at about $800 (61%). Under $1,000 it is the 2000
+    — and its completeness — that fits. Other sub-$1,000 categories behave the same way: an accessory, a box, a
+    certificate or the original bracelet can be the difference between a good deal and a grading problem.</p>
+
+    <h2>How the 15 live listings are screened</h2>
+    <ul>
+      <li><strong>Fixed-price eBay listings in USD</strong> in the watches, handbags and jewelry categories, shippable
+      to the US.</li>
+      <li><strong>Strict model match</strong> to a December 2026 benchmark — not a "brand-like" guess. A listing has
+      to name the model (and size where size moves the price) to be ranked.</li>
+      <li><strong>Seller floor:</strong> 98%+ positive feedback and at least 10 ratings on this shelf (Japan Deals
+      uses 100+ ratings). Top-rated and Authenticity Guarantee eligible listings rank first.</li>
+      <li><strong>Dead-listing filter:</strong> every refresh re-reads the cards and drops ended, out-of-stock, 404/410
+      or below-floor sellers, and removes replicas, parts, empty boxes and mislabelled listings.</li>
+      <li><strong>Ranked by discount</strong> to the December 2026 resale benchmark. The first card is free to view;
+      the other 14 unlock with the $1.99/mo Early Bird (regular $9.99/mo) or Atelier Pro.</li>
+    </ul>
+
+    <h2>The fee math: a discount under 20% is not a deal</h2>
+    <p>Worked example using the Prada Re-Edition 2000 benchmark of $950. Suppose you buy at $650 and sell at the
+    $950 benchmark:</p>
+    <section class="table-card">
+      <div class="table-head"><h2>Net payout on a $950 sale after platform fees</h2><p>The same five planning rates the free scanner uses.</p></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Channel</th><th>Planning fee</th><th>Net on $950</th><th>Gross spread if bought at $650</th></tr></thead>
+        <tbody>{fee_rows}</tbody>
+      </table></div>
+      <div class="table-note">Gross spread is before shipping, returns, authentication fees and taxes. Estimates only —
+      confirm the marketplace's current published fee before you list.</div>
+    </section>
+    <p>Read the table with the buying price in mind. At $650 the gross spread on a direct sale is about $300; on eBay
+    it is about $174, on Poshmark about $110, and on a 30% consignment about $15 — before shipping and returns. A
+    listing that is only 10%–15% below the benchmark does not clear a 20%–30% fee at all. That is why our rule of
+    thumb for this tier is an ask at least <strong>30%–40% below the December 2026 resale benchmark</strong>: the
+    discount has to pay the fee and still leave room for the risk of an item that arrives different from its photos.</p>
+
+    <h2>Condition grading at the sub-$1,000 tier</h2>
+    <p>On the $950 benchmark, the condition scale looks like this:</p>
+    <section class="table-card">
+      <div class="table-head"><h2>Condition grading on a $950 benchmark</h2><p>Editorial planning factors, not appraisals.</p></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Grade</th><th>What it means</th><th>Factor</th><th>Est. resale</th></tr></thead>
+        <tbody>{cond_rows}</tbody>
+      </table></div>
+      <div class="table-note">A full set adds about 8% ($1,026 for $950). The scanner's toggles use the same factors:</div>
+    </section>
+    <p>At this price point the gap between Excellent and Fair is more than $300 on a $950 bag — about a third of the
+    purchase price. Corners, handle edges, zip pulls, hardware plating, missing pouches and straps are the faults to
+    check in the listing photos; if you cannot see the fault, assume it is priced into a "good" grade and bid
+    accordingly.</p>
+
+    <h2>Seller vetting checklist</h2>
+    <ul>
+      <li><strong>Feedback and history:</strong> 98%+ positive, a meaningful rating count, and recent sales of similar
+      pieces rather than a new account with one photo.</li>
+      <li><strong>Return policy and buyer protection:</strong> accept returns and pay through the platform — never
+      move to an off-platform bank transfer or gift payment.</li>
+      <li><strong>Photo detail:</strong> stamps, date codes, serials, corners, hardware and zipper pulls should be
+      photographed in focus. A seller who will not send a close-up is a reason to pass.</li>
+      <li><strong>Sold comps:</strong> compare the exact model, size and colour against completed sales — not against
+      the highest ask on the page.</li>
+      <li><strong>Authenticity Guarantee:</strong> prefer eligible listings and an authenticating reseller on
+      heavily counterfeited models (Prada Re-Nylon, Chanel, LV).</li>
+    </ul>
+
+    <h2>Authentication checkpoints before you pay</h2>
+    <ul>
+      <li><strong>Watches:</strong> reference and serial engravings, caseback, crown and pushers, movement service
+      history and bracelet stretch.</li>
+      <li><strong>Handbags:</strong> interior stamp, date code or microchip, hardware engraving, stitching alignment
+      and zipper quality; completeness of pouch, strap, charm and dust bag.</li>
+      <li><strong>Jewelry:</strong> hallmarks and serial, clasp and closure, certificate match, and stone or plating
+      condition.</li>
+    </ul>
+    <p>This checklist is educational only. Atelier Valuate is not an authentication service, does not verify
+    authenticity and does not issue certificates, authentication opinions or appraisals; for any purchase, use an
+    independent specialist authenticator.</p>
+
+    <h2>Buying from Japan: add duty and carrier fees first</h2>
+    <p>A Japan-located listing under $1,000 can still carry customs duty, because the $800 de minimis exemption was
+    suspended for all countries on 29 August 2025 — every parcel from Japan is dutiable. Our December 2026 model uses
+    a 10% duty on leather bags with a 10%–12.5% range by origin (EU 10%, Japan and Switzerland 12.5% under the
+    Section 301 top-up), a $17.50 carrier duty-processing fee (or 2.5% of duty if higher), a $2.77 CBP informal entry
+    fee, and an optional $9.35 USPS clearance fee for postal mail.</p>
+    <p>Worked example: a $700 bag shipped from Japan with $45 insured shipping. At 10% duty the landed cost is
+    $700 + $45 + $70 duty + $17.50 carrier fee + $2.77 entry = <strong>$835.27</strong> (about $852.77 at 12.5%).
+    Against the $950 benchmark the spread is only about $115 before selling fees — and an eBay sale at $950 nets
+    about $824, which is a loss of about $11. Run the free <a href="/japan-deals#landedCost">US landed-cost
+    estimator</a> before you bid on anything from Japan.</p>
+
+    <h2>How the shelf works</h2>
+    <p>The live shelf sits on the homepage at <a href="/#deals-1k">/#deals-1k</a>: 15 live eBay watches, handbags and
+    jewelry under $1,000, the first card free and the other 14 locked. The Deals Under $1,000 pass is $1.99/month
+    during the Early Bird Sale (regular $9.99/month) through Stripe; Weekly Undervalued Finds ($4.99/mo) or Atelier
+    Pro ($12/mo) also unlocks it. Cancel anytime by emailing hello@ateliervaluate.com; cancellation stops future
+    renewals and access continues to the end of the period you paid for.</p>
+    <p>Pair this page with <a href="/guides/prada-re-edition-nylon-resale">the Prada Re-Edition guide</a>,
+    <a href="/guides/louis-vuitton-neverfull-resale-value">the Neverfull guide</a>,
+    <a href="/guides/cartier-love-bracelet-resale">the Cartier Love guide</a> and the
+    <a href="/methodology">methodology page</a> for the fee and condition model.</p>
+  </div>
+
+  <section class="faq">
+    <h2>Deals Under $1,000: common questions</h2>
+    {faq_html}
+  </section>
+
+  <section class="disclaimer">
+    <h3>Trademark &amp; independence</h3>
+    <p>{esc(TRADEMARK_NOTE)}</p>
+    <p><strong>Not an authentication service:</strong> {esc(AUTHENTICATION_DISCLAIMER)}</p>
+    <p><strong>Affiliate disclosure:</strong> {esc(AFFILIATE_DISCLOSURE)}</p>
+  </section>"""
+
+
+@app.get("/deals-under-1k")
+def deals_under_1k_page():
+    title = "Deals Under $1,000: Luxury Buying Guide 2026–2027"
+    description = (
+        "What $1,000 buys in luxury resale, how 15 live eBay finds are screened, fee-adjusted net payout, condition "
+        "grading and authentication checks — December 2026 benchmarks."
+    )
+    ld = json.dumps({
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebPage",
+                "name": "Deals Under $1,000: Luxury Buying Guide (2026–2027)",
+                "url": f"{SITE_URL}/deals-under-1k",
+                "description": description,
+                "isPartOf": {"@type": "WebSite", "name": "Atelier Valuate", "url": f"{SITE_URL}/"},
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Deals Under $1,000", "item": f"{SITE_URL}/deals-under-1k"},
+                ],
+            },
+            {
+                "@type": "FAQPage",
+                "@id": f"{SITE_URL}/deals-under-1k#faq",
+                "mainEntity": [
+                    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                    for q, a in DEALS_UNDER_1K_FAQS
+                ],
+            },
+        ],
+    }, ensure_ascii=False)
+    return Response(
+        render_page(
+            title,
+            description,
+            _deals_under_1k_body(),
+            canonical=f"{SITE_URL}/deals-under-1k",
+            extra_head=f'<script type="application/ld+json">{ld}</script>\\n',
+        ),
         mimetype="text/html",
     )
 
@@ -1341,6 +1873,133 @@ GUIDES = {
     },
 }
 
+# ---------------------------------------------------------------------------
+# Editorial depth pass (2026-12-22) — AdSense "Low value content" fix
+#
+# Fifteen of the twenty guides rendered under 1,000 visible words, most of it
+# boilerplate, and eleven had no FAQ block. guide_editorial.py adds one
+# original deep dive, a model-specific inspection checklist and (where there
+# was none) a visible FAQ per guide. The helpers below render the shared
+# condition-grading table, the fee-adjusted net-payout table and the
+# checkpoints so every guide page carries real, original editorial.
+# ---------------------------------------------------------------------------
+from guide_editorial import GUIDE_EDITORIAL  # noqa: E402
+
+for _slug, _extra in GUIDE_EDITORIAL.items():
+    if _slug not in GUIDES:
+        continue
+    _guide = GUIDES[_slug]
+    for _key, _value in _extra.items():
+        if _key == "extra_faq":
+            _guide["faq"] = list(_guide.get("faq") or []) + list(_value)
+        elif _key == "faq_heading":
+            if not _guide.get("faq_heading"):
+                _guide["faq_heading"] = _value
+        else:
+            _guide[_key] = _value
+
+# The same planning fee rates the homepage scanner uses (index.html
+# renderPayouts): Vestiaire ~12%, eBay ~13.25%, Poshmark 20%, The RealReal
+# ~30%, direct 0%. Editorial tables reuse them so a guide's fee math matches
+# what a reader sees after a scan.
+PLATFORM_FEES = (
+    ("Direct / private sale", "0%", 1.00,
+     "No marketplace commission; you handle payment, shipping and returns."),
+    ("Vestiaire Collective", "~12%", 0.88,
+     "Blended Vestiaire seller-commission planning rate."),
+    ("eBay", "~13.25%", 0.8675,
+     "Final-value-fee planning rate before per-order fees, promoted listings and shipping."),
+    ("Poshmark", "20%", 0.80,
+     "Flat 20% planning rate used by the scanner."),
+    ("The RealReal", "~30%", 0.70,
+     "Consignment commission planning rate for typical sellers."),
+)
+CONDITION_TIERS = (
+    ("Unworn / new", "Factory-fresh with no visible wear; packaging may remain.", 1.10),
+    ("Excellent", "Minimal signs of use; corners, edges and hardware clean.", 1.05),
+    ("Very good", "The benchmark grade: light wear, no structural faults.", 1.00),
+    ("Good", "Visible wear at corners, handles or hardware; fully functional.", 0.88),
+    ("Fair", "Heavy wear, stretched or faded, or needing repair.", 0.72),
+)
+FULL_SET_FACTOR = 1.08
+
+
+def _usd_round(amount):
+    return f"${int(round(amount)):,}"
+
+
+def render_condition_section(g):
+    """Condition-grading table priced off the guide's benchmark."""
+    bm = g.get("benchmark") or {}
+    resale = bm.get("resale")
+    if not resale:
+        return ""
+    label = bm.get("label") or "benchmark"
+    rows = []
+    for tier, meaning, factor in CONDITION_TIERS:
+        rows.append(
+            f"<tr><td>{esc(tier)}</td><td>{esc(meaning)}</td>"
+            f'<td class="num">{int(round(factor * 100))}%</td>'
+            f'<td class="num">{_usd_round(resale * factor)}</td></tr>'
+        )
+    full = _usd_round(resale * FULL_SET_FACTOR)
+    return f"""  <section class="table-card condition-card" id="condition-grading">
+    <div class="table-head">
+      <h2>Condition grading: what each grade is worth on {esc(label)}</h2>
+      <p>The benchmark in this guide is a very good, full-set example at {_usd_round(resale)}. The grades the free scanner uses shift that figure:</p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Grade</th><th>What it means</th><th>Factor</th><th>Est. resale · {esc(label)}</th></tr></thead>
+        <tbody>{''.join(rows)}</tbody>
+      </table>
+    </div>
+    <div class="table-note">The scanner's toggles use the same factors — Excellent +5%, Very good as the benchmark, Good −12% — and a full set (box, papers, dust bag or receipt) adds about 8%: {_usd_round(resale)} becomes {full} for a full-set example. Grades are editorial estimates, not appraisals.</div>
+  </section>"""
+
+
+def render_net_payout_section(g):
+    """Fee-adjusted net-payout table on the guide's benchmark resale value."""
+    bm = g.get("benchmark") or {}
+    resale = bm.get("resale")
+    if not resale:
+        return ""
+    label = bm.get("label") or "benchmark"
+    rows = []
+    for name, fee_label, keep, note in PLATFORM_FEES:
+        rows.append(
+            f"<tr><td>{esc(name)}</td><td class=\"num\">{esc(fee_label)}</td>"
+            f'<td class="num"><strong>{_usd_round(resale * keep)}</strong></td>'
+            f"<td>{esc(note)}</td></tr>"
+        )
+    gap = resale - round(resale * 0.70)
+    return f"""  <section class="table-card payout-card" id="net-payout">
+    <div class="table-head">
+      <h2>What you actually keep: net payout on {_usd_round(resale)} after platform fees</h2>
+      <p>Fee-adjusted payout for {esc(label)} at the {_usd_round(resale)} benchmark, using the same planning rates as the free scanner.</p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Channel</th><th>Planning fee</th><th>Net payout</th><th>What the rate assumes</th></tr></thead>
+        <tbody>{''.join(rows)}</tbody>
+      </table>
+    </div>
+    <div class="table-note">Selling direct keeps {_usd_round(gap)} more than a ~30% consignment on this piece. Estimates exclude shipping, returns, authentication fees, promoted-listing spend and taxes; category-specific rates differ, so confirm the current published fee before you list. Outbound marketplace links may be affiliate links, at no extra cost to you.</div>
+  </section>"""
+
+
+def render_auth_checkpoints(g):
+    """Model-specific inspection checklist, framed as education, not authentication."""
+    checks = g.get("auth_checks") or []
+    if not checks:
+        return ""
+    items = "".join(f"<li>{c}</li>" for c in checks)
+    return f"""  <section class="drivers auth-checks" id="inspection-checkpoints">
+    <h2>Inspection &amp; authentication checkpoints</h2>
+    <ul>{items}</ul>
+    <p class="auth-note" style="margin:14px 0 0;font-size:12px;line-height:1.6;color:var(--muted);">Educational pre-purchase checks only. Atelier Valuate is not an authentication service, does not verify authenticity and does not issue certificates, appraisals or warranties; use an independent specialist authenticator for any purchase at this level.</p>
+  </section>"""
+
 
 def guide_image(name):
     return f"{SITE_URL}/static/guides/{name}.png"
@@ -1645,8 +2304,10 @@ LAYOUT_CSS = """
 LAYOUT_CHROME = {
     "en": {
         "nav_scan": "Scan a Piece", "nav_guides": "All Guides", "nav_field_guide": "Field Guide",
-        "nav_weekly": "Weekly Finds", "nav_japan": "Japan Deals", "nav_about": "About",
-        "foot_weekly": "Weekly Finds", "foot_japan": "Japan Deals", "foot_about": "About",
+        "nav_weekly": "Weekly Finds", "nav_japan": "Japan Deals", "nav_deals_1k": "Under $1,000",
+        "nav_methodology": "Methodology", "nav_about": "About",
+        "foot_weekly": "Weekly Finds", "foot_japan": "Japan Deals", "foot_deals_1k": "Deals Under $1,000",
+        "foot_methodology": "Methodology", "foot_about": "About",
         "foot_contact": "Contact", "foot_privacy": "Privacy Policy", "foot_terms": "Terms &amp; Disclaimer",
         "foot_legal": (
             "© 2026 Atelier Valuate · Independent price-benchmark tool — not an authentication service; "
@@ -1657,8 +2318,10 @@ LAYOUT_CHROME = {
     },
     "fr": {
         "nav_scan": "Scanner une pièce", "nav_guides": "Tous les guides", "nav_field_guide": "Guide 2027",
-        "nav_weekly": "Trouvailles hebdo", "nav_japan": "Offres du Japon", "nav_about": "À propos",
-        "foot_weekly": "Trouvailles hebdo", "foot_japan": "Offres du Japon", "foot_about": "À propos",
+        "nav_weekly": "Trouvailles hebdo", "nav_japan": "Offres du Japon", "nav_deals_1k": "Moins de 1 000 $",
+        "nav_methodology": "Méthodologie", "nav_about": "À propos",
+        "foot_weekly": "Trouvailles hebdo", "foot_japan": "Offres du Japon", "foot_deals_1k": "Offres sous 1 000 $",
+        "foot_methodology": "Méthodologie", "foot_about": "À propos",
         "foot_contact": "Contact", "foot_privacy": "Confidentialité", "foot_terms": "Conditions et avertissement",
         "foot_legal": (
             "© 2026 Atelier Valuate · Outil indépendant d'estimation des prix — pas un service "
@@ -1670,7 +2333,7 @@ LAYOUT_CHROME = {
 }
 
 
-def render_page(title, description, body, *, canonical, og_image=None, og_type="website", extra_head="", lang="en"):
+def render_page(title, description, body, *, canonical, og_image=None, og_type="website", extra_head="", lang="en", robots="index, follow, max-image-preview:large"):
     og_image_tag = f'<meta property="og:image" content="{esc(og_image)}">\n' if og_image else ""
     chrome = LAYOUT_CHROME.get(lang) or LAYOUT_CHROME["en"]
     html_lang = "fr" if lang == "fr" else "en"
@@ -1681,7 +2344,7 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="{esc(robots)}">
 <link rel="canonical" href="{esc(canonical)}">
 <meta property="og:site_name" content="Atelier Valuate">
 <meta property="og:type" content="{esc(og_type)}">
@@ -1705,6 +2368,8 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
       <a href="/field-guide">{chrome["nav_field_guide"]}</a>
       <a href="/weekly-finds">{chrome["nav_weekly"]}</a>
       <a href="/japan-deals">{chrome["nav_japan"]}</a>
+      <a href="/deals-under-1k">{chrome["nav_deals_1k"]}</a>
+      <a href="/methodology">{chrome["nav_methodology"]}</a>
       <a href="/about">{chrome["nav_about"]}</a>
     </nav>
   </header>
@@ -1714,6 +2379,8 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
     <div>
       <a href="/weekly-finds">{chrome["foot_weekly"]}</a>
       <a href="/japan-deals">{chrome["foot_japan"]}</a>
+      <a href="/deals-under-1k">{chrome["foot_deals_1k"]}</a>
+      <a href="/methodology">{chrome["foot_methodology"]}</a>
       <a href="/about">{chrome["foot_about"]}</a>
       <a href="/contact">{chrome["foot_contact"]}</a>
       <a href="/privacy">{chrome["foot_privacy"]}</a>
@@ -1726,10 +2393,15 @@ def render_page(title, description, body, *, canonical, og_image=None, og_type="
 
 
 def ad_slot(label="Advertisement"):
-    return f"""<aside class="ad-slot" aria-label="{esc(label)}">
-    <div class="ad-label">{esc(label)}</div>
-    <div class="ad-placeholder">Google AdSense Responsive Display Slot (728×90 / Mobile Banner)</div>
-  </aside>"""
+    """Return an ad slot only once a live ad unit is wired.
+
+    AdSense is still in review ("Low value content", 2026-12-22), so an empty
+    outlined box reading "Google AdSense Responsive Display Slot" looked broken
+    to reviewers and to readers. The container is collapsed until an approved
+    <ins class="adsbygoogle"> unit replaces this string; the adsbygoogle.js tag
+    and /ads.txt stay live and untouched.
+    """
+    return ""
 
 
 @app.get("/guides")
@@ -1755,6 +2427,13 @@ def guides_index():
     <p>{len(GUIDES)} editorial benchmarks for the pieces that trade most: how size, leather, reference and completeness change what a watch, handbag or piece of fine jewelry is worth on the secondary market.</p>
     <div class="meta-line">{len(GUIDES)} guides · updated December 2026 · independent price benchmarks, not appraisals</div>
   </section>
+
+  <div class="prose">
+    <h2>How to read these guides</h2>
+    <p>Every guide answers the same questions in the same order: what the piece costs new in the US in December 2026, what it trades for on the secondary market, which size, reference, leather or generation moves the number, what a condition grade or a missing box costs, and what a seller actually keeps after platform fees. Each guide also carries an inspection and authentication checklist and, where the piece is commonly faked or mislabelled, the checkpoints that matter most.</p>
+    <p>Retail is the brand's December 2026 US boutique price. Resale is the December 2026 US market level for the exact specification in the table — completed-sale medians where they exist, asking prices where they do not, and each table note says which. Condition grades, full-set adjustments and the five platform planning fees are applied the same way across all {len(GUIDES)} guides; the <a href="/methodology">Valuation Methodology &amp; Editorial Standards</a> page explains the sourcing, the fee model and the corrections policy.</p>
+    <p>These guides are independent editorial reference, not appraisals and not an authentication service. For a valuation on a specific piece, <a href="/">upload a photo to the free scanner</a>; for the full 2026–2027 playbook in one file, see the <a href="/field-guide">2027 Resale Field Guide</a>.</p>
+  </div>
 
   <section class="guide-grid">
 {chr(10).join(cards)}
@@ -1913,6 +2592,12 @@ def guide(slug):
 
 """
 
+    deep_dive = g.get("deep_dive") or ""
+    deep_dive_html = (
+        f'<section class="prose deep-dive" id="deep-dive">{deep_dive}</section>\n\n'
+        if deep_dive else ""
+    )
+
     body = f"""  <article class="article">
     <p class="crumb"><a href="/guides">Guides</a> &nbsp;/&nbsp; {esc(g['brand'])}</p>
     <p class="eyebrow">Market guide · {esc(g['kicker'])}</p>
@@ -1931,6 +2616,14 @@ def guide(slug):
     <h2>{esc(g.get('drivers_heading') or 'What moves the price')}</h2>
     <ul>{drivers}</ul>
   </section>
+
+{render_auth_checkpoints(g)}
+
+{render_condition_section(g)}
+
+{render_net_payout_section(g)}
+
+{deep_dive_html}
 
 {faq_html}  <div class="cta-row">
     <p>Scan a photo of your piece to see the model, likely year, average retail and resale, and a recommended selling price.</p>
@@ -2132,6 +2825,30 @@ def _field_guide_body():
     </ul>
   </section>
 
+  <section class="fg-inside fg-method">
+    <h2>How the Field Guide's benchmarks are compiled</h2>
+    <div class="prose">
+      <p>Every figure in the guide follows the same method as our free market guides. <strong>Retail</strong> is the
+      brand's US boutique price in December 2026, read from the brand's US site or published price list, with
+      discontinued references shown at their last listed price. <strong>Resale</strong> is the December 2026 US
+      secondary-market level for the exact size, leather or reference in the row: completed-sale medians where they
+      exist and current asking prices where they do not, with each table note saying which. Asking prices run above
+      what buyers actually pay, so a benchmark built on asks is a ceiling, not a promise.</p>
+      <p><strong>Condition and completeness</strong> use the site's five-grade scale — Unworn 110%, Excellent 105%,
+      Very good 100% (the benchmark grade), Good 88%, Fair 72%, plus about 8% for a full set (box, papers, dust bag,
+      receipt). <strong>Net payout</strong> uses the same five planning rates as the free scanner: Direct 0%,
+      Vestiaire Collective ~12%, eBay ~13.25%, Poshmark 20% and The RealReal ~30%, before shipping, returns,
+      authentication and taxes. The full sourcing rules, fee model and corrections policy live on the
+      <a href="/methodology">Valuation Methodology &amp; Editorial Standards</a> page.</p>
+      <p>A sample from the guide: a Chanel Classic Flap Medium in black caviar with gold hardware lists at $11,700 and
+      asks about $8,200 (70% of retail), while the Mini Rectangular lists at $5,600 and asks $5,900 (105%) because
+      boutique supply is short — and a Chanel Boy Old Medium lists at $7,400 and asks about $4,100 (55%). Each brand
+      playbook pairs benchmarks like these with what moves the number, the condition grade that applies, the
+      inspection checkpoints to run and the fee-adjusted math. The guide is independent editorial reference, not an
+      appraisal and not an authentication service; it is not affiliated with any brand named.</p>
+    </div>
+  </section>
+
   <section class="fg-faq">
     <h2>Questions</h2>
     {faq_html}
@@ -2326,6 +3043,7 @@ def field_guide_success():
         description="Download your 2027 Luxury Resale Field Guide PDF.",
         body=body,
         canonical=f"{SITE_URL}/field-guide/success",
+        robots="noindex, follow",
     )
 
 
@@ -2333,18 +3051,26 @@ def field_guide_success():
 def field_guide_download():
     token = (request.args.get("token") or "").strip()
     if not _verify_guide_token(token):
-        return jsonify(error="Invalid or expired download token"), 403
+        resp = jsonify(error="Invalid or expired download token")
+        resp.status_code = 403
+        resp.headers["X-Robots-Tag"] = "noindex, follow"
+        return resp
     base_dir = os.path.dirname(os.path.abspath(__file__))
     pdf_path = os.path.join(base_dir, "private", "atelier-valuate-2027-field-guide.pdf")
     if not os.path.exists(pdf_path):
-        return jsonify(error="Field Guide PDF not found"), 404
-    return send_from_directory(
+        resp = jsonify(error="Field Guide PDF not found")
+        resp.status_code = 404
+        resp.headers["X-Robots-Tag"] = "noindex, follow"
+        return resp
+    response = send_from_directory(
         os.path.join(base_dir, "private"),
         "atelier-valuate-2027-field-guide.pdf",
         as_attachment=True,
         download_name="Atelier-Valuate-2027-Field-Guide.pdf",
         mimetype="application/pdf",
     )
+    response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
 
 
 # ---------------------------------------------------------------------------
@@ -2682,6 +3408,54 @@ def _weekly_finds_body():
         <p>Tap through to eBay, compare ask against benchmark, and decide with the spread in
         front of you. Unsubscribe in one click whenever you want.</p></div>
     </div>
+  </section>
+
+  <section class="wf-editorial prose" id="spread-guide" aria-labelledby="wfGuideTitle">
+    <h2 id="wfGuideTitle">How to read an undervalued-finds spread</h2>
+    <p>A Weekly Undervalued Find is a live eBay listing whose ask sits below Atelier Valuate's December 2026
+    resale benchmark for the same model, size and configuration. The spread is the difference between the two. It is
+    a starting point, not profit: shipping, returns, authentication and the marketplace's own selling fee all come
+    out of it before anything reaches your pocket.</p>
+
+    <h3>Worked example: a $1,200 ask against a $1,700 benchmark</h3>
+    <p>Suppose a Monogram Neverfull MM with its pochette is listed at $1,200 against a $1,700 December 2026 benchmark
+    — a $500 spread. If you buy at $1,200 and sell at the $1,700 benchmark, a direct sale keeps $1,700 ($500 gross),
+    Vestiaire's ~12% planning rate leaves $1,496 ($296 gross), eBay's ~13.25% leaves about $1,475 ($275 gross),
+    Poshmark's 20% leaves $1,360 ($160 gross) and a ~30% consignment leaves $1,190 (a $10 loss). Those figures
+    exclude return shipping, authentication fees, promoted-listing spend and sales tax; a return can wipe out a thin
+    spread, which is why we favour a discount of 30% or more below benchmark over a 10% edge.</p>
+    <p>The same arithmetic runs the other way when you are the buyer: an undervalued find priced 25% below benchmark is
+    closer to fair value than to a bargain once a 20%–30% selling fee is included. Every card shows the ask price,
+    the December 2026 resale benchmark, the estimated spread in dollars and the discount percentage so you can do
+    that sum in one glance.</p>
+
+    <h3>The filters every listing passes</h3>
+    <ul>
+      <li><strong>Strict model match.</strong> The listing has to name the model (and size where size moves the
+      price) to be measured against a benchmark. Replicas, parts, empty boxes and mislabelled listings are removed.</li>
+      <li><strong>Seller floor.</strong> 98%+ positive feedback and 10+ ratings; top-rated and Authenticity Guarantee
+      eligible listings rank first.</li>
+      <li><strong>Live-listing check.</strong> Each Monday the pool is re-read and ended, out-of-stock, 404/410 or
+      below-floor listings are dropped before anything reaches your inbox.</li>
+      <li><strong>Mixed categories.</strong> Watches, handbags and jewelry are blended by discount so one category
+      cannot crowd out the others.</li>
+    </ul>
+
+    <h3>Condition and authentication before you bid</h3>
+    <p>Japanese and US sellers describe condition differently, and a photo can hide what a grade reveals. Use the same
+    five-grade scale as the free scanner: Unworn 110% of the benchmark, Excellent 105%, Very good 100% (the benchmark
+    grade), Good 88%, Fair 72%, plus about 8% for a full set (box, papers, dust bag, receipt). On handbags check the
+    interior stamp, date code or microchip, hardware engraving and corners; on watches check reference and serial,
+    caseback, crown and bracelet stretch; on jewelry check hallmarks, serial, clasp and certificate. This is
+    educational pre-purchase reference only — Atelier Valuate is not an authentication service and does not verify
+    authenticity or issue certificates; use an independent specialist for any high-value purchase.</p>
+
+    <h3>Why some weeks are thinner than others</h3>
+    <p>The digest is drawn from live fixed-price eBay listings, so the size of the pool moves with the market. The
+    $4.99/mo subscription covers the Monday email; it does not promise a fixed number of bargains every week, and a
+    week with fewer than 12 qualifying finds will carry only those that pass the filters rather than weaker listings
+    padded in to fill the page. Every email carries a signed 1-click unsubscribe link, and you can cancel anytime by
+    emailing hello@ateliervaluate.com.</p>
   </section>
 
   <section class="wf-faq">
@@ -3148,6 +3922,11 @@ def sitemap():
     urls += [(f"{SITE_URL}/guides/{s}", g.get("updated") or "2026-12-12")
              for s, g in GUIDES.items()]
     urls.append((f"{SITE_URL}/contact", None))
+    # Editorial / trust pages (2026-12-22 AdSense review pass). Added after the
+    # original entries so every existing lastmod assertion stays unchanged.
+    urls += [(f"{SITE_URL}/about", "2026-12-22"),
+             (f"{SITE_URL}/methodology", "2026-12-22"),
+             (f"{SITE_URL}/deals-under-1k", "2026-12-22")]
     items = home_items + jp_items + "".join(
         f"<url><loc>{u}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>" for u, d in urls
     )
@@ -7171,6 +7950,50 @@ JAPAN_DEALS_TEXT = {
         "themeLight": "Switch to Warm Travertine light mode",
         "themeDark": "Switch to Atelier Noir dark mode",
         "aboutLabel": "Japan Deals",
+        "guideHeading": "Buying from Japan: landed cost, condition and authentication",
+        "guideLead": (
+            "A low asking price from Japan is only half the story. Duty, carrier fees and selling commission "
+            "decide whether a Japan-sourced piece is actually a deal — and because Japanese resale shops grade "
+            "conservatively, condition and paperwork matter as much as the price."
+        ),
+        "guideCostTitle": "Worked customs and landed-cost math",
+        "guideCostP1": (
+            "Take a $1,000 leather bag shipped from Japan with $45 insured shipping. At the December 2026 10% "
+            "bag duty rate the item carries $100 in duty, plus a $17.50 carrier duty-processing fee (or 2.5% of "
+            "duty if higher) and a $2.77 CBP informal entry fee: $1,000 + $45 + $100 + $17.50 + $2.77 = "
+            "$1,165.27 landed. At the 12.5% Japan-origin top-up it is $1,190.27. No de minimis applies — the $800 "
+            "duty-free exemption was suspended for all countries on August 29, 2025 — so every parcel is dutiable. "
+            "Compare the landed cost with the US resale benchmark before you bid, then subtract selling fees: an "
+            "eBay sale at the benchmark nets about 86.75% of it."
+        ),
+        "guideCostP2": (
+            "Watches and jewelry use different duty floors: about 12.5% on watches (10%–12.5% by origin) and "
+            "10%–12.5% on jewelry, per the estimator's December 2026 model. Use the free US landed-cost estimator "
+            "above for your own numbers; actual duty depends on HTSUS classification, country of origin (where "
+            "the item was made), customs valuation and the carrier."
+        ),
+        "guideGradeTitle": "Condition grading and what it changes",
+        "guideGradeP1": (
+            "Japanese sellers typically describe condition more conservatively than US listings — 'used' often "
+            "means clean, and 'fair' can mean visible edge wear. Translate the description into our five-grade "
+            "scale before comparing prices: Unworn 110% of the benchmark, Excellent 105%, Very good 100% (the "
+            "benchmark grade), Good 88%, Fair 72%, and add about 8% for a full set (box, papers, dust bag). The "
+            "scanner uses the same factors: Excellent +5%, Very good the benchmark, Good −12%."
+        ),
+        "guideGradeP2": (
+            "Ask for close-ups of corners, handles, zipper pulls, hardware plating, stamps and date codes. A "
+            "missing pouch, strap or card is a permanent deduction; on vintage watches an original dial, bezel "
+            "and crown matter more than the age of the watch."
+        ),
+        "guideAuthTitle": "Authentication and seller vetting",
+        "guideAuthP1": (
+            "Every listing is filtered to itemLocationCountry:JP, fixed-price USD, with sellers at 98%+ positive "
+            "feedback and 100+ ratings, and Authenticity Guarantee eligible listings rank first. Before you pay, "
+            "check the reference or serial, date code or microchip, interior stamp, hardware engraving and "
+            "stitching; for watches check the movement, caseback and bracelet; for jewelry check hallmarks, "
+            "serial and clasp. This is a consistency check, not an authentication — Atelier Valuate is not an "
+            "authentication service, and you should use an independent specialist for any high-value purchase."
+        ),
     },
     "fr": {
         "metaTitle": "Offres du Japon — annonces de luxe en direct | Atelier Valuate",
@@ -7402,6 +8225,57 @@ JAPAN_DEALS_TEXT = {
         "themeLight": "Passer en mode clair Travertin chaud",
         "themeDark": "Passer en mode sombre Atelier Noir",
         "aboutLabel": "Offres du Japon",
+        "guideHeading": "Acheter au Japon : coût rendu, état et authentification",
+        "guideLead": (
+            "Un prix demandé bas depuis le Japon n'est que la moitié de l'histoire. Les droits de douane, les "
+            "frais du transporteur et la commission de vente déterminent si une pièce venue du Japon est "
+            "réellement une bonne affaire — et comme les boutiques de revente japonaises notent l'état de façon "
+            "prudente, l'état et les papiers comptent autant que le prix."
+        ),
+        "guideCostTitle": "Le calcul des droits et du coût rendu",
+        "guideCostP1": (
+            "Prenons un sac en cuir de 1 000 $ expédié du Japon avec 45 $ d'expédition assurée. Au taux de droit "
+            "de 10 % de décembre 2026 pour les sacs, l'article supporte 100 $ de droits, plus 17,50 $ de frais de "
+            "traitement du transporteur (ou 2,5 % des droits s'ils sont supérieurs) et 2,77 $ de frais d'entrée "
+            "informelle de la CBP : 1 000 $ + 45 $ + 100 $ + 17,50 $ + 2,77 $ = 1 165,27 $ rendus. Avec le "
+            "complément de 12,5 % pour l'origine japonaise, on arrive à 1 190,27 $. Aucun de minimis ne s'applique "
+            "— l'exemption de 800 $ a été suspendue pour tous les pays le 29 août 2025 — chaque colis est donc "
+            "soumis aux droits. Comparez le coût rendu au repère américain de revente avant d'enchérir, puis "
+            "retranchez les frais de vente : une vente eBay au repère ne rend qu'environ 86,75 % de celui-ci."
+        ),
+        "guideCostP2": (
+            "Les montres et les bijoux suivent des planchers de droits différents : environ 12,5 % pour les "
+            "montres (10 % à 12,5 % selon l'origine) et 10 % à 12,5 % pour les bijoux, selon le modèle de "
+            "décembre 2026 de l'estimateur. Utilisez l'estimateur gratuit ci-dessus pour vos propres chiffres ; "
+            "les droits réels dépendent de la classification HTSUS, du pays d'origine (lieu de fabrication de "
+            "l'article), de la valeur en douane et du transporteur."
+        ),
+        "guideGradeTitle": "Notation de l'état et impact sur le prix",
+        "guideGradeP1": (
+            "Les vendeurs japonais décrivent généralement l'état avec plus de prudence que les annonces "
+            "américaines — « utilisé » signifie souvent propre, et « correct » peut cacher une usure visible des "
+            "bords. Traduisez la description dans notre échelle à cinq grades avant de comparer les prix : Neuf "
+            "110 % du repère, Excellent 105 %, Très bon 100 % (le grade de référence), Bon 88 %, Correct 72 %, et "
+            "ajoutez environ 8 % pour un ensemble complet (boîte, papiers, sac à poussière). Le scanner utilise "
+            "les mêmes facteurs : Excellent +5 %, Très bon le repère, Bon −12 %."
+        ),
+        "guideGradeP2": (
+            "Demandez des gros plans des coins, des poignées, des tirettes de fermeture, du placage du matériel, "
+            "des tampons et des codes de date. Un pochon, une bandoulière ou une carte manquants constituent une "
+            "déduction permanente ; sur les montres anciennes, un cadran, une lunette et une couronne d'origine "
+            "comptent plus que l'âge de la montre."
+        ),
+        "guideAuthTitle": "Authentification et vérification du vendeur",
+        "guideAuthP1": (
+            "Chaque annonce est filtrée sur itemLocationCountry:JP, à prix fixe en USD, avec des vendeurs à "
+            "98 % d'avis positifs ou plus et 100 avis ou plus, et les annonces éligibles à la Garantie "
+            "d'authenticité sont classées en premier. Avant de payer, vérifiez la référence ou le numéro de "
+            "série, le code de date ou la puce électronique, le tampon intérieur, la gravure du matériel et les "
+            "coutures ; pour les montres, vérifiez le mouvement, le fond de boîte et le bracelet ; pour les "
+            "bijoux, vérifiez les poinçons, le numéro de série et le fermoir. C'est un contrôle de cohérence, pas "
+            "une authentification — Atelier Valuate n'est pas un service d'authentification ; faites appel à un "
+            "spécialiste indépendant pour tout achat de valeur."
+        ),
     },
 }
 
@@ -7894,6 +8768,21 @@ def _japan_deals_body(lang="en"):
         <p>{esc(t["estNote2"])}</p>
       </div>
       <p class="jp-est-disc"><strong>{esc(t["customsLabel"])}</strong> {esc(t["estDisc"])}</p>
+    </div>
+  </section>
+
+  <section class="jp-section" aria-labelledby="jpGuideTitle">
+    <h2 id="jpGuideTitle">{esc(t["guideHeading"])}</h2>
+    <p class="jp-sub">{esc(t["guideLead"])}</p>
+    <div class="prose">
+      <h3>{esc(t["guideCostTitle"])}</h3>
+      <p>{esc(t["guideCostP1"])}</p>
+      <p>{esc(t["guideCostP2"])}</p>
+      <h3>{esc(t["guideGradeTitle"])}</h3>
+      <p>{esc(t["guideGradeP1"])}</p>
+      <p>{esc(t["guideGradeP2"])}</p>
+      <h3>{esc(t["guideAuthTitle"])}</h3>
+      <p>{esc(t["guideAuthP1"])}</p>
     </div>
   </section>
 
