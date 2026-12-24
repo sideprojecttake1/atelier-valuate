@@ -75,10 +75,12 @@ def test_hermes_guide_image_is_an_editorial_illustration_with_caption():
     assert 'alt="Hermès Date Stamp Guide' in html
     assert "editorial studio still life illustration" in html
     assert "not the actual piece and not a brand image" in html
-    path = os.path.join(os.path.dirname(server.__file__), "static", "guides", "hermes-date-stamps.png")
+    path = os.path.join(os.path.dirname(server.__file__), "static", "guides", "hermes-date-stamps.webp")
     with open(path, "rb") as fh:
         data = fh.read()
-    # Editorial PNG carries no embedded text/metadata attributing a third-party photo.
+    assert data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+    # Editorial WebP carries no embedded text/metadata attributing a third-party photo.
+    assert b"EXIF" not in data and b"XMP " not in data
     assert b"tEXt" not in data and b"iTXt" not in data and b"zTXt" not in data
 
 

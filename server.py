@@ -4,6 +4,7 @@ import hmac
 import ipaddress
 import json
 import math
+import mimetypes
 import os
 import re
 import secrets
@@ -17,13 +18,24 @@ from html import escape as _escape
 from urllib.parse import quote, quote_plus
 
 import requests
-from flask import Flask, Response, jsonify, request, send_from_directory
+from flask import Flask, Response, abort, jsonify, redirect, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import weekly_alerts
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
+APP_ROOT = os.path.dirname(os.path.abspath(__file__))
+# Some Python builds do not ship a .webp entry; without it Flask serves guide
+# artwork as application/octet-stream and X-Content-Type-Options: nosniff can
+# stop the browser drawing it.
+mimetypes.add_type("image/webp", ".webp")
+
+# Static artwork is content-addressed with a ?v=<mtime>-<size> token (see
+# _static_asset_url), so the browser and Cloudflare can keep it for a year.
+# HTML stays no-cache in the after_request hook below so phone browsers pick up
+# new deploys immediately.
+STATIC_CACHE_CONTROL = "public, max-age=31536000, immutable"
 
 # Cloudflare sits in front of Render, which terminates TLS in front of this
 # process, so the WSGI environ only carries the caller's address and scheme in
@@ -2045,12 +2057,52 @@ def render_auth_checkpoints(g):
   </section>"""
 
 
+def _static_asset_url(site_relative_path):
+    """Site-relative static URL with a ?v= mtime-size cache-busting token.
+
+    Cloudflare and browsers cache /static/* immutably for a year, so a
+    regenerated guide image keeps its filename but gets a new token and is
+    fetched fresh the next time a page refers to it.
+    """
+    rel = site_relative_path.lstrip("/")
+    try:
+        st = os.stat(os.path.join(APP_ROOT, rel))
+    except OSError:
+        return site_relative_path
+    return f"{site_relative_path}?v={int(st.st_mtime)}-{st.st_size}"
+
+
+def guide_image_url(name):
+    """Site-relative WebP art for <img> tags (800x1000)."""
+    return _static_asset_url(f"/static/guides/{name}.webp")
+
+
 def guide_image(name):
-    return f"{SITE_URL}/static/guides/{name}.png"
+    """Absolute og:image URL: 800x420 JPEG social card (WebP is not reliable
+    on Facebook/LinkedIn/WeChat link previews)."""
+    return f"{SITE_URL}{_static_asset_url(f'/static/guides/og/{name}.jpg')}"
+
+
+def guide_image_full(name):
+    """Absolute URL of the full editorial illustration (WebP, 800x1000) used by
+    Article structured data, where Google accepts WebP."""
+    return f"{SITE_URL}{guide_image_url(name)}"
 
 
 def guide_image_name(slug, g):
     return g.get("image", slug)
+
+
+@app.get("/static/guides/<name>.png")
+def legacy_guide_png(name):
+    """Old PNG guide-art URLs (indexed images, social posts, cached HTML) 301
+    to the lightweight WebP instead of returning a 404 or the 1.7 MB original."""
+    guides_dir = os.path.join(APP_ROOT, "static", "guides")
+    if os.path.exists(os.path.join(guides_dir, f"{name}.webp")):
+        return redirect(guide_image_url(name), code=301)
+    if os.path.exists(os.path.join(guides_dir, f"{name}.png")):
+        return send_from_directory(guides_dir, f"{name}.png")
+    abort(404)
 
 
 LAYOUT_CSS = """
@@ -2456,7 +2508,7 @@ def guides_index():
         img_name = guide_image_name(slug, g)
         cards.append(
             f"""<a class="card" href="/guides/{slug}">
-        <img src="/static/guides/{img_name}.png" alt="{esc(g['title'])} — editorial studio still life illustration" width="1000" height="1250"{loading}>
+        <img src="{guide_image_url(img_name)}" alt="{esc(g['title'])} — editorial studio still life illustration" width="800" height="1000"{loading}>
         <div class="card-body">
           <div class="card-brand">{esc(g['brand'])} · {esc(g['kicker'])}</div>
           <h2>{esc(g['title'])}</h2>
@@ -2594,7 +2646,7 @@ def guide(slug):
         related_slugs = [s for s in GUIDES if s != slug][:4]
     related = "".join(
         f"""<a class="rel" href="/guides/{s}">
-          <img src="/static/guides/{guide_image_name(s, GUIDES[s])}.png" alt="{esc(GUIDES[s]['title'])}" width="44" height="56" loading="lazy">
+          <img src="{guide_image_url(guide_image_name(s, GUIDES[s]))}" alt="{esc(GUIDES[s]['title'])}" width="44" height="56" loading="lazy">
           <span>{esc(GUIDES[s]['title'])}</span>
         </a>"""
         for s in related_slugs
@@ -2648,7 +2700,7 @@ def guide(slug):
     <h1>{esc(h1_text)}</h1>
     <p class="dek">{esc(g['desc'])}</p>
     {freshness}{quick_html}<figure class="hero">
-      <img src="/static/guides/{guide_image_name(slug, g)}.png" alt="{esc(h1_text)} — editorial studio still life illustration" width="1000" height="1250" fetchpriority="high">
+      <img src="{guide_image_url(guide_image_name(slug, g))}" alt="{esc(h1_text)} — editorial studio still life illustration" width="800" height="1000" fetchpriority="high">
       <figcaption>Editorial studio still life. Illustrative of the model and size range discussed; not the actual piece and not a brand image.</figcaption>
     </figure>
 
@@ -2709,7 +2761,7 @@ def guide(slug):
         "@type": "Article",
         "headline": h1_text,
         "description": g["desc"],
-        "image": guide_image(guide_image_name(slug, g)),
+        "image": guide_image_full(guide_image_name(slug, g)),
         "datePublished": "2026-12-12",
         "dateModified": updated or "2026-12-12",
         "author": {"@type": "Organization", "name": "Atelier Valuate"},
@@ -4164,10 +4216,15 @@ def security_headers(response):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", PERMISSIONS_POLICY)
     response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+    # /static/* artwork and cards never change in place (URLs carry a ?v=
+    # mtime-size token), so browsers and Cloudflare can cache them for a year
+    # at the edge instead of passing every crawler hit through to Render.
+    if request.path.startswith("/static/") and response.status_code in (200, 304):
+        response.headers["Cache-Control"] = STATIC_CACHE_CONTROL
     # Phone browsers otherwise keep serving a previously loaded copy of the
     # homepage or a guide from cache after a deploy, so a fixed page never
     # reaches the reader until they clear the tab. HTML always revalidates.
-    if response.mimetype == "text/html":
+    elif response.mimetype == "text/html":
         response.headers.setdefault("Cache-Control", "no-cache, max-age=0, must-revalidate")
     return response
 
@@ -5217,7 +5274,7 @@ def _curated_deal(entry, campaign_id):
         "priceUsd": cap,
         "currency": "USD",
         "priceLabel": f"Under {_usd(cap)}",
-        "image": f"{SITE_URL}/static/guides/{entry['image']}.png",
+        "image": f"{SITE_URL}{guide_image_url(entry['image'])}",
         "url": url,
         "discountPct": discount_pct,
         "benchmark": benchmark,

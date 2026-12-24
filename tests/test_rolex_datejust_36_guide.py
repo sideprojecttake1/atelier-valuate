@@ -204,15 +204,20 @@ def test_legal_framing_is_not_an_authentication_service():
 
 
 def test_guide_image_exists_at_the_expected_size():
-    path = os.path.join(os.path.dirname(server.__file__), "static", "guides", f"{SLUG}.png")
+    path = os.path.join(os.path.dirname(server.__file__), "static", "guides", f"{SLUG}.webp")
     assert os.path.exists(path)
     with open(path, "rb") as fh:
-        header = fh.read(24)
-    assert header[:8] == b"\x89PNG\r\n\x1a\n"
-    width = int.from_bytes(header[16:20], "big")
-    height = int.from_bytes(header[20:24], "big")
-    assert (width, height) == (1000, 1250)
-    assert f"/static/guides/{SLUG}.png" in fetch(URL)
+        header = fh.read(32)
+    assert header[:4] == b"RIFF" and header[8:12] == b"WEBP" and header[12:16] == b"VP8 "
+    width = int.from_bytes(header[26:28], "little") & 0x3FFF
+    height = int.from_bytes(header[28:30], "little") & 0x3FFF
+    assert (width, height) == (800, 1000)
+    assert f"/static/guides/{SLUG}.webp" in fetch(URL)
+    og = os.path.join(os.path.dirname(server.__file__), "static", "guides", "og", f"{SLUG}.jpg")
+    assert os.path.exists(og)
+    with open(og, "rb") as fh:
+        assert fh.read(3) == b"\xff\xd8\xff"
+    assert f"/static/guides/og/{SLUG}.jpg" in fetch(URL)
 
 
 def test_homepage_links_the_new_guide_and_shows_21_guides():
