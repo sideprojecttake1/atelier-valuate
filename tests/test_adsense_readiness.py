@@ -149,7 +149,7 @@ def test_adsense_script_publisher_id_and_ads_txt_stay_intact():
 
 
 def test_every_guide_renders_depth_sections_and_word_count():
-    assert len(server.GUIDES) == 21
+    assert len(server.GUIDES) == 22
     for slug, guide in server.GUIDES.items():
         html = fetch(f"/guides/{slug}")
         count = visible_words(html)

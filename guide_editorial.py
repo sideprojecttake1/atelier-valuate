@@ -1196,4 +1196,67 @@ GUIDE_EDITORIAL = {
             "<strong>Completeness and service:</strong> warranty card, box, booklets and hang tags; a box without papers costs about 8%, and a documented Rolex service in the last three years is worth $300–$500. This checklist is educational only, not an authentication service.",
         ],
     },
+
+    # ------------------------------------------------------------------
+    # 22. Rolex Submariner (added 2026-12-25)
+    # ------------------------------------------------------------------
+    "rolex-submariner-resale-value": {
+        "benchmark": {"label": "Submariner 124060", "resale": 12300, "retail": 10050},
+        "category": "watch",
+        "deep_dive": (
+            "<h2>What a Submariner actually nets after fees</h2>"
+            "<p>On the $12,300 Submariner 124060 benchmark, an unworn watch is worth about $13,530, an excellent one "
+            "$12,915, a very good one $12,300, a good one $10,824 and a fair one $8,856; a full set adds about 8% to "
+            "$13,284. After fees, a direct sale keeps $12,300, Vestiaire's ~12% planning rate leaves $10,824, eBay's "
+            "~13.25% leaves about $10,670, Poshmark's 20% leaves $9,840 and The RealReal's ~30% leaves $8,610 — a "
+            "$3,690 spread between the best and worst channel. A watch that sells at its $10,050 list price still "
+            "leaves the seller roughly $7,035 on a 30% consignment — the buyer's price is not what you keep. "
+            "Watch-specific marketplaces such as Chrono24 have their own seller fees; confirm the current published "
+            "rate before you list.</p>"
+            "<h2>Asking prices are not sold prices</h2>"
+            "<p>The gap between what dealers ask and what watches fetch is consistent across the Submariner line: the "
+            "124060's median asking price was $13,500 against a $12,300 sold median (+9.8%), the 126610LN's $14,500 "
+            "against $13,650 (+6.2%) and the 16610's $9,800 against $9,000 (+8.9%). WatchCharts' estimated "
+            "private-sale values on 24 December 2026 were $11,990 for the 124060 and $13,182 for the 126610LN, close "
+            "to the sold medians, while its dealer figures were $13,101 and $14,376. Bob's Watches' sold medians — "
+            "$14,595 for the 124060, $15,795 for the 126610LN and $16,195 for the LV — include dealer inspection and "
+            "warranty, and Certified Pre-Owned asks more again: the cheapest CPO 16610 was $11,250 and the cheapest "
+            "CPO 126610LN $16,500 in September 2026 (RLXCPO). Read an ask as an upper bound, not a valuation.</p>"
+            "<h2>The reference ladder in dollars</h2>"
+            "<p>Each rung of the ladder is roughly $2,000–$4,000 apart. The 126610LN at $13,650 is $1,350 above the "
+            "124060's $12,300 and $4,650 above the 16610's $9,000; the 126610LV at $14,200 adds about $550 for the "
+            "green bezel; the discontinued 116610LN at $11,263 sits $2,387 below the current Date and $2,263 above "
+            "the 16610, with the no-date 114060 at $10,300 between them. Two outliers break the ladder: the "
+            "116610LV Hulk at $18,457 (Bob's Watches median $21,995) and the 16610LV Kermit at roughly "
+            "$18,000–$20,000 for a standard example. Bob's Watches' quarterly median for the 116610LN rose 21% from "
+            "$11,445 in the first quarter of 2025 to $13,095 in the third quarter of 2026 — a discontinued ceramic "
+            "reference outperforming the current one in cash because its supply is fixed.</p>"
+            "<h2>The 2027 outlook in three readings</h2>"
+            "<p>Three numbers frame 2027. First, the 1 January US list: WatchPro reported on 23 December 2026 that "
+            "Rolex's steel prices will rise 10%–15% while gold and two-tone stay frozen — unconfirmed by Rolex — "
+            "which would put the 124060 near $11,060–$11,560 and the 126610LN near $12,485–$13,050, narrowing the "
+            "premium if resale does not follow. Second, the WatchCharts Rolex index: 27,379 on 24 December 2026, "
+            "down 1.6% over a month, up 1.8% over a year and down 17.4% over five years, with Rolex up just 0.5% in "
+            "the third quarter of 2026. Third, supply: Morgan Stanley found secondary inventory across the six "
+            "largest brands up almost 20% year on year. Our 2027 read: the 124060 around 105%–115% of the new US "
+            "list, the 126610LN 100%–110%, the 126610LV 105%–115%, two-tone and gold 70%–85%, and the discontinued "
+            "116610LN and 114060 115%–130% of their last lists. Treat these as outlooks, not forecasts.</p>"
+            "<h2>Reference checks before you buy or sell</h2>"
+            "<p>Confirm the reference number on the warranty card and the case: 124060 for the no-date 41 mm, "
+            "126610LN for the black Submariner Date, 126610LV for the green-bezel Starbucks, 116610LN and 114060 for "
+            "the previous 40 mm generation, 16610 for the five-digit aluminum-bezel Date and 116610LV for the "
+            "green-dial Hulk. Check the dial printing, the Chromalight lume, the Cerachrom insert for chips or "
+            "aftermarket replacement, the bracelet for stretch at the pins and the clasp for the correct Oysterlock "
+            "and Glidelock. A warranty card, box, booklets and hang tags add value, and a service receipt from the "
+            "last three years supports the top of the range. This is a consistency checklist for pricing, not an "
+            "authentication — use an independent specialist for a purchase at this level.</p>"
+        ),
+        "auth_checks": [
+            "<strong>Reference number:</strong> 124060 is the no-date 41 mm, 126610LN the black Submariner Date, 126610LV the green-bezel Starbucks, 116610LN and 114060 the previous 40 mm generation, 16610 the five-digit aluminum-bezel Date and 116610LV the green-dial Hulk — match the case engraving and the warranty card before pricing.",
+            "<strong>Dial and hands:</strong> sharp printing, aligned indices, even Chromalight lume and clean Mercedes hands; a refinished dial, aftermarket parts or mismatched lume cuts value on any reference.",
+            "<strong>Bezel insert:</strong> Cerachrom ceramic on the 116610, 114060, 124060 and 126610 should be glossy and unchipped with crisp numerals; the aluminum insert on a 16610 should show even fade if original, not a fresh aftermarket sticker.",
+            "<strong>Bracelet and clasp:</strong> Oyster three-link bracelet with solid end links and the Oysterlock clasp with Glidelock extension on the 41 mm; check for stretch at the pins, clasp wear and correct clasp codes.",
+            "<strong>Completeness and service:</strong> warranty card, box, booklets and hang tags; a watch without papers typically sells for about 12% less (BQ Watches), and a documented Rolex service in the last three years supports the top of the range. This checklist is educational only, not an authentication service.",
+        ],
+    },
 }

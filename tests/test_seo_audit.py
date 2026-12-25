@@ -81,7 +81,7 @@ def node_of(nodes, node_type):
 # ---------------------------------------------------------------------------
 
 def test_every_guide_title_and_description_fit_the_result_line():
-    assert len(server.GUIDES) == 21
+    assert len(server.GUIDES) == 22
     for slug, guide in server.GUIDES.items():
         html = fetch(f"/guides/{slug}")
         title = tag(html, r"<title>(.*?)</title>")
