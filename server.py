@@ -4458,8 +4458,9 @@ GREAT_DEALS_DEFAULT_CACHE_KEY = "|0"  # the unfiltered mixed deck
 GREAT_DEALS_POOL_SNAPSHOT = "/tmp/av_great_deals_pool.json"
 GREAT_DEALS_POOL_SNAPSHOT_MAX_AGE = 6 * 3600  # trust a /tmp pool for 6 hours
 GREAT_DEALS_MIXED_SEARCH_WORKERS = 10      # parallel eBay searches per pool build (one per curated model)
-GREAT_DEALS_MIXED_SEARCH_DEADLINE = 3.0    # wall-clock budget for the parallel search
-GREAT_DEALS_MIXED_HEALTH_DEADLINE = 3.0    # wall-clock budget for the mixed liveness pass
+GREAT_DEALS_MIXED_SEARCH_DEADLINE = 6.0    # wall-clock budget for the parallel search
+GREAT_DEALS_MIXED_HEALTH_DEADLINE = 3.5    # wall-clock budget for the mixed liveness pass
+GREAT_DEALS_RETRY_TTL = 60                 # wait before retrying a failed live refresh
 EBAY_SEARCH_TIMEOUT = 20                   # seconds per Browse search request
 GREAT_DEALS_POOL_MAX = 36         # deals collected per search/browse session (several pages)
 GREAT_DEALS_PAGE_SIZE = 6         # cards per page by default
@@ -9254,6 +9255,10 @@ def _mixed_live_response(token, campaign_id, avg_resale):
     if completed == 0 and failures:
         # Every search failed: let build_great_deals take its curated fallback.
         raise failures[0]
+    if completed == 0 and not_done:
+        # Every search ran past the pool budget; do not pass that off as "no
+        # listings" — let build_great_deals log/take its unreachable fallback.
+        raise RuntimeError("eBay search deadline exceeded")
 
     collected = {}
     for index in sorted(results):
@@ -9442,6 +9447,16 @@ def _refresh_great_deals_now(cache_key, query, avg_resale):
         if cached and cached[0] > now:
             return cached[2]
         payload = build_great_deals(query, avg_resale)
+        previous = cached[2] if cached else None
+        if (isinstance(previous, dict) and previous.get("source") == "ebay_live" and previous.get("deals")
+                and (not isinstance(payload, dict) or payload.get("source") != "ebay_live")):
+            # A failed refresh must not replace live cards with curated
+            # fallbacks; keep the stale live pool and retry shortly.
+            with _great_deals_cache_lock:
+                _great_deals_cache[cache_key] = (
+                    time.time() + GREAT_DEALS_RETRY_TTL, now + GREAT_DEALS_STALE_TTL, previous
+                )
+            return previous
         _store_great_deals_cache(cache_key, payload, time.time())
         if cache_key == GREAT_DEALS_DEFAULT_CACHE_KEY:
             _save_great_deals_pool_snapshot(payload)

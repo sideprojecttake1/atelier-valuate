@@ -182,6 +182,37 @@ class StaleWhileRevalidateTests(GreatDealsPerfHarness):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.get_json()["deals"][0]["url"].startswith("https://www.ebay.com/itm/fresh"))
 
+    def test_failed_refresh_keeps_the_stale_live_pool_instead_of_curated_fallback(self):
+        stale = live_payload("stale")
+        fallback = server._deals_response(
+            "curated_benchmark", [make_deal("cur", MODELS[0], 0)], "camp", "", None, "curated"
+        )
+        now = time.time()
+        server._great_deals_cache["|0"] = (now - 5, now + server.GREAT_DEALS_STALE_TTL, stale)
+        started = threading.Event()
+        release = self.gate()
+        calls = []
+
+        def fake_build(query, avg_resale):
+            calls.append(query)
+            started.set()
+            release.wait(5)
+            return fallback
+
+        server.build_great_deals = fake_build
+        body = self.client.get("/api/great-deals?page=1").get_json()
+        self.assertTrue(body["deals"][0]["url"].startswith("https://www.ebay.com/itm/stale"))
+        self.assertTrue(started.wait(2))
+        release.set()
+        self.assertTrue(wait_until(lambda: "|0" not in server._great_deals_refreshing))
+
+        entry = self.cache_entry("|0")
+        self.assertIs(entry[2], stale, msg="a curated fallback must not clobber live cards")
+        self.assertGreater(entry[0], time.time(), msg="a retry must be backed off")
+        again = self.client.get("/api/great-deals?page=1").get_json()
+        self.assertTrue(again["deals"][0]["url"].startswith("https://www.ebay.com/itm/stale"))
+        self.assertEqual(len(calls), 1, msg="the retry must wait for the back-off window")
+
     def test_scoped_stale_model_feed_also_revalidates_in_background(self):
         key = "rolex datejust 31|12200"
         stale = server._deals_response("ebay_live", [make_deal("stale", "Rolex Datejust 31mm", 0)],
@@ -275,6 +306,23 @@ class ParallelMixedResponseTests(GreatDealsPerfHarness):
         models_seen = {deal["dealModel"] for deal in payload["deals"]}
         self.assertNotIn(slow_model, models_seen)
         self.assertGreaterEqual(len(models_seen), 5)
+
+    def test_all_searches_timing_out_raises_instead_of_returning_empty(self):
+        release = self.gate()
+        orig_deadline = server.GREAT_DEALS_MIXED_SEARCH_DEADLINE
+        server.GREAT_DEALS_MIXED_SEARCH_DEADLINE = 0.15
+
+        def fake_search(token, campaign_id, query, benchmark, limit=12, rules=None, group=None):
+            release.wait(5)
+            return []
+
+        server._ebay_search = fake_search
+        try:
+            with self.assertRaises(RuntimeError):
+                server._mixed_live_response("token", "camp", None)
+        finally:
+            server.GREAT_DEALS_MIXED_SEARCH_DEADLINE = orig_deadline
+            release.set()
 
     def test_all_searches_failing_falls_back_to_curated_cards(self):
         os.environ["EBAY_CLIENT_ID"] = "test"
