@@ -233,7 +233,7 @@ class ParallelMixedResponseTests(GreatDealsPerfHarness):
         payload = server._mixed_live_response("token", "camp", None)
         elapsed = time.time() - t0
 
-        # Sequential would be 10 * 0.25s = 2.5s; six workers finish in ~0.6s.
+        # Sequential would be 10 * 0.25s = 2.5s; the parallel pool finishes in ~0.3s.
         self.assertLess(elapsed, 1.5, msg=f"pool build took {elapsed:.2f}s")
         self.assertGreaterEqual(active["max"], 2, msg="searches did not overlap")
         self.assertLessEqual(active["max"], server.GREAT_DEALS_MIXED_SEARCH_WORKERS)
