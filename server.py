@@ -8,6 +8,7 @@ import mimetypes
 import os
 import re
 import secrets
+import sys
 import tempfile
 import threading
 import time
@@ -4452,6 +4453,14 @@ EBAY_SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
 EBAY_ITEM_URL = "https://api.ebay.com/buy/browse/v1/item/{item_id}"
 EBAY_SCOPE = "https://api.ebay.com/oauth/api_scope"
 GREAT_DEALS_TTL = 600             # 10-minute in-memory cache
+GREAT_DEALS_STALE_TTL = 2 * 3600  # serve a stale pool up to 2h while revalidating
+GREAT_DEALS_DEFAULT_CACHE_KEY = "|0"  # the unfiltered mixed deck
+GREAT_DEALS_POOL_SNAPSHOT = "/tmp/av_great_deals_pool.json"
+GREAT_DEALS_POOL_SNAPSHOT_MAX_AGE = 6 * 3600  # trust a /tmp pool for 6 hours
+GREAT_DEALS_MIXED_SEARCH_WORKERS = 6       # parallel eBay searches per pool build
+GREAT_DEALS_MIXED_SEARCH_DEADLINE = 4.0    # wall-clock budget for the parallel search
+GREAT_DEALS_MIXED_HEALTH_DEADLINE = 4.0    # wall-clock budget for the mixed liveness pass
+EBAY_SEARCH_TIMEOUT = 20                   # seconds per Browse search request
 GREAT_DEALS_POOL_MAX = 36         # deals collected per search/browse session (several pages)
 GREAT_DEALS_PAGE_SIZE = 6         # cards per page by default
 GREAT_DEALS_PAGE_SIZE_MAX = 12    # hard cap for ?per_page=
@@ -4534,7 +4543,15 @@ GENERIC_TITLE_STOPWORDS = frozenset({
 })
 
 _ebay_token_cache = {"token": "", "expires_at": 0.0}
+# cache_key -> (fresh_until, stale_until, payload)
 _great_deals_cache = {}
+# Guards _great_deals_cache, the per-key build locks and the in-flight refresh set.
+_great_deals_cache_lock = threading.Lock()
+_great_deals_locks = {}
+_great_deals_refreshing = set()
+# Per-thread search deadline so a parallel pool build never leaves a Browse
+# search hanging for the full request timeout once the pool budget is spent.
+_ebay_search_local = threading.local()
 # item id -> (verdict, expires_at), where verdict is "alive" or "dead"
 _ebay_liveness_cache = {}
 # Browse API calls made today (UTC), so the liveness pass can leave quota alone
@@ -5146,6 +5163,13 @@ def _ebay_item_to_deal(item, benchmark, rules=None):
 
 def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_LIMIT, rules=None, group=None):
     params = {"q": _ebay_query_text(query), "limit": str(max(1, min(int(limit), 200))), "filter": _ebay_price_filter(benchmark)}
+    timeout = EBAY_SEARCH_TIMEOUT
+    deadline = getattr(_ebay_search_local, "deadline", None)
+    if deadline is not None:
+        remaining = deadline - time.time()
+        if remaining <= 0.05:
+            raise RuntimeError("eBay search deadline exceeded")
+        timeout = max(0.5, min(timeout, remaining))
     resp = requests.get(
         EBAY_SEARCH_URL,
         params=params,
@@ -5155,7 +5179,7 @@ def _ebay_search(token, campaign_id, query, benchmark, limit=GREAT_DEALS_FETCH_L
             "X-EBAY-C-ENDUSERCTX": f"affiliateCampaignId={campaign_id}",
             "Accept": "application/json",
         },
-        timeout=20,
+        timeout=timeout,
     )
     if resp.status_code != 200:
         raise RuntimeError(f"eBay search failed ({resp.status_code})")
@@ -9179,21 +9203,65 @@ def _live_model_response(token, campaign_id, query, avg_resale):
     return _deals_response(source, deals, campaign_id, query, avg_resale, note, scope_model=label)
 
 
-def _mixed_live_response(token, campaign_id, avg_resale):
-    """The unfiltered Great Deals deck: every curated model, mixed and paged."""
-    collected = {}
-    # A soft time budget keeps the whole pool build inside the hosting timeout.
-    pool_deadline = time.time() + 15
-    for entry in CURATED_DEALS:
-        if len(collected) >= GREAT_DEALS_POOL_MAX or time.time() > pool_deadline:
-            break
-        for deal in _ebay_search(
+def _mixed_search_task(token, campaign_id, entry, deadline):
+    """One curated-model eBay search run inside the parallel pool build."""
+    _ebay_search_local.deadline = deadline
+    try:
+        return _ebay_search(
             token, campaign_id, entry["query"], entry["benchmark"], rules=entry, group=entry["model"]
-        ):
+        )
+    finally:
+        _ebay_search_local.deadline = None
+
+
+def _mixed_live_response(token, campaign_id, avg_resale):
+    """The unfiltered Great Deals deck: every curated model, mixed and paged.
+
+    Every curated model's Browse search runs in parallel under one wall-clock
+    budget, so a cold pool build takes a couple of seconds instead of one
+    search after another. Results are collected in CURATED_DEALS order so the
+    pool stays deterministic, then _mix_deals_by_model interleaves models and
+    categories and the liveness pass runs against its own short deadline.
+    """
+    entries = list(CURATED_DEALS)
+    deadline = time.time() + GREAT_DEALS_MIXED_SEARCH_DEADLINE
+    workers = max(1, min(GREAT_DEALS_MIXED_SEARCH_WORKERS, len(entries)))
+    results = {}
+    failures = []
+    completed = 0
+    executor = ThreadPoolExecutor(max_workers=workers)
+    try:
+        futures = {
+            executor.submit(_mixed_search_task, token, campaign_id, entry, deadline): index
+            for index, entry in enumerate(entries)
+        }
+        done, not_done = wait(futures, timeout=max(0.05, deadline - time.time()))
+        for future in not_done:
+            future.cancel()
+        for future in done:
+            index = futures[future]
+            try:
+                results[index] = future.result() or []
+                completed += 1
+            except Exception as err:  # noqa: BLE001 - one failed model keeps the rest
+                failures.append(err)
+                app.logger.warning(
+                    "Great Deals: eBay search failed for %s: %s", entries[index]["model"], err
+                )
+    finally:
+        executor.shutdown(wait=False)
+
+    if completed == 0 and failures:
+        # Every search failed: let build_great_deals take its curated fallback.
+        raise failures[0]
+
+    collected = {}
+    for index in sorted(results):
+        for deal in results[index]:
             collected.setdefault(deal["url"], deal)
-            if len(collected) >= GREAT_DEALS_POOL_MAX:
-                break
-    deals = _filter_dead_listings(token, _mix_deals_by_model(collected.values()))[:GREAT_DEALS_POOL_MAX]
+    mixed = _mix_deals_by_model(collected.values())
+    health_deadline = time.time() + GREAT_DEALS_MIXED_HEALTH_DEADLINE
+    deals = _filter_dead_listings(token, mixed, deadline=health_deadline)[:GREAT_DEALS_POOL_MAX]
     if not deals:
         return None
     return _deals_response(
@@ -9270,6 +9338,164 @@ def build_great_deals(query, avg_resale):
     )
 
 
+def _great_deals_running_under_tests():
+    if os.environ.get("TESTING") or os.environ.get("PYTEST_CURRENT_TEST"):
+        return True
+    if "pytest" in sys.modules or "unittest" in sys.modules:
+        return True
+    argv0 = os.path.basename(sys.argv[0] or "") if sys.argv else ""
+    return "pytest" in argv0 or "unittest" in argv0
+
+
+def _great_deals_snapshot_path():
+    return (os.environ.get("GREAT_DEALS_POOL_SNAPSHOT") or "").strip() or GREAT_DEALS_POOL_SNAPSHOT
+
+
+def _great_deals_snapshot_enabled():
+    # An explicit path (tests, local runs) always enables the snapshot; normal
+    # test runs stay isolated from whatever sits in /tmp.
+    if (os.environ.get("GREAT_DEALS_POOL_SNAPSHOT") or "").strip():
+        return True
+    return not _great_deals_running_under_tests()
+
+
+def _save_great_deals_pool_snapshot(payload):
+    """Persist the live default pool so a cold worker can serve it instantly."""
+    if not isinstance(payload, dict) or payload.get("source") != "ebay_live" or not payload.get("deals"):
+        return False
+    if not _great_deals_snapshot_enabled():
+        return False
+    path = _great_deals_snapshot_path()
+    tmp_path = ""
+    try:
+        directory = os.path.dirname(path) or "."
+        os.makedirs(directory, exist_ok=True)
+        fd, tmp_path = tempfile.mkstemp(prefix=".av_gd_", dir=directory)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump({"savedAt": time.time(), "payload": payload}, fh, separators=(",", ":"))
+        os.replace(tmp_path, path)
+        return True
+    except OSError as err:
+        app.logger.warning("Great Deals: could not write pool snapshot: %s", err)
+        if tmp_path:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+        return False
+
+
+def _load_great_deals_pool_snapshot(now=None):
+    """The saved live default pool, or None when absent, stale or unreadable."""
+    if not _great_deals_snapshot_enabled():
+        return None
+    path = _great_deals_snapshot_path()
+    now = time.time() if now is None else now
+    try:
+        if now - os.stat(path).st_mtime > GREAT_DEALS_POOL_SNAPSHOT_MAX_AGE:
+            return None
+        with open(path, "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(raw, dict):
+        return None
+    payload = raw.get("payload")
+    saved_at = raw.get("savedAt")
+    if not isinstance(payload, dict) or payload.get("source") != "ebay_live" or not payload.get("deals"):
+        return None
+    if isinstance(saved_at, (int, float)) and now - saved_at > GREAT_DEALS_POOL_SNAPSHOT_MAX_AGE:
+        return None
+    return payload
+
+
+def _great_deals_lock_for(cache_key):
+    with _great_deals_cache_lock:
+        lock = _great_deals_locks.get(cache_key)
+        if lock is None:
+            lock = threading.Lock()
+            _great_deals_locks[cache_key] = lock
+        return lock
+
+
+def _store_great_deals_cache(cache_key, payload, now=None, fresh=True):
+    now = time.time() if now is None else now
+    fresh_until = now + (GREAT_DEALS_TTL if fresh else -1)
+    with _great_deals_cache_lock:
+        _great_deals_cache[cache_key] = (fresh_until, now + GREAT_DEALS_STALE_TTL, payload)
+        if len(_great_deals_cache) > 64:
+            victims = [
+                key for key in sorted(_great_deals_cache, key=lambda k: _great_deals_cache[k][1])
+                if key not in _great_deals_refreshing
+            ][:32]
+            for stale_key in victims:
+                _great_deals_cache.pop(stale_key, None)
+
+
+def _refresh_great_deals_now(cache_key, query, avg_resale):
+    """Build (or reuse a just-built) pool for one cache key, single-flight."""
+    lock = _great_deals_lock_for(cache_key)
+    with lock:
+        now = time.time()
+        with _great_deals_cache_lock:
+            cached = _great_deals_cache.get(cache_key)
+        if cached and cached[0] > now:
+            return cached[2]
+        payload = build_great_deals(query, avg_resale)
+        _store_great_deals_cache(cache_key, payload, time.time())
+        if cache_key == GREAT_DEALS_DEFAULT_CACHE_KEY:
+            _save_great_deals_pool_snapshot(payload)
+        return payload
+
+
+def _refresh_great_deals_async(cache_key, query, avg_resale):
+    """Kick one background refresh per cache key; repeated callers coalesce."""
+    with _great_deals_cache_lock:
+        if cache_key in _great_deals_refreshing:
+            return False
+        _great_deals_refreshing.add(cache_key)
+
+    def _run():
+        try:
+            _refresh_great_deals_now(cache_key, query, avg_resale)
+        except Exception:  # noqa: BLE001 - a failed background refresh keeps the stale pool
+            app.logger.exception("Great Deals: background refresh failed for %s", cache_key)
+        finally:
+            with _great_deals_cache_lock:
+                _great_deals_refreshing.discard(cache_key)
+
+    thread = threading.Thread(target=_run, name="great-deals-refresh", daemon=True)
+    try:
+        thread.start()
+    except RuntimeError as err:
+        with _great_deals_cache_lock:
+            _great_deals_refreshing.discard(cache_key)
+        app.logger.warning("Great Deals: could not start refresh thread: %s", err)
+        return False
+    return True
+
+
+def _warm_great_deals_on_startup():
+    """Seed the default pool from /tmp and/or refresh it after a worker boots."""
+    if _great_deals_running_under_tests():
+        return False
+    cache_key = GREAT_DEALS_DEFAULT_CACHE_KEY
+    now = time.time()
+    with _great_deals_cache_lock:
+        cached = _great_deals_cache.get(cache_key)
+    seeded = False
+    if not cached:
+        snapshot = _load_great_deals_pool_snapshot(now)
+        if snapshot is not None:
+            _store_great_deals_cache(cache_key, snapshot, now, fresh=False)
+            seeded = True
+    client_id, client_secret, _ = ebay_config()
+    if client_id and client_secret:
+        _refresh_great_deals_async(cache_key, "", None)
+        return True
+    return seeded
+
+
 @app.get("/api/great-deals")
 def great_deals():
     limited = _rate_limited("deals", DEALS_RATE_LIMITS)
@@ -9303,14 +9529,28 @@ def great_deals():
 
     cache_key = f"{cache_query}|{int(avg_resale) if avg_resale else 0}"
     now = time.time()
-    cached = _great_deals_cache.get(cache_key)
-    payload = cached[1] if cached and cached[0] > now else None
+    with _great_deals_cache_lock:
+        cached = _great_deals_cache.get(cache_key)
+    payload = None
+    if cached:
+        fresh_until, stale_until, cached_payload = cached
+        if fresh_until > now:
+            payload = cached_payload
+        elif stale_until > now:
+            # Stale-while-revalidate: answer immediately with the last pool and
+            # let one background thread rebuild it.
+            payload = cached_payload
+            _refresh_great_deals_async(cache_key, query, avg_resale)
+
+    if payload is None and cache_key == GREAT_DEALS_DEFAULT_CACHE_KEY:
+        snapshot = _load_great_deals_pool_snapshot(now)
+        if snapshot is not None:
+            _store_great_deals_cache(cache_key, snapshot, now, fresh=False)
+            payload = snapshot
+            _refresh_great_deals_async(cache_key, query, avg_resale)
+
     if payload is None:
-        payload = build_great_deals(query, avg_resale)
-        _great_deals_cache[cache_key] = (now + GREAT_DEALS_TTL, payload)
-        if len(_great_deals_cache) > 64:
-            for stale_key in sorted(_great_deals_cache, key=lambda k: _great_deals_cache[k][0])[:32]:
-                _great_deals_cache.pop(stale_key, None)
+        payload = _refresh_great_deals_now(cache_key, query, avg_resale)
 
     # The pool is cached whole and gated per request, so a free visitor and a
     # member share one eBay fetch without the member's deals leaking.
@@ -9383,6 +9623,11 @@ def handle_error(err):
     # exception text here can carry the OpenAI error body or an upstream host.
     app.logger.exception("unhandled error on %s %s", request.method, request.path)
     return jsonify(error="Internal server error"), 500
+
+
+# Warm the default Great Deals pool as soon as a worker boots; test runs and
+# credential-less environments skip the background thread.
+_warm_great_deals_on_startup()
 
 
 if __name__ == "__main__":
