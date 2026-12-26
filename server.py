@@ -13,7 +13,7 @@ import tempfile
 import threading
 import time
 import unicodedata
-from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from html import escape as _escape
 from urllib.parse import quote, quote_plus
@@ -4458,7 +4458,9 @@ GREAT_DEALS_DEFAULT_CACHE_KEY = "|0"  # the unfiltered mixed deck
 GREAT_DEALS_POOL_SNAPSHOT = "/tmp/av_great_deals_pool.json"
 GREAT_DEALS_POOL_SNAPSHOT_MAX_AGE = 6 * 3600  # trust a /tmp pool for 6 hours
 GREAT_DEALS_MIXED_SEARCH_WORKERS = 10      # parallel eBay searches per pool build (one per curated model)
-GREAT_DEALS_MIXED_SEARCH_DEADLINE = 6.0    # wall-clock budget for the parallel search
+GREAT_DEALS_MIXED_SEARCH_DEADLINE = 6.0    # hard wall-clock budget for the parallel search
+GREAT_DEALS_MIXED_SEARCH_SOFT_DEADLINE = 3.0  # stop waiting on stragglers after this, if a quorum answered
+GREAT_DEALS_MIXED_SEARCH_QUORUM = 5        # models needed before the soft deadline can end the wait
 GREAT_DEALS_MIXED_HEALTH_DEADLINE = 3.5    # wall-clock budget for the mixed liveness pass
 GREAT_DEALS_RETRY_TTL = 60                 # wait before retrying a failed live refresh
 EBAY_SEARCH_TIMEOUT = 20                   # seconds per Browse search request
@@ -9225,7 +9227,9 @@ def _mixed_live_response(token, campaign_id, avg_resale):
     categories and the liveness pass runs against its own short deadline.
     """
     entries = list(CURATED_DEALS)
-    deadline = time.time() + GREAT_DEALS_MIXED_SEARCH_DEADLINE
+    started_at = time.time()
+    deadline = started_at + GREAT_DEALS_MIXED_SEARCH_DEADLINE
+    soft_deadline = started_at + GREAT_DEALS_MIXED_SEARCH_SOFT_DEADLINE
     workers = max(1, min(GREAT_DEALS_MIXED_SEARCH_WORKERS, len(entries)))
     results = {}
     failures = []
@@ -9236,21 +9240,38 @@ def _mixed_live_response(token, campaign_id, avg_resale):
             executor.submit(_mixed_search_task, token, campaign_id, entry, deadline): index
             for index, entry in enumerate(entries)
         }
-        done, not_done = wait(futures, timeout=max(0.05, deadline - time.time()))
-        for future in not_done:
+        pending = set(futures)
+        while pending:
+            now = time.time()
+            hard_remaining = deadline - now
+            if hard_remaining <= 0:
+                break
+            wait_timeout = hard_remaining
+            if len(results) >= GREAT_DEALS_MIXED_SEARCH_QUORUM:
+                soft_remaining = soft_deadline - now
+                if soft_remaining <= 0:
+                    break
+                wait_timeout = min(hard_remaining, soft_remaining)
+            done_now, pending = wait(
+                pending, timeout=max(0.01, wait_timeout), return_when=FIRST_COMPLETED
+            )
+            if not done_now:
+                break
+            for future in done_now:
+                index = futures[future]
+                try:
+                    results[index] = future.result() or []
+                    completed += 1
+                except Exception as err:  # noqa: BLE001 - one failed model keeps the rest
+                    failures.append(err)
+                    app.logger.warning(
+                        "Great Deals: eBay search failed for %s: %s", entries[index]["model"], err
+                    )
+        for future in pending:
             future.cancel()
-        for future in done:
-            index = futures[future]
-            try:
-                results[index] = future.result() or []
-                completed += 1
-            except Exception as err:  # noqa: BLE001 - one failed model keeps the rest
-                failures.append(err)
-                app.logger.warning(
-                    "Great Deals: eBay search failed for %s: %s", entries[index]["model"], err
-                )
     finally:
         executor.shutdown(wait=False)
+    not_done = pending
 
     if completed == 0 and failures:
         # Every search failed: let build_great_deals take its curated fallback.

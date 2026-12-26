@@ -280,6 +280,34 @@ class ParallelMixedResponseTests(GreatDealsPerfHarness):
         categories = {server._deal_category(model) for model in first_page}
         self.assertGreaterEqual(len(categories), 2, msg=first_page)
 
+    def test_quorum_stops_waiting_for_stragglers_after_the_soft_deadline(self):
+        release = self.gate()
+        orig_soft = server.GREAT_DEALS_MIXED_SEARCH_SOFT_DEADLINE
+        orig_hard = server.GREAT_DEALS_MIXED_SEARCH_DEADLINE
+        server.GREAT_DEALS_MIXED_SEARCH_SOFT_DEADLINE = 0.2
+        server.GREAT_DEALS_MIXED_SEARCH_DEADLINE = 2.0
+        fast_models = MODELS[:server.GREAT_DEALS_MIXED_SEARCH_QUORUM]
+
+        def fake_search(token, campaign_id, query, benchmark, limit=12, rules=None, group=None):
+            if group in fast_models:
+                return self._deals_for(group, 3)
+            release.wait(5)
+            return self._deals_for(group, 3)
+
+        server._ebay_search = fake_search
+        try:
+            t0 = time.time()
+            payload = server._mixed_live_response("token", "camp", None)
+            elapsed = time.time() - t0
+        finally:
+            server.GREAT_DEALS_MIXED_SEARCH_SOFT_DEADLINE = orig_soft
+            server.GREAT_DEALS_MIXED_SEARCH_DEADLINE = orig_hard
+            release.set()
+
+        self.assertLess(elapsed, 1.0, msg=f"stragglers held the pool for {elapsed:.2f}s")
+        self.assertIsNotNone(payload)
+        self.assertEqual({deal["dealModel"] for deal in payload["deals"]}, set(fast_models))
+
     def test_overall_deadline_drops_a_slow_model_instead_of_blocking_the_pool(self):
         slow_model = MODELS[0]
         release = self.gate()
