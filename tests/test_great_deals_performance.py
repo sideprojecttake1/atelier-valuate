@@ -286,13 +286,13 @@ class ParallelMixedResponseTests(GreatDealsPerfHarness):
         orig_hard = server.GREAT_DEALS_MIXED_SEARCH_DEADLINE
         server.GREAT_DEALS_MIXED_SEARCH_SOFT_DEADLINE = 0.2
         server.GREAT_DEALS_MIXED_SEARCH_DEADLINE = 2.0
-        fast_models = MODELS[:server.GREAT_DEALS_MIXED_SEARCH_QUORUM]
+        fast_models = MODELS[:server.GREAT_DEALS_MIXED_SEARCH_QUORUM_MODELS]
 
         def fake_search(token, campaign_id, query, benchmark, limit=12, rules=None, group=None):
             if group in fast_models:
-                return self._deals_for(group, 3)
+                return self._deals_for(group, 6)
             release.wait(5)
-            return self._deals_for(group, 3)
+            return self._deals_for(group, 6)
 
         server._ebay_search = fake_search
         try:

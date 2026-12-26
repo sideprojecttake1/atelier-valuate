@@ -4460,7 +4460,8 @@ GREAT_DEALS_POOL_SNAPSHOT_MAX_AGE = 6 * 3600  # trust a /tmp pool for 6 hours
 GREAT_DEALS_MIXED_SEARCH_WORKERS = 10      # parallel eBay searches per pool build (one per curated model)
 GREAT_DEALS_MIXED_SEARCH_DEADLINE = 6.0    # hard wall-clock budget for the parallel search
 GREAT_DEALS_MIXED_SEARCH_SOFT_DEADLINE = 3.0  # stop waiting on stragglers after this, if a quorum answered
-GREAT_DEALS_MIXED_SEARCH_QUORUM = 5        # models needed before the soft deadline can end the wait
+GREAT_DEALS_MIXED_SEARCH_QUORUM_MODELS = 5  # deal-bearing models needed before the soft deadline can end the wait
+GREAT_DEALS_MIXED_SEARCH_QUORUM_DEALS = 18   # ... and deals in hand
 GREAT_DEALS_MIXED_HEALTH_DEADLINE = 3.5    # wall-clock budget for the mixed liveness pass
 GREAT_DEALS_RETRY_TTL = 60                 # wait before retrying a failed live refresh
 EBAY_SEARCH_TIMEOUT = 20                   # seconds per Browse search request
@@ -9247,7 +9248,10 @@ def _mixed_live_response(token, campaign_id, avg_resale):
             if hard_remaining <= 0:
                 break
             wait_timeout = hard_remaining
-            if len(results) >= GREAT_DEALS_MIXED_SEARCH_QUORUM:
+            deal_models = sum(1 for deals in results.values() if deals)
+            deal_count = sum(len(deals) for deals in results.values())
+            if (deal_models >= GREAT_DEALS_MIXED_SEARCH_QUORUM_MODELS
+                    and deal_count >= GREAT_DEALS_MIXED_SEARCH_QUORUM_DEALS):
                 soft_remaining = soft_deadline - now
                 if soft_remaining <= 0:
                     break
